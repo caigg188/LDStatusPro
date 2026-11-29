@@ -182,13 +182,13 @@
       "file": "assets/product/plugin/capture.json",
       "source": "website/public/product-preview/capture.json",
       "bytes": 1858,
-      "sha256": "d162c9260cb028d90f24592ca84df12dbc3bc1f2cffcbeb6045b596b58f6c66a"
+      "sha256": "671d481f37248f1226daa8785ddc56c2234b0d20bdca861d9495200ad9fd39fe"
     },
     {
       "file": "assets/product/plugin/plugin-dark-reqs.webp",
       "source": "website/public/product-preview/plugin-dark-reqs.webp",
-      "bytes": 69986,
-      "sha256": "4dbbf195da7eda3ecd21704c004c75f1922a33f060dd98cf7ddbeaaaf8e6fa5b"
+      "bytes": 69996,
+      "sha256": "5f95410dd0e8bb7553717e7f2cffd45e0b7eeb9a8b938764152d952edd3b6ca1"
     },
     {
       "file": "assets/product/plugin/plugin-dark-trends.webp",
@@ -212,7 +212,7 @@
       "file": "assets/product/plugin/source.json",
       "source": "website/public/product-preview/source.json",
       "bytes": 817,
-      "sha256": "01e224ca8565beb7575bf3f0628485df56f7f68d337e665868340a5ab3e410d5"
+      "sha256": "c78b98e5f7a9c3ec92ffdc83956b4a3ec61d8e088fa4e0b2ac162d43ce600f4e"
     },
     {
       "file": "assets/product/store/source.json",

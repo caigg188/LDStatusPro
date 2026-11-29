@@ -1,6 +1,6 @@
 {
-  "capturedOn": "2026-11-28",
-  "sha256": "6005fbe45f9e0dae68682e0e427e6cc3ea93c2f6b52021e845e51e5c68bfb996",
+  "capturedOn": "2026-11-29",
+  "sha256": "1e3a43601933391214a35c56153ac6e2c41b597285a6a96b551de852b3f09f47",
   "fixtureSha256": "c535b3b960a82580aac2564fc6f7a8e559b3b4b9353e91c85f743ea55bf89da4",
   "presentationRevision": "compact-380x660-incomplete-no-level-badge-settled-v1",
   "method": "Ego Browser Chromium rendering of original source UI with synthetic signed-in fixtures; 1440x900 desktop iframe at CSS scale 2, deviceScaleFactor 1; clipped to DOM panel bounds; external requests blocked",
@@ -19,25 +19,25 @@
   "files": {
     "plugin-light-reqs.webp": {
       "sha256": "7bfbe918d330920c8e38a4b45b7d8ff25478aa37c8aa2a367e1518822bdda71d",
-      "htmlSha256": "3e7788215c28ff964128138b84d777e256dd19acbe66424fd4f325371519183a",
+      "htmlSha256": "0012e0e86b571b88580c9388c18df7f3c3d4764bdcbff5e63df4eb5362617617",
       "width": 760,
       "height": 1186
     },
     "plugin-light-trends.webp": {
       "sha256": "0f5ff1cc7439ff0d9dda9552c65e5bcccf1dd2ff36b517446703fbaf1a0b69d2",
-      "htmlSha256": "a65d3f7c58338ffb3a6a76971b4fe90c1ad5a8916a8b3279a399a1bb3fa8a1d2",
+      "htmlSha256": "aa9b73937d853bc57464d4ed5fdce01806d545910b63d248305b1820a191693d",
       "width": 760,
       "height": 1211
     },
     "plugin-dark-reqs.webp": {
-      "sha256": "4dbbf195da7eda3ecd21704c004c75f1922a33f060dd98cf7ddbeaaaf8e6fa5b",
-      "htmlSha256": "adac2ae251ee998c8f0c5119e9a258c8f4207467886b0904d7ccd48213957db9",
+      "sha256": "5f95410dd0e8bb7553717e7f2cffd45e0b7eeb9a8b938764152d952edd3b6ca1",
+      "htmlSha256": "a3ddcd6b244a8e92aaf23ecb41e17dbd73133f55e75e9ac0792e78db00fcce6a",
       "width": 760,
       "height": 1186
     },
     "plugin-dark-trends.webp": {
       "sha256": "43432f1f741692be8aa4f4d49ba91383f106f94e79f45236ab90037433cddf67",
-      "htmlSha256": "c9f9fb4fb9ba5ccd9ef80c6ed00ba8b442138795503554f315b4ccf9ae91340d",
+      "htmlSha256": "09487bf776abf0834078968a9b225866756c23db3bbc25d0d166692b3f27dd99",
       "width": 760,
       "height": 1211
     }
