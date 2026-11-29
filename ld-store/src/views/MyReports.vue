@@ -1,4 +1,5 @@
 <script setup>
+import '@/components/report/report-skeleton.css';
 import { Check, ChevronRight, CircleMinus, Clock, MessageSquare, Package, SlidersHorizontal } from '@lucide/vue';
 import { formatDate } from '@/utils/format';
 import { ref, watch, onBeforeUnmount } from 'vue';
@@ -13,6 +14,7 @@ const route = useRoute(),
   pagination = ref({ total: 0, totalPages: 0 });
 const loading = ref(false),
   error = ref('');
+const countLabels = { open: '待跟进', awaitingInfo: '待补充', closed: '已结案' };
 const types = { '': '全部举报', product: '商品', comment: '评论' };
 let generation = 0;
 async function load() {
@@ -56,10 +58,11 @@ onBeforeUnmount(() => generation++);
   <main class="my-reports page-container">
     <header class="overview">
       <div><h1>我的举报</h1><p>查看你提交的商品与评论举报</p></div>
-      <dl class="counts" v-if="!loading && !error">
-        <div><dt>待跟进</dt><dd>{{ stats.open || 0 }}</dd></div>
-        <div><dt>待补充</dt><dd>{{ stats.awaitingInfo || 0 }}</dd></div>
-        <div><dt>已结案</dt><dd>{{ stats.closed || 0 }}</dd></div>
+      <dl class="counts" :aria-busy="loading">
+        <div v-for="(label, key) in countLabels" :key="key">
+          <dt>{{ label }}</dt>
+          <dd><span v-if="loading" class="report-placeholder" aria-hidden="true"></span><span v-else-if="error" aria-label="暂不可用">—</span><template v-else>{{ stats[key] || 0 }}</template></dd>
+        </div>
       </dl>
     </header>
     <section class="sheet" aria-label="举报记录">
@@ -76,7 +79,19 @@ onBeforeUnmount(() => generation++);
           </select>
         </label>
       </div>
-      <p v-if="loading" class="notice" role="status">正在加载举报记录…</p>
+      <p v-if="loading" class="sr-only" role="status">正在加载举报记录…</p>
+      <div v-if="loading" class="records" aria-hidden="true">
+        <div v-for="row in 3" :key="row" class="record preview-row">
+          <span class="tile report-placeholder"></span>
+          <div class="description">
+            <h2><span class="report-placeholder"></span></h2>
+            <p class="reason"><span class="report-placeholder"></span></p>
+            <span class="kind"><span class="report-placeholder"></span></span>
+          </div>
+          <div class="submitted"><span><i class="report-placeholder"></i></span><time><i class="report-placeholder"></i></time></div>
+          <span class="state report-placeholder"></span>
+        </div>
+      </div>
       <p v-else-if="error" class="notice" role="alert">{{ error }} <button @click="load">重试</button></p>
       <p v-else-if="!reports.length" class="notice">当前筛选下暂无举报记录。</p>
       <div v-else class="records">
@@ -149,6 +164,17 @@ time { font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap;
 .pages button { padding: 10px; }
 .pages button:disabled { opacity: .45; }
 :where(button, select, a):focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.counts dd { min-width: 1ch; }
+.counts .report-placeholder { width: 1ch; }
+.preview-row { --title-width: min(74%, 340px); --reason-width: min(57%, 265px); }
+.preview-row:nth-of-type(2) { --title-width: 45%; --reason-width: 65%; }
+.preview-row:nth-of-type(3) { --title-width: 58%; --reason-width: 43%; }
+.preview-row h2 { --bar-width: var(--title-width); }
+.preview-row .reason { --bar-width: var(--reason-width); }
+.preview-row .kind, .preview-row .submitted > span { --bar-width: 5ch; }
+.preview-row .submitted time { --bar-width: 16ch; }
+.preview-row .tile { width: 42px; height: 44px; border-radius: 12px; }
+.preview-row .state { width: 68px; height: 22px; border-radius: 99px; background-color: var(--skeleton-base); }
 @media (max-width: 767px) {
   .my-reports { padding-top: 22px; }
   .overview { align-items: flex-start; flex-direction: column; margin-bottom: 16px; gap: 12px; }
@@ -158,7 +184,7 @@ time { font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap;
   .types button { font-size: 13px; min-height: 48px; }
   .record { grid-template-columns: minmax(0,1fr) auto; gap: 4px 6px; align-items: start; padding-block: 15px; }
   .description { display: contents; }
-  h2 { grid-area: 1/1; font-size: 15px; overflow-wrap: anywhere; }
+  h2 { grid-area: 1/1; min-block-size: 2lh; font-size: 15px; overflow-wrap: anywhere; }
   h2 small { display: inline; font-size: 11px; padding: 2px 4px; margin-right: 5px; border-radius: 4px; background: var(--bg-secondary); color: var(--text-secondary); }
   .reason, .decision, .submitted { grid-column: 1/-1; }
   .state { grid-area: 1/2; font-size: 11px; }
