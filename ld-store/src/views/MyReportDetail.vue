@@ -1,5 +1,7 @@
 <script setup>
-import { onBeforeUnmount, ref, watch } from 'vue';
+import { ArrowLeft, Check, ChevronDown, CircleMinus, Clock, Layers, MessageSquare, Package, Pencil } from '@lucide/vue';
+import { formatDate } from '@/utils/format';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useUserStore } from '@/stores/user';
 import { useRoute } from 'vue-router';
 import { reportDetail, reportStates, reportDecisions } from '@/services/shop/reportService';
@@ -9,6 +11,10 @@ const route = useRoute(),
   detail = ref(null),
   loading = ref(false),
   error = ref('');
+const expanded = ref(false);
+const report = computed(() => detail.value?.report);
+const closed = computed(() => ['resolved', 'rejected'].includes(report.value?.status));
+const actions = { offline: '商品已下架', delete: '商品已删除', hide_comment: '评论已隐藏' };
 let generation = 0;
 async function load() {
   const current = ++generation;
@@ -31,12 +37,13 @@ async function load() {
   }
 }
 function date(value) {
-  return value ? new Date(value).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' }) : '未记录';
+  return formatDate(value, 'YYYY.MM.DD HH:mm') || '未记录';
 }
 watch(
   () => [route.fullPath, session.sessionKey],
   () => {
     detail.value = null;
+    expanded.value = false;
     load();
   },
   { immediate: true }
@@ -45,149 +52,140 @@ onBeforeUnmount(() => generation++);
 </script>
 <template>
   <main class="report-detail page-container">
-    <router-link :to="{ path: '/user/reports', query: route.query }" class="back">
-      ← 返回我的举报
+    <router-link class="back-btn" aria-label="返回我的举报" :to="{ path: '/user/reports', query: route.query }">
+      <ArrowLeft :size="16" aria-hidden="true" /><span>返回</span>
     </router-link>
-    <p v-if="loading" role="status">正在加载记录…</p>
-    <div v-else-if="error" role="alert" class="report-card">{{ error }} <button @click="load">重试</button></div>
-    <template v-else-if="detail">
-      <header class="report-card">
-        <h1>举报 #{{ detail.report.id }}</h1>
-        <p>
-          {{ detail.report.targetType === 'comment' ? '评论' : '商品' }}举报 ·
-          {{
-            detail.report.currentProductName ||
-            detail.currentProduct?.name ||
-            detail.report.productName ||
-            '商品 #' + detail.report.productId
-          }} ·
-          {{ detail.report.reportCategoryLabel }}
-        </p>
-        <strong>{{ reportStates[detail.report.status] }}{{ detail.report.reviewPending ? ' · 复核中' : '' }}</strong>
-        <p>提交 {{ date(detail.report.createdAt) }} · 最近更新 {{ date(detail.report.updatedAt) }}</p>
-        <p v-if="detail.report.status === 'awaiting_info'">平台在等你补充材料。</p>
-        <p v-else-if="detail.report.slaDueAt">预计跟进期限 {{ date(detail.report.slaDueAt) }}</p>
+    <p v-if="loading" class="notice" role="status">正在加载记录…</p>
+    <p v-else-if="error" class="notice" role="alert">{{ error }} <button @click="load">重试</button></p>
+    <article v-else-if="detail" class="file">
+      <header class="file-head">
+        <p class="kind"><component :is="report.targetType === 'comment' ? MessageSquare : Package" :size="16" aria-hidden="true" />{{ report.targetType === 'comment' ? '评论' : '商品' }}举报</p>
+        <h1>{{ report.currentProductName || detail.currentProduct?.name || report.productName || '商品 #' + report.productId }}</h1>
       </header>
-      <section class="report-card">
-        <h2>原始问题说明</h2>
-        <p class="content">{{ detail.report.reportReason }}</p>
-        <details class="snapshot">
-          <summary>提交时的内容快照</summary>
-          <p v-if="detail.report.snapshot" class="content">
-            {{ detail.report.snapshot.commentContent || detail.report.snapshot.description }}<br />价格
-            {{ detail.report.snapshot.price }} · 内容版本 {{ detail.report.snapshot.contentVersion }}
-          </p>
-          <p v-else>历史记录未保存完整内容快照。</p>
-        </details>
+      <section class="result" aria-labelledby="result-title">
+        <div class="result-heading">
+          <span class="seal"><component :is="closed ? (report.status === 'resolved' ? Check : CircleMinus) : Clock" :size="21" aria-hidden="true" /></span>
+          <div><p>{{ closed ? '核查结果' : '处理进度' }}</p>
+            <h2 id="result-title">{{ reportStates[report.status] }}{{ report.reviewPending ? ' · 复核中' : '' }}</h2>
+          </div>
+        </div>
+        <button class="toggle" type="button" :aria-expanded="expanded" aria-controls="report-followup" @click="expanded = !expanded">
+          <Pencil :size="14" aria-hidden="true" />{{ closed ? '申请复核' : '补充信息' }}
+        </button>
+        <div class="result-copy">
+          <p v-if="report.decision" class="conclusion">{{ reportDecisions[report.decision] }}</p>
+          <p v-if="report.adminNote" class="content">{{ report.adminNote }}</p>
+          <p v-else-if="report.historical">这条举报已结案，历史记录中没有具体的核查说明。</p>
+          <p v-else-if="report.status === 'awaiting_info'">平台在等你补充材料。</p>
+          <p v-else-if="!closed && !report.decision">平台正在等待受理或继续核查。</p>
+          <p v-if="actions[report.governanceAction]">{{ actions[report.governanceAction] }}</p>
+          <p v-if="report.nextStep" class="content">{{ report.nextStep }}</p>
+          <p v-if="report.ruleVersion">适用依据：{{ report.ruleVersion }}</p>
+          <p v-if="report.slaDueAt">预计跟进期限 <time>{{ date(report.slaDueAt) }}</time></p>
+          <p v-if="detail.evidence.length"><button class="text-action" @click="expanded = true">查看已提交的证据（{{ detail.evidence.length }}）</button></p>
+        </div>
+        <div v-show="expanded" id="report-followup" class="form-panel">
+          <ReportFollowup :report="report" :evidence="detail.evidence" @updated="load" />
+        </div>
       </section>
-      <section class="report-card">
-        <h2>核查结论与下一步</h2>
-        <p>
-          {{
-            reportDecisions[detail.report.decision] ||
-            (detail.report.historical ? '历史已结案，未记录结构化结论' : '平台正在等待受理或继续核查')
-          }}
-        </p>
-        <p class="content">{{ detail.report.adminNote || '平台尚未填写处理说明。' }}</p>
-        <p v-if="detail.report.governanceAction && detail.report.governanceAction !== 'none'">
-          治理动作：{{
-            { offline: '商品已下架', delete: '商品已删除', hide_comment: '评论已隐藏' }[detail.report.governanceAction]
-          }}
-        </p>
-        <p class="content">{{ detail.report.nextStep || '有新信息时，可在下方补充原记录或申请复核。' }}</p>
-        <p v-if="detail.report.ruleVersion">适用依据：{{ detail.report.ruleVersion }}</p>
-        <p>举报结案或物品下架不代表订单已退款，请以订单中的售后结果为准。</p>
-        <router-link
-          v-if="detail.report.orderNo"
-          :to="
-            '/order/' +
-            encodeURIComponent(detail.report.orderNo) +
-            '?role=' +
-            (detail.report.orderRole || 'buyer') +
-            '#order-refund'
-          "
-          class="action-link"
-          >查看关联订单与售后</router-link
-        >
-      </section>
-      <section class="report-card">
-        <h2>处理历史</h2>
-        <p v-if="!detail.events.length">历史记录未保存处理事件。</p>
-        <article v-for="(event, index) in detail.events" :key="event.id || index" class="event">
-          <time>{{ date(event.createdAt) }}</time>
-          <p class="content">{{ event.publicNote }}</p>
-          <p v-if="event.context?.disposition && event.context.disposition !== 'none'">
-            历史治理动作：{{
-              { offline: '商品下架', delete: '商品删除', hide_comment: '评论隐藏' }[event.context.disposition]
-            }}
-            · {{ event.context.ruleVersion }}
-          </p>
-          <p v-if="event.decision">{{ reportDecisions[event.decision] }}</p>
-        </article>
-      </section>
-      <section class="report-card">
-        <ReportFollowup
-          :report="detail.report"
-          :evidence="detail.evidence"
-          @updated="load"
-        />
-      </section>
-    </template>
+      <div class="file-body">
+        <div class="material">
+          <section>
+            <h2>举报内容</h2>
+            <p class="reason content">{{ report.reportReason }}</p>
+            <details class="snapshot">
+              <summary><Layers :size="15" aria-hidden="true" />提交时的内容快照<ChevronDown :size="14" aria-hidden="true" /></summary>
+              <div v-if="report.snapshot">
+                <p v-if="report.snapshot.name">{{ report.snapshot.name }}</p>
+                <p class="content">{{ report.snapshot.commentContent || report.snapshot.description }}</p>
+                <p v-if="report.snapshot.price != null">价格 {{ report.snapshot.price }}</p>
+                <p v-if="report.snapshot.contentVersion != null">内容版本 {{ report.snapshot.contentVersion }}</p>
+              </div>
+              <p v-else>历史记录未保存完整内容快照。</p>
+            </details>
+          </section>
+          <section class="history">
+            <h2>处理历史</h2>
+            <p v-if="!detail.events.length">{{ report.historical ? '这条历史举报没有留存处理事件。' : '暂无处理记录。' }}</p>
+            <article v-for="(event, index) in detail.events" :key="event.id || index" class="event">
+              <time>{{ date(event.createdAt) }}</time>
+              <p v-if="event.publicNote" class="content">{{ event.publicNote }}</p>
+              <p v-if="actions[event.context?.disposition]">历史治理动作：{{ actions[event.context.disposition] }}<template v-if="event.context.ruleVersion"> · {{ event.context.ruleVersion }}</template></p>
+              <p v-if="event.decision">{{ reportDecisions[event.decision] }}</p>
+            </article>
+          </section>
+        </div>
+        <aside class="metadata">
+          <h2>记录信息</h2>
+          <dl>
+            <dt>提交时间</dt><dd><time>{{ date(report.createdAt) }}</time></dd>
+            <dt>最近更新</dt><dd><time>{{ date(report.updatedAt) }}</time></dd>
+            <dt>问题分类</dt><dd>{{ report.reportCategoryLabel }}</dd>
+            <dt>举报编号</dt><dd class="identifier">{{ report.id }}</dd>
+          </dl>
+          <div v-if="report.orderNo || report.decision === 'referred' || report.governanceAction === 'offline'" class="order-note">
+            <p>退款进度以订单中的售后结果为准。</p>
+            <router-link v-if="report.orderNo" class="text-action" :to="{ path: '/order/' + encodeURIComponent(report.orderNo), query: { role: report.orderRole || 'buyer' }, hash: '#order-refund' }">查看关联订单与售后</router-link>
+          </div>
+        </aside>
+      </div>
+    </article>
   </main>
 </template>
 <style scoped>
-.report-detail {
-  max-width: 940px;
-  display: grid;
-  gap: 16px;
-  padding-bottom: 80px;
-}
-.report-card {
-  padding: var(--detail-pad);
-  border: 1px solid var(--border-light);
-  border-radius: var(--card-radius);
-  background: var(--bg-card);
-  color: var(--text-primary);
-  box-shadow: var(--shadow-sm);
-}
-h1 {
-  font-size: var(--text-display);
-}
-h2 {
-  font-size: 20px;
-}
-p {
-  margin-top: 12px;
-  line-height: 1.6;
-}
-.content {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-.event {
-  border-bottom: 1px solid var(--border-light);
-  padding: 16px 0;
-}
-time {
-  color: var(--text-secondary);
-  font-size: 14px;
-}
-.snapshot {
-  margin-top: 16px;
-}
-.back,
-.action-link,
-button {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 10px 16px;
-  border-radius: 10px;
-  color: var(--text-primary);
-}
-a:focus-visible,
-button:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 3px;
+.report-detail { max-width: 1040px; padding-block: 24px 80px; color: var(--text-primary); }
+.back-btn { display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 12px; font-size: 14px; font-weight: 500; color: var(--text-primary); margin-bottom: 16px; }
+.back-btn:hover { background: var(--bg-secondary); border-color: var(--border-hover); }
+.file { --inset: clamp(18px, 3vw, 32px); border: 1px solid var(--border-light); border-radius: 18px; box-shadow: var(--shadow-sm); background: var(--bg-card); overflow-wrap: anywhere; }
+.file-head { padding: 26px var(--inset) 20px; }
+.kind, .result-heading, .seal, .toggle, .snapshot summary { display: flex; align-items: center; }
+.kind { gap: 6px; font-size: 13px; color: var(--text-secondary); }
+h1 { font-size: clamp(22px, 2.7vw, 30px); font-weight: 600; letter-spacing: -.035em; line-height: 1.4; margin-top: 6px; }
+.result { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 10px 18px; margin-inline: var(--inset); padding: 20px 24px; border: 1px solid var(--border-light); border-radius: 12px; background: var(--surface-paper-muted); }
+.result-heading { gap: 12px; }
+.seal { flex: none; justify-content: center; width: 40px; height: 40px; border-radius: 50%; color: var(--text-link); background: var(--surface-paper-soft); }
+.result-heading p { color: var(--text-secondary); font-size: 12px; }
+.result-heading h2 { font-size: 24px; line-height: 1.3; font-weight: 600; }
+.toggle { justify-self: end; grid-column: 2; grid-row: 1/3; gap: 6px; padding: 9px 14px; min-height: 40px; font-size: 14px; font-weight: 550; border-radius: 9px; border: 1px solid var(--border-paper-default); background: var(--bg-card); color: var(--status-paper-success); }
+.toggle:hover, .toggle[aria-expanded=true] { background: var(--action-paper-accent-soft); }
+.result-copy { color: var(--text-secondary); line-height: 1.65; font-size: 14px; }
+.result-copy p + p { margin-top: 4px; }
+.conclusion { font-weight: 600; color: var(--text-primary); }
+.form-panel { grid-column: 1/-1; border-top: 1px solid var(--border-paper-default); padding-top: 16px; }
+.file-body { display: grid; grid-template-columns: minmax(0,1.5fr) minmax(230px,1fr); gap: 32px; padding: 24px var(--inset) 30px; }
+.file-body h2 { font-size: 17px; font-weight: 600; }
+.content { white-space: pre-wrap; overflow-wrap: anywhere; }
+.reason { border-left: 2px solid var(--action-paper-accent); margin-block: 12px 16px; padding-left: 12px; }
+.snapshot { border: 1px solid var(--border-light); border-radius: 8px; background: var(--bg-primary); font-size: 13px; }
+.snapshot summary { cursor: pointer; gap: 8px; padding: 10px 12px; }
+.snapshot summary::-webkit-details-marker { display: none; }
+.snapshot summary svg:last-child { margin-left: auto; }
+.snapshot[open] summary svg:last-child { transform: rotate(180deg); }
+.snapshot > :last-child:not(summary) { padding: 0 12px 12px; }
+.history, .order-note { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border-light); }
+.history > p, .event, .order-note { font-size: 13px; line-height: 1.65; color: var(--text-secondary); }
+.history > p, .event { margin-top: 9px; }
+.event { border-left: 2px solid var(--border-light); padding-left: 12px; }
+.metadata { padding-left: 24px; border-left: 1px solid var(--border-light); }
+.metadata dl { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 12px; font-size: 13px; margin-top: 14px; }
+.metadata dt { color: var(--text-secondary); }
+.metadata dd { text-align: right; }
+time { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.identifier { font-family: ui-monospace, monospace; font-size: 12px; }
+.text-action, .notice button { color: var(--text-link); text-decoration: underline; text-underline-offset: 3px; }
+:where(a, button, summary):focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+@media (max-width: 639px) {
+  .back-btn { padding: 12px 14px; min-height: 44px; }
+  .back-btn span { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .file { --inset: 15px; border-radius: 14px; }
+  .file-head { padding-top: 18px; padding-bottom: 14px; }
+  .result { padding: 14px; margin-inline: 12px; gap: 8px; }
+  .result-heading { gap: 8px; }
+  .seal { width: 32px; height: 32px; }
+  .result-heading h2 { font-size: 21px; }
+  .toggle { grid-row: 1; padding: 8px; min-height: 44px; font-size: 13px; }
+  .result-copy { grid-column: 1/-1; font-size: 13px; }
+  .file-body { grid-template-columns: minmax(0,1fr); gap: 18px; padding-block: 18px 20px; }
+  .metadata { border-left: 0; padding-left: 0; border-top: 1px solid var(--border-light); padding-top: 16px; }
 }
 </style>

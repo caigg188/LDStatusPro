@@ -152,7 +152,7 @@ test('real browser → HTTP → PostgreSQL: product report with linked order, pr
       (await api('/api/shop/products/' + f.productId + '/report', { ...submissionBody, orderNo: '' })).status
     ).toBe(409);
     await composer.getByRole('link', { name: '查看进度 / 补充证据' }).click();
-    await expect(page.getByRole('heading', { name: '举报 #' + id, exact: true })).toBeVisible();
+    await expect(page.locator('.metadata dd.identifier')).toHaveText(String(id));
     await expect(page.getByRole('link', { name: '查看关联订单与售后' })).toHaveAttribute('href', /REPORT_ACCEPTANCE_/);
     await admin.goto('http://127.0.0.1:4174/shop-reports?reportType=product&reportId=' + id);
     await expect(admin.getByText('处置对象：商品 #' + f.productId)).toBeVisible();
@@ -160,6 +160,7 @@ test('real browser → HTTP → PostgreSQL: product report with linked order, pr
     await act(admin, 'request_info', '目前信息不足，请补充具体报错与发生时间');
     await page.reload();
     await expect(page.getByText('待补充', { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: '补充信息', exact: true }).click();
     const image = await page.screenshot({ clip: { x: 0, y: 0, width: 20, height: 20 } });
     await page
       .locator('input[type=file]')
@@ -195,6 +196,7 @@ test('real browser → HTTP → PostgreSQL: product report with linked order, pr
     const notice = seller.locator('.system-card').filter({ hasText: '已确认物品说明误导，平台已下架该物品' });
     await expect(notice).toBeVisible();
     await expect(notice.getByRole('button', { name: '查看详情' })).toHaveCount(0);
+    await page.getByRole('button', { name: '申请复核', exact: true }).click();
     await page.getByLabel('问题说明或新证据').fill('举报人提供新报错记录，申请一次复核');
     await page.getByRole('button', { name: '提交复核申请' }).click();
     await expect(page.getByText('复核正在进行，请在此补充原记录。')).toBeVisible();
@@ -233,7 +235,7 @@ test('real browser → HTTP → PostgreSQL: product report with linked order, pr
     await commentComposer.getByRole('button', { name: '提交举报' }).click();
     const commentId = (await (await commentResponse).json()).data.reportId;
     await commentComposer.getByRole('link', { name: '查看进度 / 补充证据' }).click();
-    await expect(seller.getByRole('heading', { name: '举报 #' + commentId, exact: true })).toBeVisible();
+    await expect(seller.locator('.metadata dd.identifier')).toHaveText(String(commentId));
     await admin.goto('http://127.0.0.1:4174/shop-reports?reportType=comment&reportId=' + commentId);
     await inspectReportContext(admin, f.seller, f.buyer.id, f.commentProductId);
     await act(admin, 'reject', '真实负面体验可以保留，低分本身不构成违规');
@@ -241,6 +243,7 @@ test('real browser → HTTP → PostgreSQL: product report with linked order, pr
       'manual_approved'
     );
     await seller.reload();
+    await seller.getByRole('button', { name: '申请复核', exact: true }).click();
     await seller.getByLabel('问题说明或新证据').fill('提供新的沟通事实申请复核，请核对时间');
     await seller.getByRole('button', { name: '提交复核申请' }).click();
     await expect(seller.getByText('复核正在进行，请在此补充原记录。')).toBeVisible();
