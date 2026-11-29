@@ -63,6 +63,9 @@ test('grouped and full-width floor citations link every supplied floor and leave
     assert.match(html, /t\/42\/7/); assert.match(html, /t\/42\/8/); assert.match(html, /t\/42\/12/);
     assert.match(html, /t\/42\/2"/); assert.match(html, /t\/42\/14/);
     assert.ok(!html.includes('/42/13'));
+    const unknown = renderMarkdown('[第99楼] 【第99楼，第2楼】', env);
+    assert.ok(unknown.includes('[第99楼]'));
+    assert.ok(unknown.includes('【第99楼，<a'));
     assert.equal((html.match(/<a /g) || []).length, 5);
     assert.match(html, /\[<a[^>]*>第2楼<\/a>, <a[^>]*>第14楼<\/a>\]/);
 });

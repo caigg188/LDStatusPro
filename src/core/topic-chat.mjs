@@ -1,6 +1,7 @@
+import { citationGroup } from './topic-citations.mjs';
 import { outputLanguageInstruction } from './topic-ai.mjs';
 
-const citations = text => [...String(text).matchAll(/\[第((?:\s*第?\s*\d+\s*楼?[\s,，、]*)+)\]|【第((?:\s*第?\s*\d+\s*楼?[\s,，、]*)+)】/g)]
+const citations = text => [...String(text).matchAll(citationGroup)]
     .flatMap(match => (match[1] || match[2]).match(/\d+/g).map(Number));
 const terms = text => {
     const lower = String(text).toLowerCase();

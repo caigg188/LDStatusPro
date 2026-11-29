@@ -59,6 +59,7 @@ test('Chromium: summary controls, regeneration, history follow-ups and language 
                 await page.locator('[data-tab="home"]').click();
                 await page.locator('#melon-output').getByText('Answer 2', { exact: false }).waitFor();
                 await page.locator('#melon-expand').click();
+                assert.equal(await page.locator('#viewer-chat-clear').isVisible(), false);
                 await page.locator('#viewer-chat-input').fill('Explain the conclusion');
                 await page.locator('#viewer-chat-input').press('Enter');
                 await page.locator('#viewer-chat-content').getByText('Answer 3', { exact: false }).waitFor();

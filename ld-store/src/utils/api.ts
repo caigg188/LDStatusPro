@@ -1,6 +1,7 @@
 import { getMaintenanceRequestBlock } from '@/config/maintenance'
 import { captureAuthSession, isAuthSessionCurrent, emitAuthExpired, isAuthErrorCode } from './auth'
 import { getDiscoveryRequestHeaders } from './discovery'
+import { applyAccountSanctionFromPayload } from './accountSanction'
 
 export type JsonPrimitive = string | number | boolean | null
 export type JsonValue = JsonPrimitive | JsonValue[] | { [key: string]: JsonValue }
@@ -371,6 +372,8 @@ async function request<T = unknown>(url: string, options: ApiRequestOptions = {}
     const data = await parseResponseBody(response)
 
     if (session && !isAuthSessionCurrent(session)) return sessionChangedResponse()
+
+    if (token && canExpireStoreSession && response.status === 403) applyAccountSanctionFromPayload(data)
 
     // 检查响应状态
     if (!response.ok) {

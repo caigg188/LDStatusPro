@@ -1,6 +1,6 @@
 {
-  "version": "3.9.0.12",
-  "sha256": "ef2499de69550263b4ed94e084dddfd5faadf33499b576ce469c29fa36b6aec9",
+  "version": "3.9.0.14",
+  "sha256": "1e3a43601933391214a35c56153ac6e2c41b597285a6a96b551de852b3f09f47",
   "fixtureSha256": "c535b3b960a82580aac2564fc6f7a8e559b3b4b9353e91c85f743ea55bf89da4",
   "presentationRevision": "compact-380x660-incomplete-no-level-badge-settled-v1",
   "source": "LDStatusPro.user.js",

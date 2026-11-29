@@ -24,65 +24,61 @@ async function isolate(context: BrowserContext) {
   });
 }
 async function act(page: Page, action: string, note: string, disposition = 'none') {
-  const dialog = page.getByRole('dialog', { name: /^(商品|评论)举报处理$/ });
-  const materialPane = dialog.getByRole('button', { name: '核查材料', exact: true });
-  if (await materialPane.isVisible()) await materialPane.click();
-  await expect(dialog.getByText(/处置对象：商品 #/)).toBeVisible();
-  const decisionPane = dialog.getByRole('button', { name: '处理结果', exact: true });
-  if (await decisionPane.isVisible()) await decisionPane.click();
-  const actions: Record<string, string> = {
-    start: '开始核查',
-    request_info: '需要补充',
-    confirm: '确认问题',
-    reject: '未确认违规',
-    refer: '转交售后',
-    reopen: '重开复核'
+  const workbench = page.locator('[data-report-workbench]');
+  const materialTab = workbench.getByRole('button', { name: '核查材料', exact: true });
+  if (await materialTab.isVisible()) await materialTab.click();
+  await expect(workbench.getByRole('region', { name: '举报核查材料' })).toContainText('商品编号');
+  const decisionTab = workbench.getByRole('button', { name: '处理结果', exact: true });
+  if (await decisionTab.isVisible()) await decisionTab.click();
+  const panel = workbench.getByRole('complementary', { name: '举报处理结果' });
+  const actions: Record<string, RegExp> = {
+    start: /^开始核查/,
+    request_info: /^需要补充/,
+    confirm: /^确认违规/,
+    reject: /^未确认违规/,
+    refer: /^引导订单售后/,
+    reopen: /^重开复核/
   };
-  await dialog.getByRole('button', { name: actions[action] }).first().click();
-  await dialog.getByLabel('给用户的核查说明（必填）').fill(note);
-  if (!(await dialog.getByLabel('用户下一步').isVisible()))
-    await dialog.locator('summary').filter({ hasText: '用户下一步' }).click();
-  await dialog.getByLabel('用户下一步').fill('请在原记录补充证据，订单退款继续使用现有售后入口');
-  await dialog.locator('summary').filter({ hasText: '内部备注' }).click();
-  await dialog.getByLabel('内部备注（不会向举报人返回）').fill('ACCEPTANCE_INTERNAL_ONLY');
+  await panel.locator('.report-outcomes').getByRole('button', { name: actions[action] }).click();
+  await panel.getByLabel('给用户的核查说明').fill(note);
+  await panel.getByLabel('用户下一步').fill('请在原记录补充证据，订单退款继续使用现有售后入口');
+  await panel.locator('summary').filter({ hasText: '内部备注' }).click();
+  await panel.getByLabel('内部备注', { exact: true }).fill('ACCEPTANCE_INTERNAL_ONLY');
   if (['confirm', 'reject', 'refer'].includes(action))
-    await dialog.getByLabel('处理依据', { exact: true }).fill('acceptance-rule-v1');
+    await panel.getByLabel('处理依据').fill('acceptance-rule-v1');
   if (action === 'confirm' && disposition !== 'none') {
-    const dispositions: Record<string, string> = {
-      offline: '下架商品并结案',
-      hide_comment: '隐藏评论并结案',
-      delete: '删除商品并结案'
-    };
-    if (disposition === 'delete') await dialog.getByText('更多处置', { exact: true }).click();
-    await dialog.getByLabel(dispositions[disposition], { exact: true }).check();
-    await dialog.getByLabel('已核对处置对象和依据').check();
+    await panel.locator(`input[type="radio"][value="${disposition}"]`).check();
+    await panel.getByLabel('已核对处置对象和依据').check();
   }
   const saves: Record<string, string> = {
     start: '保存核查进展',
-    request_info: '请求补充信息',
-    confirm: '确认问题并结案',
+    request_info: '请求补充并保留待办',
+    confirm: '确认并结案',
     reject: '不予采纳并结案',
-    refer: '转交售后并结案',
+    refer: '引导订单售后并结案',
     reopen: '重开复核'
   };
-  await dialog.getByRole('button', { name: saves[action], exact: true }).click();
-  await expect(dialog.getByRole('status')).toContainText('站内通知已记录');
+  await panel.locator('.report-decision-foot').getByRole('button', { name: saves[action], exact: true }).click();
+  await expect(panel.locator('.report-save-status')).toContainText('站内通知已记录');
 }
 
 async function inspectReportContext(page: Page, reporter: { id: string; username: string }, subjectId: string, productId: number) {
   await expect(page).toHaveURL(/\/shop(?:-comments)?\?.*reportPage=1/);
-  const originalUrl = page.url(), dialog = page.getByRole('dialog', { name: /^(商品|评论)举报处理$/ });
-  const materials = dialog.getByRole('button', { name: '核查材料', exact: true });
-  if (await materials.isVisible()) await materials.click();
-  const submission = dialog.locator('[aria-label="举报人提交内容"]');
+  const originalUrl = page.url();
+  const workbench = page.locator('[data-report-workbench]');
+  const materialTab = workbench.getByRole('button', { name: '核查材料', exact: true });
+  if (await materialTab.isVisible()) await materialTab.click();
+  const materials = workbench.getByRole('region', { name: '举报核查材料' });
+  const submission = materials.locator('.report-card--submission').filter({ hasText: '待核实陈述' });
+  const platform = materials.locator('.report-card--platform').filter({ hasText: '当前处置对象' });
   await expect(submission).toContainText('UID ' + reporter.id);
-  await expect(dialog.locator('[aria-label="平台对象信息"]')).toContainText('UID ' + subjectId);
+  await expect(platform).toContainText('UID ' + subjectId);
   await submission.getByRole('button', { name: reporter.username, exact: true }).click();
   const identity = page.getByRole('dialog', { name: '举报人信息', exact: true });
   await expect(identity).toContainText(reporter.username);
   await expect(identity).toContainText(reporter.id);
   await identity.getByRole('button', { name: '关闭弹窗', exact: true }).click();
-  await dialog.locator('[aria-label="平台对象信息"] .report-object-link').click();
+  await platform.locator('.report-object-link').click();
   const product = page.getByRole('dialog', { name: '商品详情 · #' + productId, exact: true });
   await expect(product.getByRole('heading', { name: /举报贯通验收物品/ })).toBeVisible();
   await product.getByRole('button', { name: '关闭弹窗', exact: true }).click();
@@ -156,7 +152,7 @@ test('real browser → HTTP → PostgreSQL: product report with linked order, pr
       (await api('/api/shop/products/' + f.productId + '/report', { ...submissionBody, orderNo: '' })).status
     ).toBe(409);
     await composer.getByRole('link', { name: '查看进度 / 补充证据' }).click();
-    await expect(page.getByRole('heading', { name: '举报 #' + id, exact: true })).toBeVisible();
+    await expect(page.locator('.metadata dd.identifier')).toHaveText(String(id));
     await expect(page.getByRole('link', { name: '查看关联订单与售后' })).toHaveAttribute('href', /REPORT_ACCEPTANCE_/);
     await admin.goto('http://127.0.0.1:4174/shop-reports?reportType=product&reportId=' + id);
     await expect(admin.getByText('处置对象：商品 #' + f.productId)).toBeVisible();
@@ -164,6 +160,7 @@ test('real browser → HTTP → PostgreSQL: product report with linked order, pr
     await act(admin, 'request_info', '目前信息不足，请补充具体报错与发生时间');
     await page.reload();
     await expect(page.getByText('待补充', { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: '补充信息', exact: true }).click();
     const image = await page.screenshot({ clip: { x: 0, y: 0, width: 20, height: 20 } });
     await page
       .locator('input[type=file]')
@@ -190,22 +187,16 @@ test('real browser → HTTP → PostgreSQL: product report with linked order, pr
       await sql`SELECT id,status,is_deleted FROM shop_products WHERE id IN (${f.productId},${f.commentProductId}) ORDER BY id`;
     expect(products.map((p: Record<string, unknown>) => p.status)).toEqual(['offline_manual', 'approved']);
     await page.reload();
-    await expect(page.getByText('已确认问题', { exact: true }).first()).toBeVisible();
+    await expect(page.getByText('确认违规', { exact: true }).first()).toBeVisible();
     expect(await page.textContent('body')).not.toContain('ACCEPTANCE_INTERNAL_ONLY');
     const subjectPath = '/api/shop/report-decisions/product/' + id;
-    const subjectDetail = (await api(subjectPath, undefined, f.sellerToken)).json.data;
-    expect(JSON.stringify(subjectDetail)).not.toContain(f.buyer.id);
-    expect(subjectDetail.evidence).toHaveLength(0);
-    expect(subjectDetail).not.toHaveProperty('participants');
+    expect((await api(subjectPath, undefined, f.sellerToken)).status).toBe(404);
     await seller.goto('http://127.0.0.1:4198/user/reports/product/' + id + '?party=subject');
-    await seller.getByLabel('问题说明或新证据').fill('卖家已更新说明，提供新的事实申请复核');
-    await seller.getByRole('button', { name: '提交复核申请' }).click();
-    await expect(seller.getByText('复核正在进行，请在此补充原记录。')).toBeVisible();
-    await admin.reload();
-    await act(admin, 'start', '已开始核查卖家补充的新事实，原处置仍保留');
-    expect((await api(detailPath)).json.data.report.governance_action).toBe('offline');
-    await act(admin, 'confirm', '复核已完成，原问题成立，继续维持物品下架');
-    await page.reload();
+    await expect(seller).toHaveURL(/\/user\/messages$/);
+    const notice = seller.locator('.system-card').filter({ hasText: '已确认物品说明误导，平台已下架该物品' });
+    await expect(notice).toBeVisible();
+    await expect(notice.getByRole('button', { name: '查看详情' })).toHaveCount(0);
+    await page.getByRole('button', { name: '申请复核', exact: true }).click();
     await page.getByLabel('问题说明或新证据').fill('举报人提供新报错记录，申请一次复核');
     await page.getByRole('button', { name: '提交复核申请' }).click();
     await expect(page.getByText('复核正在进行，请在此补充原记录。')).toBeVisible();
@@ -244,7 +235,7 @@ test('real browser → HTTP → PostgreSQL: product report with linked order, pr
     await commentComposer.getByRole('button', { name: '提交举报' }).click();
     const commentId = (await (await commentResponse).json()).data.reportId;
     await commentComposer.getByRole('link', { name: '查看进度 / 补充证据' }).click();
-    await expect(seller.getByRole('heading', { name: '举报 #' + commentId, exact: true })).toBeVisible();
+    await expect(seller.locator('.metadata dd.identifier')).toHaveText(String(commentId));
     await admin.goto('http://127.0.0.1:4174/shop-reports?reportType=comment&reportId=' + commentId);
     await inspectReportContext(admin, f.seller, f.buyer.id, f.commentProductId);
     await act(admin, 'reject', '真实负面体验可以保留，低分本身不构成违规');
@@ -252,6 +243,7 @@ test('real browser → HTTP → PostgreSQL: product report with linked order, pr
       'manual_approved'
     );
     await seller.reload();
+    await seller.getByRole('button', { name: '申请复核', exact: true }).click();
     await seller.getByLabel('问题说明或新证据').fill('提供新的沟通事实申请复核，请核对时间');
     await seller.getByRole('button', { name: '提交复核申请' }).click();
     await expect(seller.getByText('复核正在进行，请在此补充原记录。')).toBeVisible();
@@ -272,8 +264,12 @@ test('real browser → HTTP → PostgreSQL: product report with linked order, pr
       await sql`SELECT status FROM shop_product_reports WHERE id=${f.historicalProductReportId} UNION ALL SELECT status FROM shop_product_comment_reports WHERE id=${f.historicalCommentReportId}`;
     expect(history.map((r: Record<string, unknown>) => r.status)).toEqual(['pending', 'pending']);
     const notices =
-      await sql`SELECT dedupe_key FROM shop_user_messages WHERE related_type IN ('report','report_decision') AND related_id IN (${'product:' + id},${'comment:' + commentId})`;
-    expect(notices.length).toBeGreaterThanOrEqual(10);
+      await sql`SELECT dedupe_key,related_type,related_id FROM shop_user_messages WHERE related_type IN ('report','report_decision') AND related_id IN (${'product:' + id},${'comment:' + commentId})`;
+    const governance = notices.filter((n: Record<string, unknown>) => n.related_type === 'report_decision');
+    expect(governance.map((n: Record<string, unknown>) => n.related_id).sort()).toEqual(
+      ['product:' + id, 'product:' + id, 'comment:' + commentId].sort()
+    );
+    expect(notices.filter((n: Record<string, unknown>) => n.related_type === 'report').length).toBeGreaterThanOrEqual(7);
     expect(new Set(notices.map((n: Record<string, unknown>) => n.dedupe_key)).size).toBe(notices.length);
     expect(errors).toEqual([]);
     for (const [name, p] of [

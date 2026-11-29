@@ -1,4 +1,5 @@
 import MarkdownIt from 'markdown-it';
+import { citationGroup } from './topic-citations.mjs';
 
 /**
  * Pure sanitizers shared by the userscript (embedded as SafeDom) and unit tests.
@@ -67,7 +68,6 @@ export function sanitizeHref(url) {
 
 const markdown = new MarkdownIt({ html: false, breaks: true, linkify: false });
 const citationLink = (number, env, origin) => `<a class="ldsp-melon-link" href="${escapeHtml(new URL(`/t/${encodeURIComponent(env.topicId)}/${number}`, origin).href)}" target="_blank" rel="noopener noreferrer">第${number}楼</a>`;
-const citationGroup = /\[第((?:\s*第?\s*\d+\s*楼?[\s,，、]*)+)\]|【第((?:\s*第?\s*\d+\s*楼?[\s,，、]*)+)】/g;
 markdown.renderer.rules.text = (tokens, index, options, env) => {
     const text = escapeHtml(tokens[index].content);
     if (!env.topicId || !Array.isArray(env.postNumbers)) return text;

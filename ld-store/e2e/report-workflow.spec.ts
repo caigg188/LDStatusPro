@@ -17,7 +17,9 @@ test('submits from product detail, receives a receipt and supplements the origin
   await expect(modal.getByText('举报已提交', { exact: true })).toBeVisible()
   expect(submitted.submissionToken).toMatch(/^[\w-]{16,}$/)
   await modal.getByRole('link', { name: '查看进度 / 补充证据' }).click()
-  await expect(page.getByRole('heading', { name: '举报 #383' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: report.product_name, level: 1 })).toBeVisible()
+  await expect(page.locator('.metadata dd.identifier')).toHaveText(String(report.id))
+  await page.getByRole('button', { name: '补充信息', exact: true }).click()
   await page.getByLabel('问题说明或新证据').fill('已经补充卡密报错与具体发生时间')
   await page.getByRole('button', { name: '提交补充说明' }).click()
   await expect(page.getByText('核查中', { exact: true })).toBeVisible()
@@ -36,11 +38,40 @@ test('distinguishes loading failure from empty records and preserves pagination 
   await expect(page.getByText('当前筛选下暂无举报记录。')).toHaveCount(0)
   failed = false; await page.getByRole('button', { name: '重试', exact: true }).click()
   await expect(page.getByText('2 / 4 · 共 61 条')).toBeVisible()
-  await page.getByRole('link').filter({ hasText: '评论举报 #23' }).click()
-  await page.getByRole('link', { name: '← 返回举报列表' }).click()
+  await page.getByRole('link').filter({ hasText: '评论存在事实争议，需要核查' }).click()
+  await expect(page.locator('.metadata dd.identifier')).toHaveText('23')
+  await page.getByRole('link', { name: '返回我的举报', exact: true }).click()
   await expect(page).toHaveURL(/page=2/)
   await expect(page.getByText('2 / 4 · 共 61 条')).toBeVisible()
   await page.screenshot({ path: 'test-results/report-list-'+info.project.name+'.png', fullPage: true })
+})
+test('shows only my reports and sends retired decision links to messages', async ({ page, scenario }) => {
+  void scenario
+  await signIn(page)
+  const entry = { id: 71, target_type: 'product', product_id: 7, current_product_name: '处置关联商品', status: 'rejected', created_at: Date.now() }
+  const list = { reports: [entry], stats: { closed: 1 }, pagination: { total: 1, totalPages: 1 } }
+  await page.route('**/api/shop/reports?*', route => {
+    expect(new URL(route.request().url()).searchParams.has('targetType')).toBe(false)
+    return route.fulfill({ json: list })
+  })
+  await page.route('**/api/shop/messages/system?*', route => route.fulfill({ json: {
+    messages: [], pagination: { page: 1, pageSize: 20, total: 0, totalPages: 0 }, summary: { totalUnread: 0 }
+  } }))
+  await page.route('**/api/shop/conversations/my?*', route => route.fulfill({ json: {
+    conversations: [], pagination: { page: 1, pageSize: 20, total: 0, totalPages: 0 }
+  } }))
+  const caseRequests: string[] = []
+  page.on('request', request => {
+    if (/\/api\/shop\/(report-decisions|reports\/)/.test(request.url())) caseRequests.push(request.url())
+  })
+  await page.goto('/user/reports')
+  await expect(page.getByRole('link', { name: /处置关联商品.*未采纳/ })).toBeVisible()
+  await expect(page.getByRole('link', { name: '查看我的处置' })).toHaveCount(0)
+  for (const oldPath of ['/user/report-decisions', '/user/reports/product/71?party=subject', '/user/reports/71?party=subject']) {
+    await page.goto(oldPath)
+    await expect(page).toHaveURL(/\/user\/messages$/)
+  }
+  expect(caseRequests).toEqual([])
 })
 test('keeps an uncertain submission and retry token, with keyboard focus restored on close', async ({ page, scenario }) => {
   void scenario

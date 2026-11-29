@@ -39,6 +39,7 @@ describe('买卖功能分区', () => {
     ])
     expect(groups[1][0]).toMatchObject({ path: '/seller/products', badge: '', withUnread: false })
     expect(groups[1][1]).toMatchObject({ path: '/user/orders', badge: '' })
+    expect(groups.flat().some(item => item.path === '/user/report-decisions')).toBe(false)
     expect(groups[3][0].badge).toBe('9')
   })
 

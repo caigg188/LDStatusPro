@@ -125,6 +125,30 @@ test('follow-up conversations are saved with the summary, restored from history 
     assert.doesNotMatch(viewer.querySelector('#viewer-chat-content').textContent, /First question/);
 });
 
+test('confirmed clear cancels a pending follow-up and late completion cannot restore history', async t => {
+    let pending;
+    const f = workflow(t, { respond: (n, options) => {
+        if (n === 3) { pending = options; return; }
+        return answer('Saved reply [第1楼]');
+    } });
+    await f.open(); await f.generate(); f.click('#melon-expand');
+    const viewer = f.window.document.querySelector('.ldsp-melon-viewer-overlay');
+    const input = viewer.querySelector('#viewer-chat-input');
+    const send = viewer.querySelector('#viewer-chat-send');
+    const clear = viewer.querySelector('#viewer-chat-clear');
+    input.value = 'Saved question'; send.click();
+    await waitFor(() => !send.disabled);
+    input.value = 'Pending question'; send.click();
+    await waitFor(() => pending);
+    clear.click(); clear.click();
+    pending.onload(answer('Late reply'));
+    await waitFor(() => !send.disabled);
+    assert.equal(f.helper().history[0].conversation, undefined);
+    assert.equal(viewer.querySelectorAll('.ldsp-melon-chat-turn').length, 0);
+    assert.equal(input.value, '');
+    assert.ok(clear.hidden);
+});
+
 test('regenerating a different summary drops the stale conversation and keeps transcripts bounded', async t => {
     const f = workflow(t, { respond: n => answer(n === 1 ? 'Summary one [第1楼]' : n === 2 ? 'Chat reply [第1楼]' : 'Summary two [第1楼]') });
     await f.open(); await f.generate();
