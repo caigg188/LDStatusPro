@@ -15,15 +15,17 @@ const detailSchema = looseObject({
 });
 const receiptSchema = looseObject({ reportId: union([number(), string()]), targetType: string() });
 export async function listReports(query: Record<string, string>) {
+  const endpoint = '/api/shop/reports';
+  const params = new URLSearchParams(Object.entries(query).filter(([, value]) => value));
   return validateApiResult(
-    await api.get('/api/shop/reports?' + new URLSearchParams(query), { auth: 'required' }),
+    await api.get(endpoint + '?' + params, { auth: 'required' }),
     listSchema,
-    { endpoint: '/api/shop/reports', schemaName: 'ReportList' }
+    { endpoint, schemaName: 'ReportList' }
   );
 }
-export async function reportDetail(type: string, id: string | number, subject = false) {
+export async function reportDetail(type: string, id: string | number) {
   return validateApiResult(
-    await api.get(`/api/shop/${subject ? 'report-decisions' : 'reports'}/${type}/${id}`, { auth: 'required' }),
+    await api.get(`/api/shop/reports/${type}/${id}`, { auth: 'required' }),
     detailSchema,
     { endpoint: '/api/shop/reports/:type/:id', schemaName: 'ReportDetail' }
   );
@@ -39,21 +41,21 @@ export async function submitReport(type: string, objectId: string | number, body
     { endpoint: '/api/shop/report', schemaName: 'ReportReceipt' }
   );
 }
-export function supplementReport(type: string, id: string | number, body: JsonValue, subject = false) {
+export function supplementReport(type: string, id: string | number, body: JsonValue) {
   return api.post(
-    `/api/shop/${subject ? 'report-decisions' : 'reports'}/${type}/${id}/${subject ? 'review' : 'supplements'}`,
+    `/api/shop/reports/${type}/${id}/supplements`,
     body,
     { auth: 'required' }
   );
 }
-export function attachReportEvidence(type: string, id: string | number, body: JsonValue, subject = false) {
-  return api.post(`/api/shop/${subject ? 'report-decisions' : 'reports'}/${type}/${id}/evidence`, body, {
+export function attachReportEvidence(type: string, id: string | number, body: JsonValue) {
+  return api.post(`/api/shop/reports/${type}/${id}/evidence`, body, {
     auth: 'required',
     timeout: 60000
   });
 }
-export async function readReportEvidence(type: string, id: string | number, fileId: string | number, subject = false) {
-  const result = await api.get<{ blob: Blob; disposition: string }>(`/api/shop/${subject ? 'report-decisions' : 'reports'}/${type}/${id}/evidence/${fileId}`, {
+export async function readReportEvidence(type: string, id: string | number, fileId: string | number) {
+  const result = await api.get<{ blob: Blob; disposition: string }>(`/api/shop/reports/${type}/${id}/evidence/${fileId}`, {
     auth: 'required',
     responseType: 'blob'
   });
@@ -64,12 +66,12 @@ export const reportStates: Record<string, string> = {
   processing: '核查中',
   awaiting_info: '待补充',
   resolved: '已结案',
-  rejected: '已结案'
+  rejected: '未采纳'
 };
 export const reportDecisions: Record<string, string> = {
-  confirmed_issue: '已确认问题',
+  confirmed_issue: '确认违规',
   no_violation: '未确认违规',
-  referred: '已转交售后'
+  referred: '已引导订单售后'
 };
 export const reportCategories: Record<string, string> = {
   delivery_issue: '无法使用或交付异常',

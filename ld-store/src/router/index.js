@@ -108,6 +108,10 @@ const routes = [
     meta: { title: '我的举报 - LD士多', requiresAuth: true }
   },
   {
+    path: '/user/report-decisions',
+    redirect: { name: 'MyMessages', query: {} }
+  },
+  {
     path: '/user/reports/:type/:id',
     name: 'ReportCaseDetail',
     component: () => import('@/views/MyReportDetail.vue'),
@@ -378,6 +382,10 @@ function refreshMaintenanceStatus() {
 
 // 路由守卫
 router.beforeEach(async (to) => {
+  if (['ReportCaseDetail', 'MyReportDetail'].includes(to.name) && to.query.party === 'subject') {
+    return { name: 'MyMessages', replace: true }
+  }
+
   if (to.name === 'Orders' && String(to.query.tab || '').toLowerCase() === 'seller') {
     const query = { ...to.query }
     delete query.tab

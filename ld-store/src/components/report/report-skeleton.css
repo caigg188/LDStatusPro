@@ -1,0 +1,29 @@
+/* Geometry comes from the same row and section styles as the loaded report. */
+.report-placeholder {
+  display: inline-block;
+  inline-size: var(--bar-width, 8ch);
+  max-inline-size: 100%;
+  block-size: .72em;
+  vertical-align: middle;
+  border-radius: 4px;
+  background: var(--skeleton-base);
+  animation: report-reveal 140ms ease-out 150ms backwards;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .report-placeholder {
+    background-image: var(--skeleton-gradient);
+    background-size: 220% 100%;
+    animation: report-reveal 140ms ease-out 150ms backwards, report-shimmer 2.2s ease-in-out 150ms infinite;
+  }
+}
+@keyframes report-reveal {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes report-shimmer {
+  from { background-position: 110% 0; }
+  to { background-position: -110% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .report-placeholder { animation: none; }
+}
