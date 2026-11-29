@@ -48,7 +48,7 @@ it.each([
   await flushPromises()
 
   expect(mocks.get).toHaveBeenCalledWith(`/api/shop/reports/comment/23`, { auth: 'required' })
-  expect(wrapper.get('header.report-card > p').text()).toBe(
-    `评论举报 · ${expectedName} · 隐私泄露`
-  )
+  expect(wrapper.get('h1').text()).toBe(expectedName)
+  expect(wrapper.get('.kind').text()).toBe('评论举报')
+  expect(wrapper.get('.metadata dl').text()).toContain('隐私泄露')
 })
