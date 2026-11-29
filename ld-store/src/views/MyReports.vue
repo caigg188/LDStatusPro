@@ -149,7 +149,7 @@ time { font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap;
 .pages button { padding: 10px; }
 .pages button:disabled { opacity: .45; }
 :where(button, select, a):focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-@media (max-width: 739px) {
+@media (max-width: 767px) {
   .my-reports { padding-top: 22px; }
   .overview { align-items: flex-start; flex-direction: column; margin-bottom: 16px; gap: 12px; }
   .counts dd { font-size: 17px; }
