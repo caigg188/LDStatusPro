@@ -299,13 +299,13 @@ let searchTimer = null
 let suggestionTimer = null
 let suggestionCloseTimer = null
 let latestSearchRequestId = 0
-let latestSuggestionRequestId = 0
+let suggestionRequest = null
 let lastCompletedQuery = ''
 let failedAppend = false
 let interruptedInitial = false
 let savedScrollPosition = 0
 let activeRequest = null
-let viewActive = true
+const viewActive = ref(true)
 let currentRouteQuery = String(route.query.q || '').trim()
 
 const showSuggestions = computed(() => (
@@ -490,7 +490,9 @@ function handleSearch() {
   clearTimeout(suggestionTimer)
   activeSuggestionIndex.value = -1
   suggestionsOpen.value = Boolean(keyword.value.trim())
-  suggestionTimer = setTimeout(() => void loadSuggestions(keyword.value), 140)
+  suggestionRequest?.abort()
+  suggestions.value = []
+  if (keyword.value.trim()) suggestionTimer = setTimeout(() => void loadSuggestions(keyword.value), 140)
   searchTimer = setTimeout(() => {
     if (keyword.value.trim()) {
       doSearch({ saveHistory: false, closeSuggestions: false })
@@ -501,23 +503,19 @@ function handleSearch() {
   }, 300)
 }
 
-async function loadSuggestions(value = '') {
-  const query = String(value || '').trim()
-  const requestId = ++latestSuggestionRequestId
+async function loadSuggestions(value) {
+  const query = value.trim()
+  if (!query || searchLocked.value) return
+  const controller = new AbortController()
+  suggestionRequest = controller
   suggestionLoading.value = true
   try {
-    const result = await fetchSearchSuggestionsRequest(query)
-    if (requestId !== latestSuggestionRequestId) return
-    const next = Array.isArray(result?.data?.suggestions) ? result.data.suggestions : []
-    if (!query) {
-      const trending = next.map(item => item.label || item.value).filter(Boolean)
-      hotKeywords.value = trending
-      return
-    }
-    suggestions.value = next
-    suggestionsOpen.value = next.length > 0
+    const result = await fetchSearchSuggestionsRequest(query, 8, controller.signal)
+    if (controller.signal.aborted || keyword.value.trim() !== query) return
+    suggestions.value = result.data?.suggestions || []
+    suggestionsOpen.value = suggestions.value.length > 0
   } finally {
-    if (requestId === latestSuggestionRequestId) suggestionLoading.value = false
+    if (suggestionRequest === controller) suggestionLoading.value = false
   }
 }
 
@@ -648,7 +646,7 @@ async function loadMore() {
 }
 
 watch(() => route.query.q, (q) => {
-  if (route.name !== 'Search' || !viewActive) return
+  if (route.name !== 'Search' || !viewActive.value) return
   currentRouteQuery = String(q || '').trim()
   const nextKeyword = String(q || '').trim()
   if (!nextKeyword) {
@@ -662,19 +660,31 @@ watch(() => route.query.q, (q) => {
   doSearch()
 }, { immediate: true })
 
+// The search route is mounted after session restoration and keyed by the current account.
+watch(() => viewActive.value && !searchLocked.value && (
+  !keyword.value.trim() || (hasSearched.value && !searching.value && !searchError.value && !results.value.length)
+), async (needed, _, onCleanup) => {
+  if (!needed || hotKeywords.value.length) return
+  const controller = new AbortController()
+  onCleanup(() => controller.abort())
+  const result = await fetchSearchSuggestionsRequest('', 8, controller.signal)
+  if (!controller.signal.aborted && result.success) {
+    hotKeywords.value = result.data.suggestions.map(item => item.label || item.value).filter(Boolean)
+  }
+}, { immediate: true })
+
 onMounted(() => {
   loadHistory()
   updateGridColumns()
   syncPriceFilterInputs(appliedPriceMin.value, appliedPriceMax.value)
   window.addEventListener('resize', updateGridColumns)
   searchInput.value?.focus()
-  void loadSuggestions('')
 })
 
 onBeforeRouteLeave(() => { savedScrollPosition = window.scrollY })
 
 onActivated(async () => {
-  viewActive = true
+  viewActive.value = true
   window.addEventListener('resize', updateGridColumns)
   const nextKeyword = String(route.query.q || '').trim()
   if (nextKeyword !== currentRouteQuery) {
@@ -690,14 +700,14 @@ onActivated(async () => {
 })
 
 function stopSearch() {
-  viewActive = false
+  viewActive.value = false
   interruptedInitial = searching.value
   clearTimeout(searchTimer)
   clearTimeout(suggestionTimer)
   clearTimeout(suggestionCloseTimer)
   window.removeEventListener('resize', updateGridColumns)
   latestSearchRequestId++
-  latestSuggestionRequestId++
+  suggestionRequest?.abort()
   activeRequest?.abort()
   searching.value = false
   loadingMore.value = false

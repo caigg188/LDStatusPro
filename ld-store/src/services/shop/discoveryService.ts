@@ -182,10 +182,10 @@ export function recordSearchOutcome({
   if (zeroResult) queueDiscoveryEvent('search_zero_result', { query, searchToken })
 }
 
-export async function fetchSearchSuggestionsRequest(query: string, limit = 8) {
+export async function fetchSearchSuggestionsRequest(query: string, limit = 8, signal?: AbortSignal) {
   const params = new URLSearchParams({ q: String(query || '').trim(), limit: String(limit) })
   return validateApiResult(
-    await api.get(`/api/shop/search/suggestions?${params.toString()}`, { auth: 'optional' }),
+    await api.get(`/api/shop/search/suggestions?${params.toString()}`, { auth: 'required', signal }),
     SearchSuggestionsResponseSchema,
     { endpoint: '/api/shop/search/suggestions', schemaName: 'SearchSuggestionsResponse' }
   )
