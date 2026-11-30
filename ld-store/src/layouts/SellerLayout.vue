@@ -367,22 +367,26 @@ watch(drawerOpen, value => {
   document.body.style.overflow = value && isMobileNav(window.innerWidth) ? 'hidden' : ''
 })
 
+function refreshVisibleEnforcement() {
+  if (document.visibilityState === 'visible') void merchantEnforcementStore.refresh({ force: true })
+}
+
 onMounted(() => {
   document.documentElement.classList.add('seller-console')
   document.addEventListener('keydown', handleKeydown)
   void Promise.all([
-    merchantEnforcementStore.refresh({ force: true }),
+    merchantEnforcementStore.refresh(),
     sellerFulfillmentStore.refresh({ force: true })
   ])
-  enforcementPollTimer = window.setInterval(() => {
-    void merchantEnforcementStore.refresh({ force: true })
-  }, 30_000)
+  document.addEventListener('visibilitychange', refreshVisibleEnforcement)
+  enforcementPollTimer = window.setInterval(refreshVisibleEnforcement, 30_000)
 })
 
 onUnmounted(() => {
   document.documentElement.classList.remove('seller-console')
   document.removeEventListener('keydown', handleKeydown)
   document.body.style.overflow = ''
+  document.removeEventListener('visibilitychange', refreshVisibleEnforcement)
   if (enforcementPollTimer) window.clearInterval(enforcementPollTimer)
 })
 </script>

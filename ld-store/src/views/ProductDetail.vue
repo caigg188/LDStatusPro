@@ -248,7 +248,7 @@
             <button
               class="comment-refresh-btn"
               :disabled="commentLoading"
-              @click="loadComments(commentPagination.page || 1)"
+              @click="loadComments(commentPagination.page || 1, { refreshReplies: true })"
             >
               {{ commentLoading ? '加载中...' : '刷新' }}
             </button>
@@ -1214,7 +1214,7 @@ function handleDocumentClick(event) {
   }
 }
 
-async function loadComments(page = 1) {
+async function loadComments(page = 1, { refreshReplies = false } = {}) {
   if (!product.value?.id) return
   const targetPage = Math.max(Number.parseInt(page, 10) || 1, 1)
   const request = commentController.beginRequest('comments')
@@ -1274,6 +1274,10 @@ async function loadComments(page = 1) {
       totalPages: Number(pagination.totalPages || 0)
     }
     const validCommentIds = new Set(commentList.value.map((item) => normalizeResourceId(item?.id || 0)).filter((id) => !!id))
+    const hasReplies = new Set(commentList.value.filter(item => item.replyCount > 0).map(item => normalizeResourceId(item.id)))
+    for (const id of Object.keys(commentReplyLoadingMap.value)) {
+      if (!hasReplies.has(normalizeResourceId(id))) commentController.cancelReplies(id)
+    }
     commentReplyComposerIdSet.value = new Set(
       [...commentReplyComposerIdSet.value].filter((id) => validCommentIds.has(normalizeResourceId(id)))
     )
@@ -1286,14 +1290,15 @@ async function loadComments(page = 1) {
       commentReplyDraftMap
     ]) {
       Object.keys(mapRef.value).forEach((rawKey) => {
-        const safeId = Number(rawKey || 0)
-        if (!validCommentIds.has(safeId)) {
+        const safeId = normalizeResourceId(rawKey)
+        const isReplyData = mapRef === commentReplyMap || mapRef === commentReplyPaginationMap || mapRef === commentReplyLoadingMap
+        if (!(isReplyData ? hasReplies : validCommentIds).has(safeId)) {
           delete mapRef.value[rawKey]
         }
       })
     }
     commentActionMenuId.value = null
-    void preloadCommentRepliesForVisibleComments()
+    void preloadCommentRepliesForVisibleComments(refreshReplies)
   } catch (error) {
     if (!request.signal.aborted) toast.error(`加载评论失败：${error.message}`)
   } finally {
@@ -1356,7 +1361,7 @@ async function voteComment(comment, voteType) {
   }
 }
 
-async function preloadCommentRepliesForVisibleComments() {
+async function preloadCommentRepliesForVisibleComments(refreshReplies) {
   const targets = commentList.value
     .map((item) => ({
       id: normalizeResourceId(item?.id || 0),
@@ -1366,7 +1371,10 @@ async function preloadCommentRepliesForVisibleComments() {
 
   if (targets.length === 0) return
   await Promise.all(
-    targets.map((item) => loadCommentReplies(item.id, 1, { silent: true, force: true }))
+    targets.map(item => loadCommentReplies(item.id, 1, {
+      silent: true,
+      force: refreshReplies || commentReplyPaginationMap.value[item.id]?.total !== item.replyCount
+    }))
   )
 }
 
@@ -1422,7 +1430,7 @@ async function loadCommentReplies(commentId, page = 1, options = {}) {
 
     updateCommentListItem(safeCommentId, (current) => ({
       ...current,
-      replyCount: Number(pagination.total || current.replyCount || merged.length || 0)
+      replyCount: Number(pagination.total ?? current.replyCount ?? merged.length)
     }))
   } catch (error) {
     if (!silent && !request.signal.aborted) toast.error(`加载回复失败：${error.message}`)

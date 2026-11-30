@@ -85,6 +85,10 @@ export function useProductComments() {
     return { signal: controller.signal, requestId: currentRequestId }
   }
 
+  function cancelReplies(id: string | number) {
+    controllers.get(`replies:${id}`)?.abort('caller')
+  }
+
   function ownsRequest(scope: string, request: ProductCommentRequest): boolean {
     return !request.signal.aborted
       && requestIds.get(scope) === request.requestId
@@ -134,6 +138,7 @@ export function useProductComments() {
     activate,
     deactivate,
     beginRequest,
+    cancelReplies,
     ownsRequest,
     isCurrent,
     finishRequest
