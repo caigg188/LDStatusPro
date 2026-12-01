@@ -52,9 +52,10 @@ export async function testMerchantCallbackRequest() {
   ), '测试回调失败，请稍后重试')
 }
 
-export async function fetchMerchantEnforcementRequest() {
+export async function fetchMerchantEnforcementRequest({ includeHistory = true } = {}) {
+  const url = '/api/shop/merchant/enforcement'
   return withServiceFailure(async () => validateServiceResult(
-    await api.get('/api/shop/merchant/enforcement', { auth: 'required' }),
+    await api.get(includeHistory ? url : `${url}?includeHistory=false`, { auth: 'required' }),
     MerchantEnforcementResponseSchema,
     '/api/shop/merchant/enforcement',
     'MerchantEnforcementResponse'
