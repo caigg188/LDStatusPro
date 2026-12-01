@@ -15,7 +15,6 @@ const ACTIVE_STATE = Object.freeze({
 
 export const useMerchantEnforcementStore = defineStore('merchantEnforcement', () => {
   const enforcement = ref({ ...ACTIVE_STATE })
-  const history = ref([])
   const loading = ref(false)
   const loaded = ref(false)
   const error = ref('')
@@ -34,7 +33,7 @@ export const useMerchantEnforcementStore = defineStore('merchantEnforcement', ()
     loading.value = true
     error.value = ''
     pendingRequest = (async () => {
-      const result = await session.run(() => fetchMerchantEnforcementRequest())
+      const result = await session.run(() => fetchMerchantEnforcementRequest({ includeHistory: false }))
       if (session.isStale(result)) return false
       const payload = result?.success ? result.data : null
       if (result?.success === false || !payload?.enforcement) {
@@ -42,7 +41,6 @@ export const useMerchantEnforcementStore = defineStore('merchantEnforcement', ()
         return false
       }
       enforcement.value = { ...ACTIVE_STATE, ...payload.enforcement }
-      history.value = Array.isArray(payload.history) ? payload.history : []
       loaded.value = true
       refreshedAt.value = Date.now()
       return true
@@ -61,7 +59,6 @@ export const useMerchantEnforcementStore = defineStore('merchantEnforcement', ()
   function reset() {
     requestId++
     enforcement.value = { ...ACTIVE_STATE }
-    history.value = []
     loading.value = false
     loaded.value = false
     error.value = ''
@@ -69,5 +66,5 @@ export const useMerchantEnforcementStore = defineStore('merchantEnforcement', ()
     pendingRequest = null
   }
 
-  return { enforcement, history, loading, loaded, error, sellingDisabled, refresh, reset }
+  return { enforcement, loading, loaded, refreshedAt, error, sellingDisabled, refresh, reset }
 })

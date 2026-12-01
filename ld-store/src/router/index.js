@@ -442,7 +442,7 @@ router.beforeEach(async (to) => {
 
     if (to.meta.requiresSelling) {
       const enforcementStore = useMerchantEnforcementStore()
-      await enforcementStore.refresh({ force: true })
+      await enforcementStore.refresh()
       if (enforcementStore.sellingDisabled) {
         return {
           name: 'SellerProducts',

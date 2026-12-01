@@ -368,7 +368,13 @@ watch(drawerOpen, value => {
 })
 
 function refreshVisibleEnforcement() {
-  if (document.visibilityState === 'visible') void merchantEnforcementStore.refresh({ force: true })
+  if (document.visibilityState === 'visible') void merchantEnforcementStore.refresh()
+}
+
+function pollEnforcement() {
+  const remaining = merchantEnforcementStore.refreshedAt + 30_000 - Date.now()
+  if (remaining <= 0) refreshVisibleEnforcement()
+  enforcementPollTimer = window.setTimeout(pollEnforcement, remaining > 0 ? remaining : 30_000)
 }
 
 onMounted(() => {
@@ -379,7 +385,7 @@ onMounted(() => {
     sellerFulfillmentStore.refresh({ force: true })
   ])
   document.addEventListener('visibilitychange', refreshVisibleEnforcement)
-  enforcementPollTimer = window.setInterval(refreshVisibleEnforcement, 30_000)
+  enforcementPollTimer = window.setTimeout(pollEnforcement, 30_000)
 })
 
 onUnmounted(() => {
@@ -387,7 +393,7 @@ onUnmounted(() => {
   document.removeEventListener('keydown', handleKeydown)
   document.body.style.overflow = ''
   document.removeEventListener('visibilitychange', refreshVisibleEnforcement)
-  if (enforcementPollTimer) window.clearInterval(enforcementPollTimer)
+  if (enforcementPollTimer) window.clearTimeout(enforcementPollTimer)
 })
 </script>
 
