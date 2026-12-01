@@ -31,3 +31,22 @@ it('loads account suppression from another device without uploading unscoped leg
   expect(server.save).not.toHaveBeenCalled()
   setAnnouncementPreferenceIdentity('guest')
 })
+
+it('does not extend yesterday’s offline dismissal when reconnecting after Beijing midnight', async () => {
+  vi.useFakeTimers()
+  setAnnouncementPreferenceIdentity('midnight')
+  server.save.mockResolvedValue({ success: false, status: 0 })
+  try {
+    vi.setSystemTime(new Date('2026-11-30T15:59:59Z'))
+    const item = { id: 17, reminderVersion: 1 }
+    dismissAnnouncement('midnight', item, 'today')
+    await Promise.resolve()
+    expect(isAnnouncementDismissed('midnight', item)).toBe(true)
+    server.save.mockClear()
+    vi.setSystemTime(new Date('2026-11-30T16:00:01Z'))
+    await syncAnnouncementPreferences('midnight', { items: [] })
+    expect(server.save).not.toHaveBeenCalled()
+    expect(isAnnouncementDismissed('midnight', item)).toBe(false)
+    expect(JSON.parse(localStorage.getItem('ld-announcement-pending:midnight'))).toEqual({})
+  } finally { vi.useRealTimers(); setAnnouncementPreferenceIdentity('guest') }
+})

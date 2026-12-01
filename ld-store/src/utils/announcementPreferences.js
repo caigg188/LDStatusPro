@@ -38,20 +38,24 @@ export function dismissAnnouncement(identity, item, mode) {
     const pending = read('localStorage', `ld-announcement-pending:${identity}`) || {}
     pending[`${item.id}:${item.reminderVersion || 1}`] = { id: item.id, reminderVersion: item.reminderVersion || 1, mode }
     write('localStorage', `ld-announcement-pending:${identity}`, pending)
-    void syncAnnouncementPreferences(identity)
+    void syncAnnouncementPreferences(identity, { items: [] })
   }
 }
 
 let currentIdentity = 'guest'
 export function setAnnouncementPreferenceIdentity(identity) { currentIdentity = identity }
-export async function syncAnnouncementPreferences(identity) {
-  if (identity === 'guest' || identity !== currentIdentity) return true
+export async function syncAnnouncementPreferences(identity, states) {
+  if (identity === 'guest') return true
+  if (identity !== currentIdentity || states === null) return false
   try {
     const pendingKey = `ld-announcement-pending:${identity}`
     const pending = read('localStorage', pendingKey) || {}
     for (const [key, record] of Object.entries(pending)) {
       if (identity !== currentIdentity) return false
-      const response = await saveAnnouncementState(record.id, { reminderVersion: record.reminderVersion, mode: record.mode })
+      // An offline 'today' dismissal expires at its original Beijing midnight.
+      const local = read('localStorage', preferenceKey(identity, record))
+      const expired = record.mode === 'today' && local?.dismissedUntil && local.dismissedUntil <= Date.now()
+      const response = expired ? { success: true } : await saveAnnouncementState(record.id, { reminderVersion: record.reminderVersion, mode: record.mode })
       if (identity !== currentIdentity) return false
       if (response.success || response.status === 404 || response.status === 409) {
         const latest = read('localStorage', pendingKey) || {}
@@ -59,12 +63,20 @@ export async function syncAnnouncementPreferences(identity) {
       }
     }
     if (identity !== currentIdentity) return false
-    const response = await fetchAnnouncementStates()
-    if (!response.success || identity !== currentIdentity) return false
-    for (const state of response.data.items) {
+    if (states === undefined) {
+      // Servers predating embedded states still provide the authenticated endpoint.
+      const response = await fetchAnnouncementStates()
+      if (!response.success || identity !== currentIdentity) return false
+      states = response.data
+    }
+    for (const state of states.items) {
       const key = preferenceKey(identity, { id: state.announcementId, reminderVersion: state.reminderVersion })
       const old = read('localStorage', key) || {}
-      write('localStorage', key, { forever: old.forever || state.forever, dismissedUntil: Math.max(old.dismissedUntil || 0, state.dismissedUntil || 0) })
+      const forever = Boolean(old.forever || state.forever)
+      const dismissedUntil = Math.max(old.dismissedUntil || 0, state.dismissedUntil || 0)
+      if (forever !== Boolean(old.forever) || dismissedUntil !== (old.dismissedUntil || 0)) {
+        write('localStorage', key, { forever, dismissedUntil })
+      }
     }
     return true
   } catch { return false }
