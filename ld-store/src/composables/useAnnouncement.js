@@ -36,12 +36,12 @@ async function fetchAnnouncements(force = false) {
   const account = identity.value
   fetchPromise = (async () => {
     try {
-      const response = await fetchAnnouncementsRequest(undefined, placement.value)
+      const response = await fetchAnnouncementsRequest(undefined, placement.value, account !== 'guest')
       if (ticket !== generation) return activeItems.value
-      const synced = await syncAnnouncementPreferences(account)
+      if (!response?.success || !Array.isArray(response.data?.items)) throw new Error(response?.error?.message || '加载公告失败')
+      const synced = await syncAnnouncementPreferences(account, response.data.states)
       if (ticket !== generation) return activeItems.value
       preferencesReady.value = synced
-      if (!response?.success || !Array.isArray(response.data?.items)) throw new Error(response?.error?.message || '加载公告失败')
       serverOffset = response.data.timestamp - Date.now()
       now.value = Date.now() + serverOffset
       items.value = response.data.items.map(normalizeItem)

@@ -53,3 +53,38 @@ it('ignores an old account state response after new account preferences are read
   resolveOld({ success: true, data: { items: [] } }); await old
   expect(state.announcementPreferencesReady.value).toBe(true)
 })
+
+it('coalesces a visible refresh with online recovery and installs embedded preferences for the current account', async () => {
+  const state = (await import('./useAnnouncement')).useAnnouncement()
+  const { isAnnouncementDismissed } = await import('@/utils/announcementPreferences')
+  state.configureAnnouncements('linux.do:refresh', 'storefront')
+  let finish
+  fetchRequest.mockImplementationOnce(() => new Promise(resolve => { finish = resolve }))
+  state.startAnnouncements()
+  try {
+    window.dispatchEvent(new Event('online'))
+    document.dispatchEvent(new Event('visibilitychange'))
+    const loaded = state.fetchAnnouncements(true)
+    expect(fetchRequest).toHaveBeenCalledTimes(1)
+    expect(fetchRequest).toHaveBeenCalledWith(undefined, 'storefront', true)
+    finish({ success: true, data: { items: [{ id: 7, content: '公告' }], timestamp: Date.now(), states: {
+      items: [{ announcementId: 7, reminderVersion: 1, forever: true, dismissedUntil: null }],
+    } } })
+    await loaded
+    expect(fetchStates).not.toHaveBeenCalled()
+    expect(state.announcementPreferencesReady.value).toBe(true)
+    expect(isAnnouncementDismissed('linux.do:refresh', { id: 7 })).toBe(true)
+    state.configureAnnouncements('guest', 'storefront')
+    expect(fetchRequest).toHaveBeenLastCalledWith(undefined, 'storefront', false)
+    expect(isAnnouncementDismissed('guest', { id: 7 })).toBe(false)
+  } finally { state.stopAnnouncements() }
+})
+it('keeps personalized popups gated when optional authentication expires', async () => {
+  const state = (await import('./useAnnouncement')).useAnnouncement()
+  state.configureAnnouncements('linux.do:expired', 'storefront')
+  fetchRequest.mockResolvedValue({success:true,data:{items: [{id: 1, content:'公开公告'}], timestamp: Date.now(), states:null}})
+  await state.fetchAnnouncements(true)
+  expect(state.announcementPreferencesReady.value).toBe(false)
+  expect(state.announcementItems.value).toHaveLength(1)
+  expect(fetchStates).not.toHaveBeenCalled()
+})
