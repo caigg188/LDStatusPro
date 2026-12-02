@@ -1223,10 +1223,18 @@ async function loadComments(page = 1, { refreshReplies = false } = {}) {
     const result = await productStore.fetchProductComments(product.value.id, {
       page: targetPage,
       pageSize: 10,
+      includeReplyPreview: true,
       signal: request.signal
     })
     if (!commentController.isCurrent('comments', request)) return
     if (!result?.success) {
+      if ([401, 403, 404].includes(result?.status)) {
+        // The list uses the product access guard. Hide the stale detail on revocation.
+        product.value = null
+        detailErrorMessage.value = String(result.error || '').trim()
+        detailErrorType.value = resolveDetailErrorType(result)
+        commentController.deactivate()
+      }
       const message = typeof result?.error === 'object'
         ? (result.error?.message || result.error?.code || '加载评论失败')
         : (result?.error || result?.message || '加载评论失败')
@@ -1362,33 +1370,32 @@ async function voteComment(comment, voteType) {
 }
 
 async function preloadCommentRepliesForVisibleComments(refreshReplies) {
-  const targets = commentList.value
-    .map((item) => ({
-      id: normalizeResourceId(item?.id || 0),
-      replyCount: Number(item?.replyCount || 0)
-    }))
-    .filter((item) => !!item.id && item.replyCount > 0)
-
-  if (targets.length === 0) return
-  await Promise.all(
-    targets.map(item => loadCommentReplies(item.id, 1, {
-      silent: true,
-      force: refreshReplies || commentReplyPaginationMap.value[item.id]?.total !== item.replyCount
-    }))
-  )
+  await Promise.all(commentList.value.map(item => {
+    const id = normalizeResourceId(item.id)
+    if (item.replyPreview) {
+      // A refreshed first page supersedes any older in-flight reply page.
+      commentController.cancelReplies(id)
+      delete commentReplyLoadingMap.value[id]
+      applyReplyPage(id, item.replyPreview, 1)
+    } else if (item.replyCount > 0) {
+      return loadCommentReplies(id, 1, {
+        silent: true,
+        force: refreshReplies || commentReplyPaginationMap.value[id]?.total !== item.replyCount
+      })
+    }
+  }))
 }
 
 async function loadCommentReplies(commentId, page = 1, options = {}) {
   const safeCommentId = normalizeResourceId(commentId || 0)
   if (!safeCommentId || isCommentReplyLoading(safeCommentId)) return
   const targetPage = Math.max(Number.parseInt(page, 10) || 1, 1)
-  const append = targetPage > 1
   const silent = !!options?.silent
   const force = !!options?.force
   const loadedOnce = !!commentReplyPaginationMap.value[safeCommentId]
   const requestScope = `replies:${safeCommentId}`
 
-  if (!append && loadedOnce && !force) return
+  if (targetPage === 1 && loadedOnce && !force) return
 
   commentReplyLoadingMap.value[safeCommentId] = true
   const request = commentController.beginRequest(requestScope)
@@ -1400,6 +1407,11 @@ async function loadCommentReplies(commentId, page = 1, options = {}) {
     })
     if (!commentController.isCurrent(requestScope, request)) return
     if (!result?.success) {
+      if ([401, 403, 404].includes(result?.status)) {
+        delete commentReplyMap.value[safeCommentId]
+        delete commentReplyPaginationMap.value[safeCommentId]
+        if (!silent) await loadComments(commentPagination.value.page)
+      }
       const message = typeof result?.error === 'object'
         ? (result.error?.message || result.error?.code || '加载回复失败')
         : (result?.error || result?.message || '加载回复失败')
@@ -1408,35 +1420,38 @@ async function loadCommentReplies(commentId, page = 1, options = {}) {
     }
 
     const data = result?.data || {}
-    const list = Array.isArray(data.replies) ? data.replies : []
-    const normalizedList = list.map((item) => ({
-      ...item,
-      isSeller: !!item?.isSeller,
-      status: String(item?.status || '').trim()
-    }))
-    const currentList = commentReplyMap.value[safeCommentId] || []
-    const merged = append
-      ? [...currentList, ...normalizedList.filter((item) => !currentList.some((existing) => normalizeResourceId(existing.id) === normalizeResourceId(item.id)))]
-      : normalizedList
-    commentReplyMap.value[safeCommentId] = merged
-
-    const pagination = data.pagination || {}
-    commentReplyPaginationMap.value[safeCommentId] = {
-      total: Number(pagination.total || merged.length || 0),
-      page: Number(pagination.page || targetPage),
-      pageSize: Number(pagination.pageSize || 10),
-      totalPages: Number(pagination.totalPages || 0)
-    }
-
+    applyReplyPage(safeCommentId, data, targetPage)
     updateCommentListItem(safeCommentId, (current) => ({
       ...current,
-      replyCount: Number(pagination.total ?? current.replyCount ?? merged.length)
+      replyCount: Number(data.pagination?.total ?? current.replyCount)
     }))
   } catch (error) {
     if (!silent && !request.signal.aborted) toast.error(`加载回复失败：${error.message}`)
   } finally {
     if (commentController.ownsRequest(requestScope, request)) commentReplyLoadingMap.value[safeCommentId] = false
     commentController.finishRequest(requestScope, request)
+  }
+}
+
+function applyReplyPage(safeCommentId, data, targetPage) {
+  const list = Array.isArray(data.replies) ? data.replies : []
+  const normalizedList = list.map((item) => ({
+    ...item,
+    isSeller: !!item?.isSeller,
+    status: String(item?.status || '').trim()
+  }))
+  const currentList = commentReplyMap.value[safeCommentId] || []
+  const merged = targetPage > 1
+    ? [...currentList, ...normalizedList.filter((item) => !currentList.some((existing) => normalizeResourceId(existing.id) === normalizeResourceId(item.id)))]
+    : normalizedList
+  commentReplyMap.value[safeCommentId] = merged
+
+  const pagination = data.pagination || {}
+  commentReplyPaginationMap.value[safeCommentId] = {
+    total: Number(pagination.total ?? merged.length),
+    page: Number(pagination.page || targetPage),
+    pageSize: Number(pagination.pageSize || 10),
+    totalPages: Number(pagination.totalPages || 0)
   }
 }
 
