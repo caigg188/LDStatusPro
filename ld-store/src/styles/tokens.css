@@ -49,6 +49,20 @@
   --status-info: #32677d;
   --status-info-surface: #e8f2f6;
 
+  /* Miniature product cards in the catalog pagination indicator. */
+  --catalog-card-paper: #fffefb;
+  --catalog-card-edge: #afa48f;
+  --catalog-card-ink: #9b9181;
+  --catalog-card-amber-cover: #f5e4bf;
+  --catalog-card-amber-ridge: #ddbe80;
+  --catalog-card-amber-ink: #be8b32;
+  --catalog-card-sage-cover: #e3ebdf;
+  --catalog-card-sage-ridge: #aec2a8;
+  --catalog-card-sage-ink: #829c7e;
+  --catalog-card-slate-cover: #e3e9eb;
+  --catalog-card-slate-ridge: #b8c7ca;
+  --catalog-card-slate-ink: #8b9da1;
+
   /* Paper/document surfaces shared by seller and help domains. */
   --surface-paper-canvas: #f4f1e8;
   --surface-paper-card: #fcfbf7;
@@ -254,6 +268,19 @@ html.dark {
   --status-danger-surface: #4a2220;
   --status-info: #91c7d9;
   --status-info-surface: #183844;
+
+  --catalog-card-paper: #2a2926;
+  --catalog-card-edge: #918879;
+  --catalog-card-ink: #b4aa98;
+  --catalog-card-amber-cover: #4a402d;
+  --catalog-card-amber-ridge: #887047;
+  --catalog-card-amber-ink: #d6b16d;
+  --catalog-card-sage-cover: #344238;
+  --catalog-card-sage-ridge: #657f63;
+  --catalog-card-sage-ink: #a1b59b;
+  --catalog-card-slate-cover: #344146;
+  --catalog-card-slate-ridge: #647d85;
+  --catalog-card-slate-ink: #a2b4ba;
 
   --surface-paper-canvas: #0d151d;
   --surface-paper-card: #16212a;

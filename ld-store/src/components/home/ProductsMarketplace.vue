@@ -148,7 +148,17 @@
         <router-link to="/seller/products/new" class="btn btn-primary mt-4">➕ 发布物品</router-link>
       </template>
     </EmptyState>
-    <LoadMore v-if="!showCatalogSkeleton && (marketProducts.length || loadError)" :has-more="hasMore" :loading="loading" :error="loadError" :automatic="!mobileFilterOpen" @load="loadMore" />
+    <LoadMore
+      v-if="!showCatalogSkeleton && (marketProducts.length || loadError)"
+      class="catalog-pagination"
+      :has-more="hasMore"
+      :loading="loading"
+      :error="loadError"
+      :automatic="!mobileFilterOpen"
+      @load="loadMore"
+    >
+      <template #loading><CatalogLoadingCards /></template>
+    </LoadMore>
   </section>
 </template>
 
@@ -160,6 +170,7 @@ import { useToast } from '@/composables/useToast'
 import ProductCard from '@/components/product/ProductCard.vue'
 import CategoryFilter from '@/components/product/CategoryFilter.vue'
 import CatalogFilterSheet from '@/components/home/CatalogFilterSheet.vue'
+import CatalogLoadingCards from '@/components/home/CatalogLoadingCards.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
 import Skeleton from '@/components/common/Skeleton.vue'
 import LoadMore from '@/components/common/LoadMore.vue'
@@ -630,6 +641,7 @@ onUnmounted(() => {
 .filter-tag { display: inline-block; margin-left: 8px; padding: 2px 8px; font-size: 11px; color: var(--color-success); background: var(--color-success-bg); border-radius: 10px; }
 .filter-tag.price-tag { color: var(--color-primary); background: var(--color-primary-bg); }
 .products-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--grid-gap); }
+.section-content > .catalog-pagination { display: grid; place-content: center; justify-items: center; min-height: 84px; padding-block: 14px; }
 .products-loading { min-height: 360px; padding: 20px 0; }
 @media (min-width: 768px) { .products-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 1024px) { .products-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
