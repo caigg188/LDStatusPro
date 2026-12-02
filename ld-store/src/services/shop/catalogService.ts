@@ -251,13 +251,13 @@ export async function fetchMyReportDetailRequest(reportId: string | number) {
   }
 }
 
-export async function fetchProductCommentsRequest(productId: string | number, options: PagedRequestOptions = {}) {
+export async function fetchProductCommentsRequest(productId: string | number, options: PagedRequestOptions & { includeReplyPreview?: boolean } = {}) {
   const page = getPositiveInt(options.page, 1)
   const pageSize = getPositiveInt(options.pageSize, 10, 1, 10)
 
   try {
     return validateApiResult(
-      await api.get(`/api/shop/products/${productId}/comments?page=${page}&pageSize=${pageSize}`, { auth: 'optional', signal: options.signal }),
+      await api.get(`/api/shop/products/${productId}/comments?page=${page}&pageSize=${pageSize}${options.includeReplyPreview ? '&includeReplyPreview=1' : ''}`, { auth: 'optional', signal: options.signal }),
       ProductCommentsResponseSchema,
       { endpoint: '/api/shop/products/:id/comments', schemaName: 'ProductCommentsResponse' }
     )

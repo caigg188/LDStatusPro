@@ -3,6 +3,7 @@ import { validateApiResult } from './apiContract'
 import {
   CategoriesResponseSchema,
   MarketplaceBuyRequestsResponseSchema,
+  ProductCommentsResponseSchema,
   ProductListResponseSchema
 } from './catalog'
 import type { ApiResult } from '@/utils/api'
@@ -79,6 +80,22 @@ describe('catalog service contracts', () => {
 
     expect(result.success).toBe(true)
     if (result.success) expect(result.data.categories[0].visibilityTrustLevel).toBe(3)
+  })
+
+  it.each([true, false])('reads reply previews and older comment-only responses (preview=%s)', included => {
+    const rootId = 'aaaaaaaa-1111-4111-8111-111111111111'
+    const replyId = 'bbbbbbbb-2222-4222-8222-222222222222'
+    const preview = { replies: [{ id: replyId, comment_id: rootId, content: '回复', status: 'approved' }], pagination: validPagination() }
+    const result = validateApiResult(success({
+      commentEnabled: true, viewerHasPurchased: false, summary: {}, pagination: validPagination(),
+      comments: [{ id: rootId, content: '评论', status: 'approved', reply_count: 1, ...(included ? { replyPreview: preview } : {}) }]
+    }), ProductCommentsResponseSchema, { endpoint: '/api/shop/products/:id/comments', schemaName: 'ProductCommentsResponse' })
+    expect(result.success).toBe(true)
+    if (!result.success) return
+    const root = result.data.comments[0]
+    expect(root.replyCount).toBe(1)
+    if (included) expect(root.replyPreview).toMatchObject({ replies: [{ id: replyId, commentId: rootId }], pagination: { pageSize: 20 } })
+    else expect(root.replyPreview).toBeUndefined()
   })
 
   it('accepts unknown additive response fields', () => {

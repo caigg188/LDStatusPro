@@ -142,19 +142,25 @@ const ModerationStatusSchema = union([
   literal('rejected')
 ])
 
-export const CommentSchema = looseObject({
-  id: EntityIdSchema,
-  content: NonemptyStringSchema,
-  status: ModerationStatusSchema,
-  productId: optional(union([number(), string()])),
-  replyCount: optional(NonnegativeIntegerSchema)
-})
-
 export const CommentReplySchema = looseObject({
   id: EntityIdSchema,
   content: NonemptyStringSchema,
   status: ModerationStatusSchema,
   commentId: optional(union([number(), string()]))
+})
+
+export const CommentRepliesResponseSchema = looseObject({
+  replies: array(CommentReplySchema),
+  pagination: PaginationSchema
+})
+
+export const CommentSchema = looseObject({
+  id: EntityIdSchema,
+  content: NonemptyStringSchema,
+  status: ModerationStatusSchema,
+  productId: optional(union([number(), string()])),
+  replyCount: optional(NonnegativeIntegerSchema),
+  replyPreview: optional(CommentRepliesResponseSchema)
 })
 
 export const ProductCommentsResponseSchema = looseObject({
@@ -163,11 +169,6 @@ export const ProductCommentsResponseSchema = looseObject({
   comments: array(CommentSchema),
   pagination: PaginationSchema,
   summary: looseObject({})
-})
-
-export const CommentRepliesResponseSchema = looseObject({
-  replies: array(CommentReplySchema),
-  pagination: PaginationSchema
 })
 
 export const CommentCreatedResponseSchema = looseObject({
