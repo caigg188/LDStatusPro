@@ -1,8 +1,9 @@
 <template>
   <div v-if="hasMore || error" ref="sentinel" class="load-more" :aria-busy="loading">
     <p v-if="error" role="status">{{ error }}</p>
-    <button type="button" class="load-more-btn" :disabled="loading" @click="emit('load')">
-      {{ loading ? '加载中…' : error ? '重试' : '加载更多' }}
+    <button type="button" class="load-more-btn" :class="{ 'has-loading-indicator': loading && $slots.loading }" :disabled="loading" @click="emit('load')">
+      <slot v-if="loading" name="loading">加载中…</slot>
+      <template v-else>{{ error ? '重试' : '加载更多' }}</template>
     </button>
   </div>
   <p v-else class="loaded-all" role="status">已加载全部</p>
@@ -54,5 +55,6 @@ onUnmounted(disconnect)
 .load-more p { margin: 0 0 12px; color: var(--color-danger); }
 .load-more-btn { min-height: 44px; padding: 10px 28px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-card); color: var(--text-primary); cursor: pointer; }
 .load-more-btn:disabled { opacity: .6; cursor: wait; }
+.load-more-btn.has-loading-indicator:disabled { display: grid; place-items: center; padding: 0; border: 0; background: transparent; opacity: 1; }
 .load-more-btn:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
 </style>
