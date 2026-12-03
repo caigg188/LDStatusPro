@@ -167,7 +167,7 @@
           <table class="history-table">
             <thead><tr><th scope="col">订单</th><th scope="col">发生时间</th><th scope="col">记录状态</th><th scope="col">说明</th><th scope="col"><span class="sr-only">操作</span></th></tr></thead>
             <tbody>
-              <tr v-for="record in status.history" :key="record.id">
+              <tr v-for="record in status.history" :key="record.orderNo">
                 <td data-label="订单"><strong>{{ record.orderNo }}</strong></td>
                 <td data-label="发生时间">{{ formatDate(record.occurredAt) }}</td>
                 <td data-label="记录状态"><SellerStatusBadge :tone="recordMeta(record).tone" :label="recordMeta(record).label" /></td>

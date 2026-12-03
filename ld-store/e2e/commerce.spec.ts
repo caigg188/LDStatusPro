@@ -163,7 +163,7 @@ test('catalog filters recover from errors and survive a detail round trip', asyn
 test('seller fulfillment entry stays visible and confirmation synchronizes the whole seller shell', async ({ page, scenario }, testInfo) => {
   await signIn(page)
   scenario.fulfillmentHistory = [{
-    id: 9, orderNo: 'E2E-FULFILLMENT-9', occurredAt: '2026-09-07T01:30:00Z',
+    orderNo: 'E2E-FULFILLMENT-9', occurredAt: '2026-09-07T01:30:00Z',
     penaltyId: null, exemptReason: null, revokedAt: null, revokeReason: null
   }]
   await page.setViewportSize(testInfo.project.name === 'mobile'
