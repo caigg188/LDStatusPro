@@ -182,6 +182,7 @@ onActivated(() => {
 onDeactivated(() => {
   isActive = false
   requestId++
+  loading.value = false
   activeRequest?.abort()
   stopRefresh()
 })
