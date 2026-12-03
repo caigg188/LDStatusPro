@@ -1,12 +1,14 @@
 // @vitest-environment jsdom
-import { flushPromises, shallowMount } from '@vue/test-utils'
+import { flushPromises, mount, shallowMount } from '@vue/test-utils'
+import { defineComponent, h, KeepAlive, nextTick, ref } from 'vue'
 import { createPinia } from 'pinia'
 import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import StoresMarketplace from '../src/components/home/StoresMarketplace.vue'
-import { fetchMarketplaceShops } from '../src/services/homeMarketplaceService'
+import HotboardMarketplace from '../src/components/home/HotboardMarketplace.vue'
+import { fetchMarketplaceHotboard, fetchMarketplaceShops } from '../src/services/homeMarketplaceService'
 
-vi.mock('../src/services/homeMarketplaceService', () => ({ fetchMarketplaceShops: vi.fn() }))
+vi.mock('../src/services/homeMarketplaceService', () => ({ fetchMarketplaceShops: vi.fn(), fetchMarketplaceHotboard: vi.fn() }))
 
 function deferred() {
   let resolve
@@ -52,11 +54,35 @@ describe('marketplace retention boundaries', () => {
     expect(appSource).not.toContain("'ProductDetail'")
   })
 
-  it('stops hotboard work while hidden, deactivated or unmounted', () => {
-    const source = readFileSync('src/components/home/HotboardMarketplace.vue', 'utf8')
-    expect(source).toContain("document.visibilityState !== 'visible'")
-    expect(source).toContain('onDeactivated(() =>')
-    expect(source).toContain('activeRequest?.abort()')
-    expect(source).toContain('stopRefresh()')
+  it('restarts a cancelled hotboard load on return and ignores the old response', async () => {
+    const first = deferred()
+    const second = deferred()
+    fetchMarketplaceHotboard.mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise)
+    const visible = ref(true)
+    const otherTab = defineComponent(() => () => h('div'))
+    const wrapper = mount(defineComponent(() => () => h(KeepAlive, null, {
+      default: () => h(visible.value ? HotboardMarketplace : otherTab)
+    })), { global: { stubs: { RouterLink: true } } })
+    try {
+      expect(fetchMarketplaceHotboard).toHaveBeenCalledTimes(1)
+      visible.value = false
+      await nextTick()
+      expect(fetchMarketplaceHotboard.mock.calls[0][0].signal.aborted).toBe(true)
+      visible.value = true
+      await nextTick()
+      expect(fetchMarketplaceHotboard).toHaveBeenCalledTimes(2)
+      second.resolve({ success: true, data: { trustLevel: 2, totalStats: { totalViews: 27 } } })
+      await flushPromises()
+      first.resolve({ success: true, data: { trustLevel: 1, totalStats: { totalViews: 3 } } })
+      await flushPromises()
+      expect(wrapper.get('.hotboard-hero-stat-value').text()).toBe('27')
+      visible.value = false
+      await nextTick()
+      visible.value = true
+      await nextTick()
+      expect(fetchMarketplaceHotboard).toHaveBeenCalledTimes(2)
+    } finally {
+      wrapper.unmount()
+    }
   })
 })
