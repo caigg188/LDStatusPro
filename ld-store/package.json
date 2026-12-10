@@ -41,7 +41,7 @@
     "@grafana/faro-web-sdk": "2.11.0",
     "@grafana/faro-web-tracing": "2.11.0",
     "@lucide/vue": "^1.38.0",
-    "dompurify": "^3.4.17",
+    "dompurify": "^3.5.0",
     "echarts": "^6.1.0",
     "marked": "^18.0.11",
     "pinia": "^2.1.0",

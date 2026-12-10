@@ -74,9 +74,9 @@ export async function fetchSellerRefundsRequest(options: SellerRefundListOptions
   ), '加载退款售后列表失败，请稍后重试')
 }
 
-export async function proactiveRefundRequest(orderNo: string) {
+export async function proactiveRefundRequest(orderNo: string, expected: { mode: 'start' | 'reopen' | 'retry'; attempt: number }) {
   return withServiceFailure(async () => validatedRefundRequest(
-    await api.post(`${orderPath(orderNo)}/proactive`, { confirm: true }, { auth: 'required' }),
+    await api.post(`${orderPath(orderNo)}/proactive`, { confirm: true, ...expected }, { auth: 'required' }),
     '/api/shop/orders/:orderNo/refund/proactive'
   ), '执行主动退款失败，请查看退款状态')
 }

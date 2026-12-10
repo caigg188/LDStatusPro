@@ -8,6 +8,7 @@ import {
   getRefundEventMeta,
   getRefundReasonLabel,
   getRefundStatusMeta,
+  getSellerRefundExecutionLabel,
   validateRefundForm,
   validateSellerRejectionReason
 } from '../src/utils/refund'
@@ -70,6 +71,17 @@ describe('订单退款买家流程', () => {
     expect(buildRefundStages('requested').map(stage => stage.state)).toEqual(['done', 'current', 'pending', 'pending'])
     expect(buildRefundStages('negotiating')[1]).toMatchObject({ state: 'current', description: '双方正在协商' })
     expect(buildRefundStages('processing')[2]).toMatchObject({ state: 'current', label: '退款执行' })
+  })
+
+  it('用卖家发起阶段呈现主动退款，并标记卖家拒绝后改为同意', () => {
+    const proactive = buildRefundStages('processing', true, 'seller', 'seller_proactive')
+    expect(proactive.map(stage => stage.label)).toEqual(['退款已发起', '退款执行', '处理结果'])
+    expect(proactive[1]).toMatchObject({ state: 'current' })
+    expect(buildRefundStages('refunded', true, 'seller', 'seller_proactive').at(-1)).toMatchObject({ label: '已退款', state: 'done' })
+    expect(buildRefundStages('unknown', true, 'seller', 'seller_proactive')[1]).toMatchObject({ state: 'error', tone: 'warning' })
+    expect(buildRefundStages('processing', true, 'buyer', 'seller_reopened')[1].description).toBe('卖家已改为同意')
+    expect(getSellerRefundExecutionLabel('seller_reopened')).toBe('卖家改为同意退款')
+    expect(getRefundEventMeta('seller_refund_reopened').label).toBe('卖家改为同意退款')
   })
 
   it('为成功、拒绝与执行异常提供真实的分支语义', () => {

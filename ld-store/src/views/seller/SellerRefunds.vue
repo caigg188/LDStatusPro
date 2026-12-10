@@ -1,6 +1,6 @@
 <template>
   <div class="seller-refunds-page">
-    <SellerPageToolbar eyebrow="退款台账" description="集中处理买家退款申请。请在订单显示的处理期限内作出决定，协商不延长时限；逾期未决定，系统将自动同意并发起全额退款。">
+    <SellerPageToolbar eyebrow="退款台账" description="查看买家申请和主动退款记录。待处理申请逾期未决定，系统将自动同意并发起全额退款。">
       <template #actions>
         <button type="button" class="refund-refresh" :disabled="loading" @click="loadRefunds">
           <RefreshCw :class="{ spinning: loading }" :size="16" aria-hidden="true" />刷新
@@ -10,7 +10,7 @@
         <SellerTabs class="refund-tabs" :model-value="status" :tabs="refundTabs" size="sm" aria-label="退款状态筛选" @update:model-value="selectStatus" />
         <label class="refund-search">
           <Search :size="16" aria-hidden="true" />
-          <span class="seller-sr-only">搜索退款申请</span>
+          <span class="seller-sr-only">搜索退款记录</span>
           <input v-model.trim="search" type="search" placeholder="搜索订单号、买家或物品" />
         </label>
         <button type="submit" class="refund-search-submit">搜索</button>
@@ -41,7 +41,7 @@
         <div class="refund-party"><strong>@{{ row.buyerUsername || '未知买家' }}</strong><small>{{ row.productName }}</small></div>
       </template>
       <template #cell-reason="{ row }">
-        <div class="refund-reason"><strong>{{ getRefundReasonLabel(row.reasonCode) }}</strong><small>{{ row.reasonDetail }}</small></div>
+        <div class="refund-reason"><strong>{{ getSellerRefundExecutionLabel(row.executionTrigger) || getRefundReasonLabel(row.reasonCode) }}</strong><small>{{ row.reasonDetail }}</small></div>
       </template>
       <template #cell-amount="{ row }"><strong class="refund-amount-cell">{{ Number(row.refundAmount || 0).toFixed(2) }} LDC</strong></template>
       <template #cell-status="{ row }"><SellerStatusBadge :label="getRefundStatusMeta(row.status).label" :tone="getRefundStatusMeta(row.status).tone" /></template>
@@ -53,7 +53,7 @@
         </div>
         <div class="refund-mobile-product"><strong>{{ row.productName }}</strong><span>@{{ row.buyerUsername || '未知买家' }}</span></div>
         <RefundDeadlineNotice :refund="row" :server-now="serverNow" compact />
-        <p class="refund-mobile-reason">{{ getRefundReasonLabel(row.reasonCode) }} · {{ row.reasonDetail }}</p>
+        <p class="refund-mobile-reason">{{ getSellerRefundExecutionLabel(row.executionTrigger) || getRefundReasonLabel(row.reasonCode) }} · {{ row.reasonDetail }}</p>
         <div class="refund-mobile-foot"><strong>{{ Number(row.refundAmount || 0).toFixed(2) }} LDC</strong><router-link :to="detailTarget(row)">查看处理<ArrowUpRight :size="14" aria-hidden="true" /></router-link></div>
       </template>
       <template #empty>
@@ -82,7 +82,7 @@ import SellerPageToolbar from '@/components/seller/SellerPageToolbar.vue'
 import SellerPagination from '@/components/seller/SellerPagination.vue'
 import SellerStatusBadge from '@/components/seller/SellerStatusBadge.vue'
 import { fetchSellerRefundsRequest } from '@/services/shop/refundService'
-import { formatRefundDate, getRefundErrorMessage, getRefundReasonLabel, getRefundStatusMeta } from '@/utils/refund'
+import { formatRefundDate, getRefundErrorMessage, getRefundReasonLabel, getRefundStatusMeta, getSellerRefundExecutionLabel } from '@/utils/refund'
 
 const route = useRoute()
 const router = useRouter()
@@ -96,7 +96,7 @@ const summary = reactive({ total: 0, requested: 0, negotiating: 0, exception: 0,
 const pagination = reactive({ page: Number(route.query.page) || 1, pageSize: 20, total: 0, totalPages: 0 })
 
 const columns = Object.freeze([
-  { key: 'orderNo', label: '订单 / 申请时间', width: '20%' },
+  { key: 'orderNo', label: '订单 / 发起时间', width: '20%' },
   { key: 'buyer', label: '买家 / 物品', width: '21%' },
   { key: 'reason', label: '申请原因', width: '24%' },
   { key: 'amount', label: '全额退回', width: '12%' },

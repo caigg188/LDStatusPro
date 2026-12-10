@@ -207,8 +207,18 @@ export const RefundSchema = looseObject({
   orderNo: NonemptyStringSchema,
   status: RefundStatusSchema,
   refundAmount: union([number(), string()]),
+  attemptCount: optional(pipe(number(), integer(), minValue(0))),
   events: array(looseObject({}))
 })
+
+const SellerRefundEligibilitySchema = looseObject({
+  canRefund: boolean(),
+  mode: nullable(union([literal('start'), literal('reopen'), literal('retry')])),
+  deadlineAt: nullable(string()),
+  code: nullable(string()),
+  message: nullable(string())
+})
+export type SellerRefundEligibility = InferOutput<typeof SellerRefundEligibilitySchema>
 
 export const OrderRefundResponseSchema = looseObject({
   ...OrderPresentationFields,
@@ -222,6 +232,7 @@ export const OrderRefundResponseSchema = looseObject({
     message: string()
   }),
   refund: nullable(RefundSchema),
+  sellerRefundEligibility: optional(SellerRefundEligibilitySchema),
   disputeGuideUrl: string()
 })
 
