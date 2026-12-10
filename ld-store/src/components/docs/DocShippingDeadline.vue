@@ -57,7 +57,7 @@ const timelineRows = [
 const sellerSteps = [
   { title: '先处理最早截止订单', description: '卖家经营概览和订单页会显示截止时间与剩余时长。' },
   { title: '完成真实交付', description: '在截止前完成约定内容，并在订单中写入有效交付说明。' },
-  { title: '无法履约时主动退款', description: '从订单详情选择“无法履约，主动全额退款”，核对金额并确认不可撤销。' },
+  { title: '无法履约时主动退款', description: '从订单详情选择“主动退款”，核对金额并确认不可撤销。' },
   { title: '核对最终结果', description: '退款处理中不要继续发货；失败时按原因修复，结果未知时联系平台核对。' }
 ]
 const resultColumns = [{ key: 'result', label: '结果' }, { key: 'meaning', label: '页面含义' }, { key: 'next', label: '下一步' }]

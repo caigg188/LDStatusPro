@@ -35,6 +35,19 @@ const REFUND_STAGE_DEFINITIONS = Object.freeze([
   { key: 'result', label: '处理结果' }
 ])
 
+const SELLER_EXECUTION_LABELS = Object.freeze({
+  seller_proactive: '卖家主动退款',
+  seller_reopened: '卖家改为同意退款'
+})
+
+export function getSellerRefundExecutionLabel(trigger) {
+  return Object.hasOwn(SELLER_EXECUTION_LABELS, trigger) ? SELLER_EXECUTION_LABELS[trigger] : ''
+}
+
+export function isSellerInitiatedRefund(trigger) {
+  return Boolean(getSellerRefundExecutionLabel(trigger))
+}
+
 const REFUND_EVENT_META = Object.freeze({
   response_policy_enrolled: { label: '已通知双方退款处理时限', tone: 'info', icon: 'update' },
   response_deadline_reminder: { label: '已提醒卖家临近截止时间', tone: 'warning', icon: 'update' },
@@ -53,6 +66,7 @@ const REFUND_EVENT_META = Object.freeze({
   refund_unknown: { label: '退款结果等待核对', tone: 'warning', icon: 'unknown' },
   external_dispute_detected: { label: '检测到 Credit 外部处理', tone: 'warning', icon: 'external' },
   automatic_refund_started: { label: '系统因超时发起全额退款', tone: 'info', icon: 'approved' },
+  seller_refund_reopened: { label: '卖家改为同意退款', tone: 'info', icon: 'approved' },
   seller_refund_started: { label: '卖家主动发起全额退款', tone: 'info', icon: 'approved' },
   refund_admin_confirmed: { label: '平台登记 Credit 核对结果', tone: 'info', icon: 'update' },
   admin_confirmed_refunded: { label: '平台确认 Credit 已退款', tone: 'success', icon: 'success' },
@@ -76,7 +90,7 @@ export function buildRefundStages(status, hasRefund = true, source = 'buyer', tr
 
   const value = String(status || '')
   const requestDone = source === 'system' ? '系统已触发超时保障' : source === 'seller' ? '卖家已主动退款' : '申请信息已送达'
-  const decisionDone = trigger === 'response_timeout' ? '系统已自动同意退款' : trigger.startsWith('admin_') ? '管理员已同意退款' : source === 'buyer' ? '卖家已同意退款' : '无需卖家审批'
+  const decisionDone = trigger === 'seller_reopened' ? '卖家已改为同意' : trigger === 'response_timeout' ? '系统已自动同意退款' : trigger.startsWith('admin_') ? '管理员已同意退款' : source === 'buyer' ? '卖家已同意退款' : '无需卖家审批'
   const pending = index => createStage(index)
   const done = (index, description) => createStage(index, 'done', { description })
   const current = (index, description, tone = 'info') => createStage(index, 'current', {
@@ -89,6 +103,19 @@ export function buildRefundStages(status, hasRefund = true, source = 'buyer', tr
     tone,
     current: true
   })
+
+  if (source === 'seller' && ['processing', 'refunded', 'failed', 'unknown', 'external_dispute'].includes(value)) {
+    const initiation = { ...done(0, '卖家发起全额退款'), label: '退款已发起' }
+    if (value === 'refunded') {
+      return [initiation, done(2, 'Credit 已确认退款'), { ...done(3, 'LDC 已原路退回'), label: '已退款', current: true }]
+    }
+    if (value === 'external_dispute') {
+      return [initiation, createStage(2, 'skipped', { description: '本站结束执行' }), error(3, '到 Credit 核对结果', 'warning')]
+    }
+    const execution = value === 'processing' ? current(2, '正在提交 Credit')
+      : value === 'unknown' ? error(2, '需人工核对 Credit', 'warning') : error(2, '查看执行失败原因')
+    return [initiation, execution, pending(3)]
+  }
 
   if (value === 'requested') {
     return [

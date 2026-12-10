@@ -149,9 +149,24 @@
         </RefundRequestForm>
       </div>
 
+      <section v-else-if="canProactivelyRefund" class="seller-proactive" aria-label="卖家主动退款">
+        <div>
+          <strong>当前没有退款申请</strong>
+          <p v-if="sellerRefundDeadline">主动退款截止 {{ sellerRefundDeadline }}（北京时间）</p>
+          <p v-else>按订单实付积分原路全额退回。</p>
+        </div>
+        <button type="button" class="refund-btn refund-btn--primary" :disabled="sellerSubmitting" @click="proactivelyRefund">
+          <LoaderCircle v-if="sellerSubmitting" class="refund-spin-icon" :size="17" aria-hidden="true" />
+          <RotateCcw v-else :size="17" aria-hidden="true" />{{ sellerSubmitting ? '退款处理中…' : '主动退款' }}
+        </button>
+      </section>
       <div v-else class="refund-empty-state">
         <span><BadgeCheck :size="24" aria-hidden="true" /></span>
-        <div><strong>当前没有退款申请</strong><p>买家提交申请后，你可以在这里查看理由、联系买家并作出处理。</p></div>
+        <div>
+          <strong>当前没有退款申请</strong>
+          <p v-if="sellerRefundEligibility?.message && sellerRefundEligibility.code !== 'ORDER_NOT_REFUNDABLE'">{{ sellerRefundEligibility.message }}</p>
+          <p v-else>买家提交申请后，你可以在这里查看理由、联系买家并作出处理。</p>
+        </div>
       </div>
     </template>
 
@@ -162,7 +177,7 @@
         <RefundStageTracker :stages="stages" />
       </div>
 
-      <div class="refund-workspace">
+      <div :class="['refund-workspace', { 'has-seller-execution': isBuyer && sellerInitiatedRefund }]">
         <div class="refund-main-column">
           <div class="refund-current-area">
             <div :class="['refund-status-panel', `is-${statusMeta.tone}`]" role="status" aria-live="polite" aria-atomic="true">
@@ -196,6 +211,7 @@
               <ShieldQuestion :size="22" aria-hidden="true" />
               <div>
                 <strong>协商仍无法解决？</strong>
+                <p v-if="sellerRefundEligibility?.mode === 'reopen' && sellerRefundEligibility.canRefund">如果协商一致，卖家可在 {{ sellerRefundDeadline }}（北京时间）前改为同意并发起全额退款。</p>
                 <p>可前往 LINUX DO Credit 发起争议。请准备业务单号、Credit 编号、双方沟通记录和相关履约证据。</p>
                 <div class="refund-actions">
                   <a v-if="counterpartyMessageUrl" :href="counterpartyMessageUrl" target="_blank" rel="noopener" class="refund-btn refund-btn--secondary">再次私信卖家</a>
@@ -215,7 +231,7 @@
         <div class="refund-side-column">
           <section class="refund-summary-area" aria-labelledby="refund-summary-title">
           <header>
-            <div><p>退款申请</p><h4 id="refund-summary-title">申请信息</h4></div>
+            <h4 id="refund-summary-title">{{ refund.source === 'buyer' ? '申请信息' : '退款信息' }}</h4>
             <span>{{ formatRefundDate(refund.requestedAt) }}</span>
           </header>
 
@@ -226,19 +242,33 @@
 
           <dl>
             <div><dt>发起方式</dt><dd>{{ refundSourceLabel }}</dd></div>
-            <div><dt>退款原因</dt><dd>{{ getRefundReasonLabel(refund.reasonCode) }}</dd></div>
+            <div v-if="refund.executionTrigger === 'seller_reopened'"><dt>处理决定</dt><dd>卖家改为同意退款</dd></div>
+            <div v-if="refund.source === 'buyer'"><dt>退款原因</dt><dd>{{ getRefundReasonLabel(refund.reasonCode) }}</dd></div>
             <div v-if="String(refund.source || 'buyer') === 'buyer'">
               <dt>联系记录</dt>
               <dd :class="['refund-contact-state', { 'is-confirmed': refund.buyerContactedSeller }]">
                 {{ refund.buyerContactedSeller ? '买家表示已联系' : '未记录已联系' }}
               </dd>
             </div>
-            <div class="wide"><dt>问题说明</dt><dd>{{ refund.reasonDetail }}</dd></div>
+            <div v-if="refund.source === 'buyer'" class="wide"><dt>问题说明</dt><dd>{{ refund.reasonDetail }}</dd></div>
             <div v-if="refund.sellerResponse" class="wide refund-seller-response"><dt>{{ sellerResponseLabel }}</dt><dd>{{ refund.sellerResponse }}</dd></div>
           </dl>
           </section>
 
-          <section v-if="!isBuyer && showSellerActions" class="refund-actions-area" aria-labelledby="refund-actions-title">
+          <section v-if="canProactivelyRefund" class="refund-actions-area refund-reopen-area" aria-labelledby="refund-reopen-title">
+            <header><h4 id="refund-reopen-title">{{ proactiveRefundMode === 'retry' ? '重试主动退款' : '协商后同意退款' }}</h4></header>
+            <p v-if="sellerRefundDeadline" class="refund-availability">主动退款截止 {{ sellerRefundDeadline }}（北京时间）</p>
+            <p v-if="proactiveRefundMode === 'retry' && refund.lastErrorMessage" class="refund-field__error" role="alert">{{ refund.lastErrorMessage }}</p>
+            <div class="refund-approve-callout">
+              <span>原路全额退回</span>
+              <strong>{{ Number(refund.refundAmount).toFixed(2) }} LDC</strong>
+              <button type="button" class="refund-btn refund-btn--primary refund-btn--block" :disabled="sellerSubmitting" @click="proactivelyRefund">
+                <LoaderCircle v-if="sellerSubmitting" class="refund-spin-icon" :size="17" aria-hidden="true" />
+                <RotateCcw v-else :size="17" aria-hidden="true" />{{ sellerSubmitting ? '退款处理中…' : proactiveRefundMode === 'retry' ? '重试退款' : '改为同意并退款' }}
+              </button>
+            </div>
+          </section>
+          <section v-else-if="!isBuyer && showSellerActions" class="refund-actions-area" aria-labelledby="refund-actions-title">
           <RefundNegotiationActions :status="String(refund.status || '')" :submitting="sellerSubmitting">
           <header>
             <p>下一步</p>
@@ -261,6 +291,7 @@
             </button>
           </div>
 
+          <p v-if="refund.status === 'failed' && sellerInitiatedRefund && sellerRefundEligibility?.message" class="refund-availability">{{ sellerRefundEligibility.message }}</p>
           <div class="refund-actions refund-seller-actions">
             <a v-if="counterpartyMessageUrl" :href="counterpartyMessageUrl" target="_blank" rel="noopener" class="refund-btn refund-btn--secondary">
               <MessageCircleMore :size="17" aria-hidden="true" />私信买家
@@ -271,7 +302,7 @@
             <button v-if="canSellerReject" type="button" class="refund-btn refund-btn--outline-danger" :aria-expanded="sellerActionMode === 'reject'" :disabled="sellerSubmitting" @click="openSellerAction('reject')">
               拒绝申请
             </button>
-            <router-link v-if="refund.status === 'unknown'" to="/support" class="refund-btn refund-btn--primary">联系平台核对</router-link>
+            <router-link v-if="refund.status === 'unknown' || (refund.status === 'failed' && !canSellerDecide)" to="/support" class="refund-btn refund-btn--primary">联系平台核对</router-link>
           </div>
 
           <form v-if="sellerActionMode" class="refund-seller-form" @submit.prevent="submitSellerAction">
@@ -315,10 +346,6 @@
         </div>
       </div>
     </template>
-    <div v-if="!loading && !loadError && canProactivelyRefund" class="refund-actions">
-      <button type="button" class="refund-btn refund-btn--danger" :disabled="sellerSubmitting" @click="proactivelyRefund">{{ sellerSubmitting ? '退款处理中…' : '无法履约，主动全额退款' }}</button>
-      <p class="refund-availability">到期前主动退款成功不计超时；请先核对订单实付金额。</p>
-    </div>
   </section>
 </template>
 
@@ -354,6 +381,10 @@ const emit = defineEmits<{ updated: [] }>()
 const {
   canProactivelyRefund,
   proactivelyRefund,
+  proactiveRefundMode,
+  sellerInitiatedRefund,
+  sellerRefundEligibility,
+  sellerRefundDeadline,
   loading,
   loadError,
   refund,
@@ -414,6 +445,23 @@ const statusIcon = computed(() => {
 </script>
 
 <style scoped>
+.seller-proactive {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 15px 16px;
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  background: var(--bg-secondary);
+}
+.refund-actions-area.refund-reopen-area { order: 1; }
+.seller-proactive strong { font-size: 15px; }
+.seller-proactive p { margin-top: 4px; color: var(--text-secondary); font-size: 13px; }
+@media (max-width: 480px) {
+  .seller-proactive .refund-btn { width: 100%; }
+}
 .refund-card {
   --refund-radius: 14px;
   --refund-success: var(--status-success);
@@ -874,6 +922,10 @@ const statusIcon = computed(() => {
   }
 }
 
+@container (max-width: 759px) {
+  .has-seller-execution .refund-history-area { order: 2; }
+  .has-seller-execution .refund-summary-area { order: 3; }
+}
 @media (max-width: 767px) {
   .refund-card__header { margin-bottom: 18px; }
   .refund-preflight__steps { grid-template-columns: 1fr; }

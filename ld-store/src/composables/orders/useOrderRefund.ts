@@ -1,6 +1,6 @@
 import { useOrderStore } from '@/stores/order'
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref, watch, type Ref } from 'vue'
-import type { Refund, Order } from '@/contracts/commerce'
+import type { Refund, Order, SellerRefundEligibility } from '@/contracts/commerce'
 import { useDialog } from '@/composables/useDialog'
 import { useToast } from '@/composables/useToast'
 import { useNotificationSummaryStore } from '@/stores/notificationSummary'
@@ -20,6 +20,7 @@ import {
   getRefundErrorMessage,
   getRefundReasonLabel,
   getRefundStatusMeta,
+  isSellerInitiatedRefund,
   validateRefundForm,
   validateSellerRejectionReason
 } from '@/utils/refund'
@@ -45,6 +46,7 @@ interface RefundState {
   fulfillment?: { canProactivelyRefund?: boolean }
   eligibility?: { canApply?: boolean; message?: string }
   refund?: RefundRecord | null
+  sellerRefundEligibility?: SellerRefundEligibility
   disputeGuideUrl?: string
 }
 
@@ -82,6 +84,8 @@ export function useOrderRefund(options: UseOrderRefundOptions) {
   const form = reactive<RefundFormState>({ reasonCode: '', reasonDetail: '', buyerContactedSeller: false })
   let loadRequestId = 0
   let loadController: AbortController | null = null
+  let confirmingSellerRefund = false
+  let mounted = false
 
   const orderNo = computed(() => String(options.order.value?.orderNo || ''))
   const isBuyer = computed(() => options.role.value === 'buyer')
@@ -92,7 +96,37 @@ export function useOrderRefund(options: UseOrderRefundOptions) {
     ? '当前可直接申请全额退款；联系卖家是可选的协商方式，不影响申请资格。'
     : `暂不可提交：${eligibility.value?.message || '未能确认退款申请资格，请刷新后重试。'}`)
   const disputeGuideUrl = computed(() => refundState.value?.disputeGuideUrl || 'https://credit.linux.do/docs/how-to-use#争议处理')
-  const statusMeta = computed(() => getRefundStatusMeta(refund.value?.status))
+  const sellerRefundEligibility = computed(() => refundState.value?.sellerRefundEligibility)
+  const proactiveRefundMode = computed(() => {
+    const allowed = sellerRefundEligibility.value
+    return allowed
+      ? (allowed.canRefund ? allowed.mode : null)
+      : (!refund.value && refundState.value?.fulfillment?.canProactivelyRefund === true ? 'start' : null)
+  })
+  const canProactivelyRefund = computed(() => !isBuyer.value && !loadError.value && !!proactiveRefundMode.value)
+  const sellerRefundDeadline = computed(() => sellerRefundEligibility.value?.deadlineAt
+    ? formatRefundDate(sellerRefundEligibility.value.deadlineAt) : '')
+  const sellerInitiatedRefund = computed(() => isSellerInitiatedRefund(refund.value?.executionTrigger))
+  const sellerRejected = computed(() => refund.value?.events?.some(event => event.action === 'rejected') === true)
+  const statusMeta = computed(() => {
+    const status = refund.value?.status
+    const meta = getRefundStatusMeta(status)
+    const amount = Number(refund.value?.refundAmount || 0).toFixed(2)
+
+    if (isBuyer.value && sellerInitiatedRefund.value && status === 'processing') {
+      const decision = refund.value?.executionTrigger === 'seller_reopened' ? '卖家已改为同意退款' : '卖家已主动发起退款'
+      return { ...meta, description: decision + '，' + amount + ' LDC 将原路退回。请留意 Credit 处理结果。' }
+    }
+    if (isBuyer.value && refund.value?.source === 'seller' && status === 'refunded') {
+      return { ...meta, description: '卖家主动退款，' + amount + ' LDC 已原路退回。' }
+    }
+    if (!isBuyer.value && status === 'rejected') {
+      return { ...meta, description: canProactivelyRefund.value
+        ? '你已拒绝买家的退款申请。协商一致后，可在主动退款期限内改为同意。'
+        : '可在售后记录中查看拒绝决定及依据。' }
+    }
+    return meta
+  })
   const stages = computed(() => buildRefundStages(refund.value?.status, Boolean(refund.value), String(refund.value?.source || 'buyer'), String(refund.value?.executionTrigger || '')))
   const refundAmount = computed(() => Number(options.order.value?.paidAmount ?? options.order.value?.amount ?? 0))
   const counterpartyUsername = computed(() => isBuyer.value
@@ -103,29 +137,32 @@ export function useOrderRefund(options: UseOrderRefundOptions) {
     orderNo.value,
     isBuyer.value ? 'buyer' : 'seller'
   ))
-  const canProactivelyRefund = computed(() => !isBuyer.value && !refund.value
-    && refundState.value?.fulfillment?.canProactivelyRefund === true)
-  const canSellerDecide = computed(() => !isBuyer.value && (refund.value?.allowedActions?.approve ?? ['requested', 'negotiating', 'failed'].includes(String(refund.value?.status || ''))))
+  const canSellerDecide = computed(() => !isBuyer.value && !sellerInitiatedRefund.value
+    && (refund.value?.allowedActions?.approve ?? ['requested', 'negotiating', 'failed'].includes(String(refund.value?.status || ''))))
   const canSellerReject = computed(() => !isBuyer.value && (refund.value?.allowedActions?.reject ?? ['requested', 'negotiating'].includes(String(refund.value?.status || ''))))
   const canSellerContact = computed(() => !isBuyer.value && (refund.value?.allowedActions?.contact ?? ['requested', 'negotiating'].includes(String(refund.value?.status || ''))))
-  const showSellerActions = computed(() => canSellerDecide.value || canSellerReject.value || canSellerContact.value)
+  const showSellerActions = computed(() => canSellerDecide.value || canSellerReject.value || canSellerContact.value
+    || ['failed', 'unknown'].includes(String(refund.value?.status || '')))
   const refundSourceLabel = computed(() => ({ system: '系统超时保障', seller: '卖家主动退款', buyer: '买家售后申请' }[String(refund.value?.source || 'buyer')] || '退款处理'))
-  const sellerResponseLabel = computed(() => refund.value?.status === 'rejected'
-    || refund.value?.events?.some(event => event.action === 'rejected')
+  const sellerResponseLabel = computed(() => sellerRejected.value
     ? '卖家拒绝理由'
     : '卖家说明')
   const contactActionLabel = computed(() => refund.value?.status === 'requested' ? '标记为协商中' : '补充协商记录')
   const buyerGuidance = computed(() => {
+    const status = refund.value?.status
+    if ((status === 'processing' && sellerInitiatedRefund.value) || (status === 'refunded' && refund.value?.source === 'seller')) return null
+    const buyerFailedMessage = sellerInitiatedRefund.value && !sellerRefundEligibility.value?.canRefund
+      ? '请联系卖家或平台核对这笔退款。' : '卖家可查看失败原因并重试，你可以私信卖家确认下一步。'
     const guidance: Record<string, { title: string; description: string; tone: string }> = {
       requested: { title: '申请已送达卖家', description: '请留意订单状态和 LINUX DO 私信，避免重复提交售后。', tone: 'warning' },
       negotiating: { title: '卖家正在与你协商', description: '及时补充问题细节和双方约定，并保留沟通记录。', tone: 'info' },
       processing: { title: '系统正在执行退款', description: '请等待 Credit 返回结果，期间无需重复操作。', tone: 'info' },
       refunded: { title: '退款已经完成', description: 'LDC 已按原订单退回，可在 Credit 中核对余额与记录。', tone: 'success' },
-      failed: { title: '本次退款执行失败', description: '卖家可查看失败原因并重试；你可以私信卖家确认下一步。', tone: 'danger' },
+      failed: { title: '本次退款执行失败', description: buyerFailedMessage, tone: 'danger' },
       unknown: { title: '退款结果正在人工核对', description: '为避免重复退款，系统已停止自动重试，请等待卖家或平台确认。', tone: 'warning' },
       external_dispute: { title: '本站退款流程已结束', description: '请前往 Credit 核对争议状态、交易记录与积分余额；本站状态不代表积分已经退回。', tone: 'warning' }
     }
-    return guidance[String(refund.value?.status || '')] || null
+    return guidance[String(status || '')] || null
   })
 
   async function loadRefund(mode?: unknown) {
@@ -232,11 +269,13 @@ export function useOrderRefund(options: UseOrderRefundOptions) {
     refundState.value = result.data
     closeSellerAction()
     if (refundState.value?.refund?.status === 'external_dispute') {
-      toast.warning('检测到订单已转 Credit 处理，LD 士多未继续同意或拒绝退款')
+      toast.warning('订单已转 Credit 处理，请核对原交易状态')
     } else if (refundState.value?.refund?.status === 'unknown') {
       toast.warning('退款结果待核对，系统已停止自动重试')
     } else if (refundState.value?.refund?.status === 'failed') {
-      toast.error('退款未完成，请按失败原因修复后重试')
+      toast.error('退款未完成，请查看退款记录')
+    } else if (refundState.value?.refund?.status === 'processing') {
+      toast.info('退款已发起，请查看处理进度')
     } else {
       toast.success(successMessage)
     }
@@ -286,16 +325,42 @@ export function useOrderRefund(options: UseOrderRefundOptions) {
   }
 
   async function proactivelyRefund() {
-    if (!canProactivelyRefund.value || sellerSubmitting.value) return
-    const confirmed = await dialog.confirm(`将为订单 ${orderNo.value} 原路退回全部 ${refundAmount.value.toFixed(2)} LDC。成功后不可撤销，库存、优惠券和限购额度不会恢复；截止后发起且成功的退款仍按超时规则计次。`, { title: '无法履约，主动全额退款', confirmText: '确认全额退款', cancelText: '返回检查' })
-    if (!confirmed) return
-    sellerSubmitting.value = true
-    const result = await proactiveRefundRequest(orderNo.value)
-    sellerSubmitting.value = false
-    await applySellerResult(result, '退款处理结果已更新')
+    const mode = proactiveRefundMode.value
+    if (!mode || !canProactivelyRefund.value || sellerSubmitting.value || confirmingSellerRefund) return
+    const reference = orderNo.value
+    const attempt = Number(refund.value?.attemptCount ?? 0)
+    const amount = Number(refund.value?.refundAmount ?? refundAmount.value).toFixed(2)
+    const reopened = mode === 'reopen'
+    const content = [
+      '订单 ' + reference,
+      '实付 ' + amount + ' LDC 将通过 Credit 原路全额退回。退款成功后不可撤销。'
+    ]
+    if (reopened) content.push('原申请和拒绝理由会保留在售后记录中。')
+
+    confirmingSellerRefund = true
+    try {
+      const confirmed = await dialog.confirmDanger(content.join('\n\n'), {
+        title: reopened ? '确认改为同意退款' : mode === 'retry' ? '确认重试退款' : '确认主动退款',
+        confirmText: '确认退款',
+        cancelText: '取消',
+        icon: 'shield-alert'
+      })
+      if (!confirmed || !mounted || orderNo.value !== reference || !canProactivelyRefund.value
+        || proactiveRefundMode.value !== mode || Number(refund.value?.attemptCount ?? 0) !== attempt) return
+
+      sellerSubmitting.value = true
+      loadRequestId += 1
+      loadController?.abort('caller')
+      const result = await proactiveRefundRequest(reference, { mode, attempt })
+      if (mounted && orderNo.value === reference) await applySellerResult(result, '退款已完成')
+    } finally {
+      confirmingSellerRefund = false
+      sellerSubmitting.value = false
+    }
   }
 
   function stop() {
+    mounted = false
     clearInterval(refreshTimer)
     loadRequestId += 1
     loadController?.abort('caller')
@@ -303,12 +368,23 @@ export function useOrderRefund(options: UseOrderRefundOptions) {
   }
 
   watch(orderNo, (next, previous) => {
-    if (next && next !== previous) void loadRefund()
+    if (next && next !== previous) {
+      refundState.value = null
+      closeForm()
+      closeSellerAction()
+      void loadRefund()
+    }
   })
   onMounted(() => {
+    mounted = true
     void loadRefund()
     refreshTimer = setInterval(() => {
-      if (!document.hidden && !autoRefreshPaused.value && !loading.value && !sellerSubmitting.value && !submitting.value && !formOpen.value && !sellerActionMode.value && ['requested', 'negotiating', 'processing', 'unknown', 'failed'].includes(String(refund.value?.status || ''))) void loadRefund(true)
+      if (document.hidden || autoRefreshPaused.value || loading.value || sellerSubmitting.value
+        || submitting.value || formOpen.value || sellerActionMode.value) return
+      const status = refund.value?.status
+      const mayChange = status ? !['refunded', 'external_dispute'].includes(status)
+        : canApplyRefund.value || canProactivelyRefund.value || sellerRefundEligibility.value?.canRefund === true
+      if (mayChange || loadError.value) void loadRefund(true)
     }, 30000)
   })
   onUnmounted(stop)
@@ -316,7 +392,7 @@ export function useOrderRefund(options: UseOrderRefundOptions) {
   return {
     autoRefreshPaused, loading, loadError, refundState, refund, eligibility, formOpen, submitting, errors, errorSummary,
     sellerActionMode, sellerMessage, sellerActionError, sellerSubmitting, form, orderNo, isBuyer,
-    sellerMessageInput, sellerResponseLabel,
+    sellerMessageInput, sellerResponseLabel, sellerInitiatedRefund, sellerRefundEligibility, sellerRefundDeadline, proactiveRefundMode,
     canApplyRefund, refundAvailabilityMessage, disputeGuideUrl, statusMeta, stages, refundAmount,
     counterpartyMessageUrl, canSellerDecide, canSellerReject, canSellerContact, showSellerActions, contactActionLabel, refundSourceLabel,
     buyerGuidance, loadRefund, toggleForm, closeForm, validateField, submitRefund, openSellerAction,
