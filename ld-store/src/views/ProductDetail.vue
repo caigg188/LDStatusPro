@@ -257,7 +257,7 @@
           <div v-if="commentLoading" class="comment-empty">评论加载中...</div>
           <div v-else-if="!commentEnabled" class="comment-empty">{{ commentDisabledReason }}</div>
           <template v-else>
-            <div v-if="commentList.length === 0" class="comment-empty">还没有评论，来发表第一条评价吧</div>
+            <div v-if="commentList.length === 0" class="comment-empty">还没有评论，欢迎咨询或分享体验</div>
             <div v-else class="comment-list">
               <div
                 v-for="item in commentList"
@@ -322,7 +322,7 @@
                   </div>
                 </div>
                 <div class="comment-content">
-                  <span>{{ item.content }}</span>
+                  <span v-text="item.content"></span>
                   <span
                     v-if="isCommentPendingStatus(item.status)"
                     class="comment-inline-status-tag"
@@ -396,7 +396,7 @@
                             <time class="comment-reply-time">{{ formatCommentTime(reply.createdAt) }}</time>
                           </div>
                           <div class="comment-reply-content">
-                            <span>{{ reply.content }}</span>
+                            <span v-text="reply.content"></span>
                             <span
                               v-if="isCommentPendingStatus(reply.status)"
                               class="comment-inline-status-tag"
@@ -521,7 +521,7 @@
                   v-model="commentDraft"
                   class="comment-textarea"
                   maxlength="500"
-                  placeholder="欢迎分享你对这个物品的真实体验（5-500字）"
+                  placeholder="咨询物品或分享使用体验（5–500 字）"
                 ></textarea>
                 <div class="comment-compose-footer">
                   <span class="comment-count">{{ commentDraft.trim().length }}/500</span>
@@ -643,6 +643,7 @@ import { useProductComments } from '@/composables/product-detail/useProductComme
 import ReportComposer from '@/components/report/ReportComposer.vue'
 import { useProductInteractions } from '@/composables/product-detail/useProductInteractions'
 import { buildAvatarCandidates } from '@/utils/avatar'
+import { isValidUrl } from '@/utils/security'
 import { fetchExternalProductLinkRequest } from '@/services/shop/catalogService'
 import {
   isPlatformOrderProduct
@@ -906,7 +907,7 @@ function resolveCommentAvatarCandidates(user) {
     user?.avatar,
     user?.avatarUrl,
     user?.avatarTemplate
-  ], 96)
+  ], 96).filter(isValidUrl)
 }
 
 // 时间
