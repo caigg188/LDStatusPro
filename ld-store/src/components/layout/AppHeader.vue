@@ -1,72 +1,14 @@
 <template>
   <header class="app-header">
-    <div class="header-content">
+    <div class="header-content" :class="{ 'mobile-search': mobileSearch }">
       <!-- Logo 和标题 -->
-      <router-link to="/" class="header-brand">
+      <router-link to="/" class="header-brand" aria-label="LD 士多首页">
         <StoreLogo class="header-logo" decorative />
         <span class="header-title">LD士多</span>
       </router-link>
       
-      <!-- 搜索框和 GitHub（桌面端） -->
-      <div class="header-center" v-if="!isMobile">
-        <div class="header-search" ref="searchBoxRef">
-          <input
-            v-model="searchQuery"
-            type="text"
-            class="search-input"
-            placeholder="搜索商品..."
-            aria-label="搜索商品"
-            @focus="openSearchPanel"
-            @input="handleSearchInput"
-            @keydown.esc="closeSearchPanel"
-            @keyup.enter="handleSearch"
-          />
-          <button type="button" class="search-btn" aria-label="搜索" @click="handleSearch">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="11" cy="11" r="8"/>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-            </svg>
-          </button>
-          <div v-if="showSearchPanel" class="search-panel">
-            <div v-if="filteredSearchHistory.length > 0" class="search-section">
-              <div class="search-section-header">
-                <span>搜索记录</span>
-                <button class="search-clear-btn" @mousedown.prevent="clearHeaderSearchHistory">清空</button>
-              </div>
-              <div class="search-tags">
-                <button
-                  v-for="item in filteredSearchHistory"
-                  :key="`history-${item}`"
-                  class="search-tag history"
-                  @mousedown.prevent="selectKeyword(item)"
-                >
-                  {{ item }}
-                </button>
-              </div>
-            </div>
-            <div v-if="filteredRecommendedKeywords.length > 0" class="search-section">
-              <div class="search-section-header">
-                <span>推荐搜索</span>
-              </div>
-              <div class="search-tags">
-                <button
-                  v-for="item in filteredRecommendedKeywords"
-                  :key="`recommended-${item}`"
-                  class="search-tag"
-                  @mousedown.prevent="selectKeyword(item)"
-                >
-                  {{ item }}
-                </button>
-              </div>
-            </div>
-            <div
-              v-if="filteredSearchHistory.length === 0 && filteredRecommendedKeywords.length === 0"
-              class="search-empty"
-            >
-              暂无匹配结果
-            </div>
-          </div>
-        </div>
+      <div v-if="!isMobile || mobileSearch" class="header-center">
+        <HeaderSearch />
         <router-link 
           to="/docs" 
           class="docs-btn"
@@ -95,11 +37,11 @@
       <!-- 右侧操作区 -->
       <div class="header-actions">
         <!-- 主题切换 -->
-        <ThemeToggle class="header-theme" :showArrow="false" />
+        <ThemeToggle v-if="!mobileSearch" class="header-theme" :showArrow="false" />
         
         <!-- 更多菜单（移动端） -->
         <div v-if="isMobile" class="more-dropdown" ref="moreDropdownRef">
-          <button class="action-btn" @click="goToSearch" title="搜索">
+          <button v-if="!mobileSearch" class="action-btn" @click="goToSearch" title="搜索">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="11" cy="11" r="8"/>
               <line x1="21" y1="21" x2="16.65" y2="16.65"/>
@@ -113,6 +55,10 @@
             </svg>
           </button>
           <div v-show="showMoreMenu" class="more-menu">
+            <template v-if="mobileSearch">
+              <button v-if="isLoggedIn" type="button" class="more-menu-item" @click="goToPublish">发布商品</button>
+              <ThemeToggle :showText="true" />
+            </template>
             <router-link to="/docs" class="more-menu-item" @click="closeMoreMenu">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
@@ -130,7 +76,7 @@
         </div>
         
         <!-- 发布按钮 -->
-        <button v-if="isLoggedIn" type="button" class="action-btn publish-btn" aria-label="发布商品" title="发布商品" @click="goToPublish">
+        <button v-if="isLoggedIn && !mobileSearch" type="button" class="action-btn publish-btn" aria-label="发布商品" title="发布商品" @click="goToPublish">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <line x1="12" y1="5" x2="12" y2="19"/>
             <line x1="5" y1="12" x2="19" y2="12"/>
@@ -273,8 +219,7 @@ import { useUserStore } from '@/stores/user'
 import { useNotificationSummaryStore } from '@/stores/notificationSummary'
 import ThemeToggle from '@/components/common/ThemeToggle.vue'
 import AvatarImage from '@/components/common/AvatarImage.vue'
-import { storage } from '@/utils/storage'
-import { DEFAULT_SEARCH_KEYWORDS, loadSearchHistory, saveSearchHistory, clearSearchHistory } from '@/utils/search'
+import HeaderSearch from './HeaderSearch.vue'
 import { buildUserDropdownMenuGroups } from '@/config/userMenu'
 import { useDropdownMenu } from '@/composables/useDropdownMenu'
 import { buildUserIdentity } from '@/utils/userIdentity'
@@ -291,8 +236,8 @@ const {
 } = storeToRefs(notificationSummaryStore)
 
 // 响应式状态
-const searchQuery = ref('')
-const isMobile = ref(false)
+const isMobile = ref(isMobileNav(window.innerWidth))
+const mobileSearch = computed(() => isMobile.value && route.name === 'Search')
 const {
   isOpen: showDropdown,
   rootRef: dropdownRef,
@@ -305,11 +250,6 @@ const {
 } = useDropdownMenu()
 const showMoreMenu = ref(false)
 const moreDropdownRef = ref(null)
-const searchBoxRef = ref(null)
-const showSearchPanel = ref(false)
-const searchHistory = ref([])
-const recommendedKeywords = DEFAULT_SEARCH_KEYWORDS
-
 // 计算属性
 const isLoggedIn = computed(() => userStore.isLoggedIn)
 const username = computed(() => userStore.username)
@@ -361,35 +301,17 @@ const dropdownMenuGroups = computed(() => buildUserDropdownMenuGroups({
   sellerPendingDeliveryCount: sellerPendingDeliveryCount.value,
   sellerRefundPendingCount: sellerRefundPendingCount.value
 }))
-const normalizedSearchQuery = computed(() => searchQuery.value.trim().toLowerCase())
-const filteredSearchHistory = computed(() => {
-  if (!normalizedSearchQuery.value) {
-    return searchHistory.value.slice(0, 8)
-  }
-  return searchHistory.value
-    .filter(item => item.toLowerCase().includes(normalizedSearchQuery.value))
-    .slice(0, 8)
-})
-const filteredRecommendedKeywords = computed(() => {
-  const historySet = new Set(searchHistory.value.map(item => item.toLowerCase()))
-  if (!normalizedSearchQuery.value) {
-    return recommendedKeywords.filter(item => !historySet.has(item.toLowerCase()))
-  }
-  return recommendedKeywords.filter(item => (
-    item.toLowerCase().includes(normalizedSearchQuery.value)
-    && !historySet.has(item.toLowerCase())
-  ))
-})
-
 // 下拉菜单控制
 watch(showDropdown, (isOpen) => {
   if (!isOpen) return
   showMoreMenu.value = false
-  closeSearchPanel()
   if (dropdownMenuRef.value) dropdownMenuRef.value.scrollTop = 0
 })
 
-watch(() => route.fullPath, () => closeDropdown())
+watch(() => route.fullPath, () => {
+  closeDropdown()
+  closeMoreMenu()
+})
 watch(isLoggedIn, (loggedIn) => {
   if (!loggedIn) closeDropdown()
 })
@@ -405,9 +327,6 @@ function closeMoreMenu() {
 }
 
 function handleClickOutside(e) {
-  if (searchBoxRef.value && !searchBoxRef.value.contains(e.target)) {
-    closeSearchPanel()
-  }
   if (dropdownRef.value && !dropdownRef.value.contains(e.target)) {
     showDropdown.value = false
   }
@@ -419,73 +338,24 @@ function handleClickOutside(e) {
 // 退出登录
 async function handleLogout() {
   closeDropdown()
-  closeSearchPanel()
   userStore.logout()
   router.push('/')
 }
 
 // 方法
-function loadHeaderSearchHistory() {
-  searchHistory.value = loadSearchHistory(storage)
-}
-
-function saveHeaderSearchHistory(keyword) {
-  searchHistory.value = saveSearchHistory(storage, keyword)
-}
-
-function clearHeaderSearchHistory() {
-  searchHistory.value = []
-  clearSearchHistory(storage)
-}
-
-function openSearchPanel() {
-  loadHeaderSearchHistory()
-  showSearchPanel.value = true
-}
-
-function closeSearchPanel() {
-  showSearchPanel.value = false
-}
-
-function handleSearchInput() {
-  if (!showSearchPanel.value) {
-    showSearchPanel.value = true
-  }
-}
-
-function selectKeyword(keyword) {
-  searchQuery.value = keyword
-  handleSearch()
-}
-
-function handleSearch() {
-  const keyword = searchQuery.value.trim()
-  if (!keyword) return
-  saveHeaderSearchHistory(keyword)
-  closeSearchPanel()
-  router.push({ name: 'Search', query: { q: keyword } })
-  searchQuery.value = ''
-}
-
 function goToSearch() {
-  closeSearchPanel()
   router.push({ name: 'Search' })
 }
 
 function goToPublish() {
-  closeSearchPanel()
   router.push({ name: 'SellerPublish' })
 }
 
 function checkMobile() {
   isMobile.value = isMobileNav(window.innerWidth)
-  if (isMobile.value) {
-    closeSearchPanel()
-  }
 }
 
 onMounted(() => {
-  loadHeaderSearchHistory()
   checkMobile()
   window.addEventListener('resize', checkMobile)
   document.addEventListener('click', handleClickOutside)
@@ -549,139 +419,8 @@ onUnmounted(() => {
   align-items: center;
   flex: 1;
   min-width: 0;
-  max-width: 450px;
+  max-width: 512px;
   gap: 8px;
-}
-
-.header-search {
-  flex: 1;
-  min-width: 0;
-  height: var(--header-control-size);
-  position: relative;
-}
-
-.search-input {
-  display: block;
-  box-sizing: border-box;
-  width: 100%;
-  height: var(--header-control-size);
-  padding: 0 40px 0 12px;
-  background: var(--input-bg);
-  border: 1px solid var(--input-border);
-  border-radius: 10px;
-  font-size: 14px;
-  line-height: 1.4;
-  color: var(--text-primary);
-  transition: background 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
-}
-
-.search-input:focus {
-  background: var(--input-focus-bg);
-  border-color: var(--input-focus-border);
-  box-shadow: 0 2px 8px var(--glass-shadow-light);
-}
-
-.search-input::placeholder {
-  color: var(--text-placeholder);
-}
-
-.search-btn {
-  position: absolute;
-  right: 0;
-  top: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--header-control-size);
-  height: var(--header-control-size);
-  padding: 0;
-  border-radius: 10px;
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  font-size: 16px;
-  opacity: 0.7;
-  transition: opacity 0.2s;
-}
-
-.search-btn:hover {
-  opacity: 1;
-}
-
-.search-panel {
-  position: absolute;
-  top: calc(100% + 8px);
-  left: 0;
-  width: 100%;
-  background: var(--dropdown-bg);
-  border: 1px solid var(--border-light);
-  border-radius: 12px;
-  box-shadow: var(--dropdown-shadow);
-  padding: 10px;
-  z-index: 1010;
-  animation: dropdownFadeIn 0.18s ease;
-}
-
-.search-section + .search-section {
-  margin-top: 10px;
-  padding-top: 10px;
-  border-top: 1px solid var(--border-light);
-}
-
-.search-section-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 12px;
-  color: var(--text-tertiary);
-  margin-bottom: 8px;
-}
-
-.search-clear-btn {
-  padding: 0;
-  border: none;
-  background: transparent;
-  font-size: 12px;
-  color: var(--text-tertiary);
-  cursor: pointer;
-}
-
-.search-clear-btn:hover {
-  color: var(--text-secondary);
-}
-
-.search-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.search-tag {
-  padding: 4px 10px;
-  border: none;
-  border-radius: 10px;
-  background: var(--bg-secondary);
-  color: var(--text-secondary);
-  font-size: 12px;
-  cursor: pointer;
-  transition: color var(--motion-duration-fast) var(--motion-ease-standard), background-color var(--motion-duration-fast) var(--motion-ease-standard), border-color var(--motion-duration-fast) var(--motion-ease-standard), box-shadow var(--motion-duration-fast) var(--motion-ease-standard), opacity var(--motion-duration-fast) var(--motion-ease-standard), transform var(--motion-duration-fast) var(--motion-ease-standard);
-}
-
-.search-tag:hover {
-  background: var(--bg-tertiary);
-  color: var(--text-primary);
-}
-
-.search-tag.history {
-  background: var(--color-primary-bg);
-  color: var(--color-primary);
-}
-
-.search-empty {
-  padding: 8px 4px;
-  text-align: center;
-  font-size: 12px;
-  color: var(--text-tertiary);
 }
 
 .docs-btn,
@@ -814,7 +553,6 @@ onUnmounted(() => {
   transition: background 80ms ease, transform 80ms ease-out;
 }
 
-.search-btn:focus-visible,
 .docs-btn:focus-visible,
 .github-btn:focus-visible,
 .action-btn:focus-visible,
@@ -1248,6 +986,14 @@ onUnmounted(() => {
 
 /* 移动端适配 */
 @media (max-width: 767px) {
+  .mobile-search { gap: 8px; }
+  .mobile-search .header-title, .mobile-search .docs-btn, .mobile-search .github-btn { display: none; }
+  .mobile-search .header-center { max-width: none; }
+  .mobile-search .more-menu { overflow: visible; }
+  .mobile-search .more-menu :deep(.theme-btn) { width: 100%; gap: 8px; padding: 0 12px; justify-content: flex-start; white-space: nowrap; }
+  .mobile-search .more-menu :deep(.theme-text) { display: inline; }
+  .mobile-search .more-menu .more-menu-item { width: 100%; }
+
   .header-content {
     padding: 10px var(--page-gutter);
   }

@@ -35,6 +35,12 @@ export function saveSearchHistory(storage, keyword, limit = 10) {
   return nextHistory
 }
 
+export function removeSearchHistory(storage, keyword) {
+  const history = loadSearchHistory(storage).filter(item => item !== keyword)
+  storage.set(SEARCH_HISTORY_KEY, history)
+  return history
+}
+
 export function clearSearchHistory(storage) {
   storage.remove(SEARCH_HISTORY_KEY)
 }

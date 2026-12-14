@@ -608,3 +608,28 @@ html.dark {
 html.dark img:not([data-no-dark-filter]) {
   /* 不对图片做过多处理，保持原有效果 */
 }
+
+/* Keep message placeholders static. Only opt in to motion on catalog and collection lists. */
+.list-placeholder {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  height: 11px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--skeleton-base) 95%, var(--text-primary));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton-shine .list-placeholder::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, var(--skeleton-shine), transparent);
+    animation: list-sweep 2.2s ease-in-out infinite;
+  }
+}
+
+@keyframes list-sweep {
+  0%, 10% { transform: translateX(-110%); }
+  85%, 100% { transform: translateX(110%); }
+}

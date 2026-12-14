@@ -28,7 +28,8 @@
             <Heart v-if="tab.id === 'favorites'" :size="17" aria-hidden="true" />
             <EyeOff v-else :size="17" aria-hidden="true" />
             <span>{{ tab.label }}</span>
-            <span v-if="lists[tab.id].loaded" class="tab-count">{{ lists[tab.id].total }}</span>
+            <span v-if="lists[tab.id].loading && !lists[tab.id].loaded" class="list-placeholder pending-count" aria-hidden="true"></span>
+            <span v-else-if="lists[tab.id].loaded" class="tab-count">{{ lists[tab.id].total }}</span>
           </button>
         </div>
 
@@ -51,9 +52,28 @@
           :aria-labelledby="`collection-tab-${activeTab}`"
           :aria-busy="String(activeState.loading)"
         >
-          <div v-if="activeState.loading && !activeState.loaded" class="loading-wrap" aria-live="polite">
-            <span class="loading-dot" aria-hidden="true"></span>
-            正在加载{{ activeTabLabel }}…
+          <div v-if="!activeState.loaded && !activeState.error" role="status">
+            <span class="sr-only">正在加载{{ activeTabLabel }}</span>
+            <div class="collection-list skeleton-shine" aria-hidden="true">
+              <article v-for="n in 4" :key="n" class="collection-card placeholder-card">
+                <div class="card-main">
+                  <span class="card-cover list-placeholder"></span>
+                  <div class="card-content">
+                    <div class="card-title"><span class="list-placeholder"></span></div>
+                    <div class="card-desc"><span class="list-placeholder"></span></div>
+                    <div class="card-meta">
+                      <span v-for="i in 5" :key="i" class="list-placeholder"></span>
+                      <span class="meta-time"><span class="list-placeholder"></span></span>
+                    </div>
+                  </div>
+                </div>
+                <div class="card-actions">
+                  <span v-for="i in (activeTab === 'favorites' ? 3 : 1)" :key="i" class="action-btn">
+                    <span class="list-placeholder"></span>
+                  </span>
+                </div>
+              </article>
+            </div>
           </div>
 
           <EmptyState
@@ -356,7 +376,7 @@ async function switchTab(tabId, { updateRoute = true } = {}) {
     const query = { ...route.query, tab: tabId === 'blocked' ? 'blocked' : undefined }
     await router.replace({ query })
   }
-  if (!lists[tabId].loaded) await loadCollection(tabId)
+  if (!lists[tabId].loaded && !lists[tabId].loading) await loadCollection(tabId)
 }
 
 async function handleTabKeydown(event, index) {
@@ -520,8 +540,6 @@ onUnmounted(stopLists)
 .search-field { min-height: 44px; display: flex; align-items: center; gap: 10px; padding: 0 13px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-primary); color: var(--text-tertiary); }
 .search-field input { min-width: 0; flex: 1; border: 0; outline: 0; background: transparent; color: var(--text-primary); font: inherit; font-size: 14px; }
 .search-button { min-width: 72px; min-height: 44px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-card); color: var(--text-secondary); font-weight: 650; cursor: pointer; }
-.loading-wrap { min-height: 220px; display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--text-tertiary); font-size: 14px; }
-.loading-dot { width: 9px; height: 9px; border-radius: 50%; background: currentColor; animation: loading-pulse 1s ease-in-out infinite alternate; }
 .collection-list { display: grid; gap: 12px; padding: 14px; }
 .collection-card { overflow: hidden; border: 1px solid var(--border-light); border-radius: 14px; background: var(--bg-card); transition: border-color .2s, transform .2s; }
 .collection-card:hover { border-color: var(--border-hover); transform: translateY(-1px); }
@@ -547,7 +565,22 @@ onUnmounted(stopLists)
 .action-btn.restore { border-color: var(--palette-rgba-34-197-94-p28); color: var(--color-success); }
 .action-btn:disabled, .search-button:disabled { opacity: .56; cursor: not-allowed; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
-@keyframes loading-pulse { to { opacity: .28; transform: scale(.76); } }
+.pending-count { width: 24px; height: 16px; border-radius: 12px; }
+.placeholder-card { pointer-events: none; }
+.placeholder-card .card-cover { background: color-mix(in srgb, var(--skeleton-base) 95%, var(--text-primary)); }
+.placeholder-card .card-title, .placeholder-card .card-desc { display: flex; align-items: center; height: 1lh; }
+.placeholder-card .card-title span { width: 35%; min-width: min(108px, 100%); height: 15px; }
+.placeholder-card .card-desc span { width: 78%; background: var(--skeleton-base); }
+.placeholder-card:nth-child(even) .card-title span { width: 46%; }
+.placeholder-card:nth-child(even) .card-desc span { width: 58%; }
+.placeholder-card .card-meta { min-height: 21px; }
+.placeholder-card .card-meta > .list-placeholder { width: min(68px, 28%); height: 13px; }
+.placeholder-card .card-meta > :nth-child(2n) { max-width: 52px; }
+.placeholder-card .card-meta > :nth-child(3) { max-width: 34px; }
+.placeholder-card .meta-time span { width: 91px; height: 10px; }
+.placeholder-card .action-btn { padding: 0; border: 0; background: transparent; }
+.placeholder-card .action-btn span { width: 82px; height: 38px; border-radius: 10px; background: color-mix(in srgb, var(--text-primary) 7%, var(--bg-secondary)); }
+.placeholder-card .action-btn:nth-child(2) span, .placeholder-card .action-btn:only-child span { width: 104px; }
 
 @media (max-width: 639px) {
   .page-header { align-items: flex-start; gap: 12px; padding-left: 14px; }
@@ -562,12 +595,15 @@ onUnmounted(stopLists)
   .card-desc { margin: 4px 0; font-size: 12px; -webkit-line-clamp: 1; }
   .meta-time { width: 100%; margin-left: 0; }
   .card-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 9px 10px; }
+  .placeholder-card .card-main { min-height: 140px; }
+  [data-mode="favorites"] .placeholder-card .card-main { min-height: 142px; }
+  .placeholder-card .card-meta { min-height: 73px; }
+  .placeholder-card .card-actions .action-btn span { width: 100%; }
   .card-actions .action-btn:last-child:nth-child(3) { grid-column: 1 / -1; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .collection-tab, .collection-card { transition: none; }
   .collection-card:hover { transform: none; }
-  .loading-dot { animation: none; }
 }
 </style>

@@ -15,6 +15,28 @@ beforeEach(() => { vi.resetAllMocks(); mocks.blocked.mockResolvedValue(page([], 
 afterEach(() => wrapper?.unmount())
 async function start() { wrapper = mount(MyFavorites, { global: { stubs: { RouterLink: { template: '<a><slot /></a>' }, EmptyState: true } } }); await flushPromises() }
 describe('collection pagination regressions', () => {
+  it('matches the action layout of each tab and reuses pending requests', async () => {
+    const favorites = deferred()
+    const blocked = deferred()
+    mocks.favorites.mockReturnValueOnce(favorites.promise)
+    mocks.blocked.mockReturnValueOnce(blocked.promise)
+    await start()
+    expect(wrapper.get('.placeholder-card').findAll('.action-btn')).toHaveLength(3)
+    expect(wrapper.get('.placeholder-card').find('button, a').exists()).toBe(false)
+    await wrapper.get('#collection-tab-blocked').trigger('click')
+    await flushPromises()
+    expect(wrapper.get('.placeholder-card').findAll('.action-btn')).toHaveLength(1)
+    expect(mocks.blocked).toHaveBeenCalledOnce()
+    blocked.resolve(page([], 0))
+    favorites.resolve(page([item(1)], 1))
+    await flushPromises()
+    expect(wrapper.find('.placeholder-card').exists()).toBe(false)
+    expect(wrapper.find('empty-state-stub').exists()).toBe(true)
+    await wrapper.get('#collection-tab-favorites').trigger('click')
+    expect(wrapper.text()).toContain('audit-item-1')
+    expect(mocks.favorites).toHaveBeenCalledOnce()
+  })
+
   it('rejects an older append after a new search', async () => {
     const pending = deferred()
     mocks.favorites.mockResolvedValueOnce(page(Array.from({ length: 20 }, (_, i) => item(i + 1))))

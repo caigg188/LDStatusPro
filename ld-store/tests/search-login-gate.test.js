@@ -7,6 +7,7 @@ function readSource(relativePath) {
 }
 
 const searchSource = readSource('../src/views/Search.vue')
+const headerSource = readSource('../src/components/layout/HeaderSearch.vue')
 const apiSource = readSource('../src/utils/api.ts')
 const sanctionSource = readSource('../src/utils/accountSanction.js')
 
@@ -17,7 +18,7 @@ describe('search requires login', () => {
   })
 
   it('disables the input and explains why instead of silently returning nothing', () => {
-    expect(searchSource).toContain(':disabled="searchLocked"')
+    expect(headerSource).toContain(':disabled="searchLocked"')
     expect(searchSource).toContain('登录后才能搜索商品')
     expect(searchSource).toContain('未登录可以浏览首页与商品详情，搜索需要先登录。')
     expect(searchSource).toContain('search-login-gate__action')
