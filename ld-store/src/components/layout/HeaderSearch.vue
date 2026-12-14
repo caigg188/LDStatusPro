@@ -67,7 +67,7 @@
 
 <script setup>
 import { computed, nextTick, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { START_LOCATION, useRoute, useRouter } from 'vue-router'
 import { Compass, History, Search, X } from '@lucide/vue'
 import { useUserStore } from '@/stores/user'
 import { storage } from '@/utils/storage'
@@ -109,7 +109,12 @@ const suggestions = computed(() => {
 })
 const selected = computed(() => panelVisible.value && term.value && suggestions.value[index.value])
 
-watch([() => route.fullPath, () => user.sessionKey], cancel)
+watch(() => user.sessionKey, cancel)
+watch(router.currentRoute, (_, from) => {
+  // The header is interactive while the first lazy route is still loading.
+  if (from === START_LOCATION && expanded.value && draft.value && !searchLocked.value) return
+  cancel()
+})
 watch([panelVisible, term, () => user.isLoggedIn], ([visible, query, signedIn], _, onCleanup) => {
   if (!visible) index.value = -1
   matches.value = []

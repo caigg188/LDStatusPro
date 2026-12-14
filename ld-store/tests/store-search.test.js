@@ -35,6 +35,10 @@ async function start(path) {
   })
   await router.push(path)
   await router.isReady()
+  return mountShell()
+}
+
+async function mountShell() {
   wrapper = mount({ components: { HeaderSearch }, template: '<HeaderSearch /><router-view />' }, {
     global: { plugins: [router], stubs: { ProductCard: true, EmptyState: true, LoadMore: true } }
   })
@@ -55,6 +59,27 @@ afterEach(() => {
 })
 
 describe('页头搜索与结果页', () => {
+  it('首次路由就绪时保留已经在页头输入的关键词', async () => {
+    const ready = Promise.withResolvers()
+    const history = createMemoryHistory()
+    history.push('/search')
+    router = createRouter({
+      history, routes: [{ path: '/search', name: 'Search', component: Search }]
+    })
+    router.beforeResolve(() => ready.promise)
+    const input = await mountShell()
+    expect(wrapper.find('.search-page').exists()).toBe(false)
+    await input.setValue('pagination-fixture')
+    ready.resolve()
+    await router.isReady()
+    await flushPromises()
+    expect(input.element.value).toBe('pagination-fixture')
+    await wrapper.get('.header-search').trigger('submit')
+    await flushPromises()
+    expect(mocks.catalog.searchProducts).toHaveBeenCalledWith('pagination-fixture', expect.objectContaining({ page: 1 }))
+    expect(router.currentRoute.value.query.q).toBe('pagination-fixture')
+  })
+
   it('只在提交后查询，保留原词，取消编辑、清空、后退均跟随网址', async () => {
     const input = await start('/')
     await input.setValue('  codex  ')
