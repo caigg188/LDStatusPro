@@ -4,7 +4,8 @@ import {
   CategoriesResponseSchema,
   MarketplaceBuyRequestsResponseSchema,
   ProductCommentsResponseSchema,
-  ProductListResponseSchema
+  ProductListResponseSchema,
+  PublicStatsResponseSchema
 } from './catalog'
 import type { ApiResult } from '@/utils/api'
 
@@ -25,6 +26,17 @@ function validPagination(overrides: Record<string, unknown> = {}) {
 describe('catalog service contracts', () => {
   afterEach(() => {
     vi.restoreAllMocks()
+  })
+
+  it.each([false, true])('keeps only the four homepage counts (legacy totals=%s)', legacy => {
+    const result = validateApiResult(success({
+      products: { online: 17, ...(legacy && { total: 93 }) },
+      orders: { today: 0, week: 42, ...(legacy && { total: 519 }) },
+      stores: 8
+    }), PublicStatsResponseSchema, { endpoint: '/api/shop/stats', schemaName: 'PublicStatsResponse' })
+
+    expect(result.success).toBe(true)
+    if (result.success) expect(result.data).toEqual({ products: { online: 17 }, orders: { today: 0, week: 42 }, stores: 8 })
   })
 
   it('normalizes legacy aliases to camelCase and retains additive fields', () => {
