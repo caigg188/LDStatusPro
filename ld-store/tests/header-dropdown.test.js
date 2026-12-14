@@ -114,7 +114,7 @@ describe('个人菜单动效和无障碍接线', () => {
     expect(source).toContain('aria-controls="header-user-menu"')
     expect(source).toContain('@keydown="handleDropdownKeydown"')
     expect(source).toContain('@focusout="handleDropdownFocusOut"')
-    expect(source).toContain('watch(() => route.fullPath, () => closeDropdown())')
+    expect(source).toMatch(/watch\(\(\) => route\.fullPath, \(\) => \{\s*closeDropdown\(\)\s*closeMoreMenu\(\)/)
   })
 
   it('为减少动态效果提供纯淡入淡出，并限制各尺寸下的菜单高度', () => {
@@ -135,8 +135,10 @@ describe('个人菜单动效和无障碍接线', () => {
     expect(tokens).toContain('--header-control-size: 38px')
     expect(tokens).toContain('--header-profile-size: 40px')
     expect(tokens).toContain('--header-control-size: 36px')
+    const search = readFileSync(new URL('../src/components/layout/HeaderSearch.vue', import.meta.url), 'utf8')
     for (const selector of ['.search-input', '.search-btn', '.github-btn', '.action-btn', '.login-btn', '.header-theme :deep(.theme-btn)']) {
-      const block = source.slice(source.indexOf(`${selector} {`)).split('}')[0]
+      const owner = selector.startsWith('.search-') ? search : source
+      const block = owner.slice(owner.indexOf(`${selector} {`)).split('}')[0]
       expect(block, selector).toContain('height: var(--header-control-size)')
       expect(block, selector).not.toContain('transition: all')
     }

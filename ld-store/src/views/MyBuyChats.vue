@@ -9,17 +9,16 @@
       </div>
 
       <div class="summary-card">
-        <div class="summary-item">
-          <span class="summary-label">总未读</span>
-          <span class="summary-value highlight">{{ summary.totalUnread || 0 }}</span>
-        </div>
-        <div class="summary-item">
-          <span class="summary-label">系统未读</span>
-          <span class="summary-value">{{ summary.systemUnread || 0 }}</span>
-        </div>
-        <div class="summary-item">
-          <span class="summary-label">洽谈未读</span>
-          <span class="summary-value">{{ summary.buyChatUnread || 0 }}</span>
+        <div v-for="item in unreadCounts" :key="item.label" class="summary-item">
+          <span class="summary-label">{{ item.label }}</span>
+          <span class="summary-value" :class="{ highlight: item.highlight }">
+            <template v-if="item.ready">{{ item.value }}</template>
+            <template v-else-if="item.failed">—</template>
+            <template v-else>
+              <span class="sr-only">正在加载</span>
+              <span class="list-placeholder" aria-hidden="true"></span>
+            </template>
+          </span>
         </div>
       </div>
 
@@ -58,14 +57,30 @@
           </div>
           <button
             class="toolbar-link-btn"
-            :disabled="markAllSystemLoading || summary.systemUnread <= 0"
+            :disabled="markAllSystemLoading || systemUnread <= 0"
             @click="markAllSystemRead"
           >
             {{ markAllSystemLoading ? '处理中...' : '全部已读' }}
           </button>
         </div>
 
-        <div v-if="systemLoading" class="state-wrap">加载中...</div>
+        <div v-if="systemLoading" role="status">
+          <span class="sr-only">正在加载系统消息</span>
+          <div class="system-list" aria-hidden="true">
+            <article v-for="n in 5" :key="n" class="system-card message-placeholder">
+              <div class="placeholder-row">
+                <span class="list-placeholder heading"></span>
+                <span class="list-placeholder stamp"></span>
+              </div>
+              <span class="list-placeholder excerpt"></span>
+              <span class="list-placeholder source"></span>
+            </article>
+          </div>
+        </div>
+        <div v-else-if="systemError" class="state-wrap" role="alert">
+          {{ systemError }}
+          <button class="mini-btn" @click="loadSystemMessages()">重试</button>
+        </div>
         <div v-else-if="systemMessages.length === 0" class="state-wrap">
           <EmptyState icon="📭" text="暂无系统消息" hint="你的系统通知会显示在这里" />
         </div>
@@ -119,7 +134,7 @@
           </article>
         </div>
 
-        <div v-if="systemPagination.totalPages > 1" class="pager">
+        <div v-if="!systemLoading && !systemError && systemPagination.totalPages > 1" class="pager">
           <span class="pager-summary">共 {{ systemPagination.total }} 条，每页 {{ systemPagination.pageSize }} 条</span>
           <button :disabled="systemPagination.page <= 1" @click="goSystemPage(systemPagination.page - 1)">上一页</button>
           <span>{{ systemPagination.page }} / {{ systemPagination.totalPages }}</span>
@@ -155,8 +170,8 @@
               v-model="buyFilter.search"
               type="text"
               class="toolbar-input"
-              placeholder="搜索求购标题/公开账号"
-              aria-label="搜索求购洽谈"
+              placeholder="搜索洽谈"
+              aria-label="按求购标题或公开账号搜索洽谈"
               @keyup.enter="loadSessions(true)"
             />
             <button class="toolbar-search-btn" aria-label="执行求购洽谈搜索" title="搜索" @click="loadSessions(true)">
@@ -166,7 +181,30 @@
           </div>
         </div>
 
-        <div v-if="buyLoading" class="state-wrap">加载中...</div>
+        <div v-if="buyLoading" role="status">
+          <span class="sr-only">正在加载求购洽谈</span>
+          <div class="session-list" aria-hidden="true">
+            <article v-for="n in 4" :key="n" class="session-card message-placeholder">
+              <div class="card-top">
+                <div class="top-main">
+                  <span class="list-placeholder heading"></span>
+                  <span class="list-placeholder request-info"></span>
+                </div>
+                <span class="list-placeholder stamp"></span>
+              </div>
+              <span class="list-placeholder owner"></span>
+              <div class="preview"><span class="list-placeholder excerpt"></span></div>
+              <div class="placeholder-row">
+                <span class="list-placeholder source"></span>
+                <span class="list-placeholder stamp"></span>
+              </div>
+            </article>
+          </div>
+        </div>
+        <div v-else-if="buyError" class="state-wrap" role="alert">
+          {{ buyError }}
+          <button class="mini-btn" @click="loadSessions()">重试</button>
+        </div>
         <div v-else-if="sessions.length === 0" class="state-wrap">
           <EmptyState icon="🌱" text="暂无洽谈会话" hint="先去求购广场发起或参与洽谈" />
         </div>
@@ -219,7 +257,7 @@
           </article>
         </div>
 
-        <div v-if="buyPagination.totalPages > 1" class="pager">
+        <div v-if="!buyLoading && !buyError && buyPagination.totalPages > 1" class="pager">
           <span class="pager-summary">共 {{ buyPagination.total }} 条，每页 {{ buyPagination.pageSize }} 条</span>
           <button :disabled="buyPagination.page <= 1" @click="goBuyPage(buyPagination.page - 1)">上一页</button>
           <span>{{ buyPagination.page }} / {{ buyPagination.totalPages }}</span>
@@ -255,31 +293,25 @@ const router = useRouter()
 const toast = useToast()
 const notificationSummaryStore = useNotificationSummaryStore()
 const {
+  lastSuccessfulSyncAt,
   totalUnread,
   systemUnread,
-  buyChatUnread,
-  sessionsWithUnread,
-  totalSessions
+  buyChatUnread
 } = storeToRefs(notificationSummaryStore)
 const MESSAGE_PAGE_SIZE = 20
 
 const activeTab = ref('system')
 
 const messageTabs = computed(() => [
-  { value: 'system', label: `系统消息${summary.value.systemUnread > 0 ? ' ' + unreadDisplay(summary.value.systemUnread) : ''}`, icon: '📬' },
-  { value: 'buy', label: `求购洽谈${summary.value.buyChatUnread > 0 ? ' ' + unreadDisplay(summary.value.buyChatUnread) : ''}`, icon: '💬' }
+  { value: 'system', label: `系统消息${systemUnread.value > 0 ? ' ' + unreadDisplay(systemUnread.value) : ''}`, icon: '📬' },
+  { value: 'buy', label: `求购洽谈${buyChatUnread.value > 0 ? ' ' + unreadDisplay(buyChatUnread.value) : ''}`, icon: '💬' }
 ])
 
-const summary = computed(() => ({
-  totalUnread: totalUnread.value,
-  systemUnread: systemUnread.value,
-  buyChatUnread: buyChatUnread.value,
-  sessionsWithUnread: sessionsWithUnread.value,
-  totalSessions: totalSessions.value
-}))
-
 // 系统消息
-const systemLoading = ref(false)
+const systemLoading = ref(true)
+const systemLoaded = ref(false)
+const systemError = ref('')
+let systemRequestId = 0
 const markAllSystemLoading = ref(false)
 const markingSystemId = ref(0)
 const systemMessages = ref([])
@@ -300,7 +332,10 @@ const systemReadStatusOptions = [
 ]
 
 // 求购洽谈
-const buyLoading = ref(false)
+const buyLoading = ref(true)
+const buyLoaded = ref(false)
+const buyError = ref('')
+let buyRequestId = 0
 const sessions = ref([])
 const buyFilter = reactive({
   role: '',
@@ -312,6 +347,17 @@ const buyPagination = reactive({
   pageSize: MESSAGE_PAGE_SIZE,
   total: 0,
   totalPages: 0
+})
+
+const unreadCounts = computed(() => {
+  const synced = lastSuccessfulSyncAt.value > 0
+  const systemReady = synced || systemLoaded.value
+  const buyReady = synced || buyLoaded.value
+  return [
+    { label: '总未读', value: totalUnread.value, ready: systemReady && buyReady, failed: systemError.value || buyError.value, highlight: true },
+    { label: '系统未读', value: systemUnread.value, ready: systemReady, failed: systemError.value },
+    { label: '洽谈未读', value: buyChatUnread.value, ready: buyReady, failed: buyError.value }
+  ]
 })
 
 const buyRoleOptions = [
@@ -328,6 +374,7 @@ const sessionStatusOptions = [
 
 let unsubscribeRealtime = null
 let realtimeRefreshTimer = null
+const staleTabs = new Set()
 
 function unreadDisplay(value) {
   const count = Number(value || 0)
@@ -397,10 +444,13 @@ function isDealCompleted(session) {
   return Number(session?.contactUnlockedAt || 0) > 0
 }
 
-async function loadSystemMessages(reset = false) {
+async function loadSystemMessages(reset = false, background = false) {
   if (reset) systemPagination.page = 1
 
-  systemLoading.value = true
+  const requestId = ++systemRequestId
+  const silent = background && systemLoaded.value && !systemLoading.value && !systemError.value
+  systemError.value = ''
+  systemLoading.value = !silent
   try {
     const result = await fetchSystemMessagesRequest({
       page: systemPagination.page,
@@ -408,10 +458,9 @@ async function loadSystemMessages(reset = false) {
       readStatus: systemFilter.readStatus,
       search: systemFilter.search
     })
-    if (!result.success) {
-      toast.error(result.error || '加载系统消息失败')
-      return
-    }
+    if (requestId !== systemRequestId) return
+    if (!result.success) throw new Error(result.error || '加载系统消息失败')
+    systemLoaded.value = true
 
     systemMessages.value = result.data?.messages || []
     const pageData = result.data?.pagination || {}
@@ -422,9 +471,12 @@ async function loadSystemMessages(reset = false) {
 
     notificationSummaryStore.setSystemUnread(Number(result.data?.summary?.totalUnread || 0))
   } catch (error) {
-    toast.error(error.message || '加载系统消息失败')
+    if (requestId !== systemRequestId) return
+    const message = error.message || '加载系统消息失败'
+    if (silent) toast.error(message)
+    else systemError.value = message
   } finally {
-    systemLoading.value = false
+    if (requestId === systemRequestId) systemLoading.value = false
   }
 }
 
@@ -464,7 +516,7 @@ async function markSystemMessageRead(item) {
 }
 
 async function markAllSystemRead() {
-  if (markAllSystemLoading.value || Number(summary.value.systemUnread || 0) <= 0) return
+  if (markAllSystemLoading.value || Number(systemUnread.value || 0) <= 0) return
 
   markAllSystemLoading.value = true
   try {
@@ -494,10 +546,13 @@ async function openSystemMessage(item) {
   }
 }
 
-async function loadSessions(reset = false) {
+async function loadSessions(reset = false, background = false) {
   if (reset) buyPagination.page = 1
 
-  buyLoading.value = true
+  const requestId = ++buyRequestId
+  const silent = background && buyLoaded.value && !buyLoading.value && !buyError.value
+  buyError.value = ''
+  buyLoading.value = !silent
   try {
     const result = await fetchMyConversations({
       type: 'buy_request',
@@ -507,10 +562,9 @@ async function loadSessions(reset = false) {
       role: buyFilter.role,
       search: buyFilter.search.trim()
     })
-    if (!result.success) {
-      toast.error(result.error || '加载会话失败')
-      return
-    }
+    if (requestId !== buyRequestId) return
+    if (!result.success) throw new Error(result.error || '加载会话失败')
+    buyLoaded.value = true
 
     sessions.value = result.data?.conversations || result.data?.sessions || []
     const pageData = result.data?.pagination || {}
@@ -525,9 +579,12 @@ async function loadSessions(reset = false) {
       totalSessions: Number(pageData.total || 0)
     })
   } catch (error) {
-    toast.error(error.message || '加载会话失败')
+    if (requestId !== buyRequestId) return
+    const message = error.message || '加载会话失败'
+    if (silent) toast.error(message)
+    else buyError.value = message
   } finally {
-    buyLoading.value = false
+    if (requestId === buyRequestId) buyLoading.value = false
   }
 }
 
@@ -550,39 +607,36 @@ function openSession(session) {
   router.push(path)
 }
 
-async function switchTab(tab) {
-  if (activeTab.value === tab) return
+function refreshActiveTab() {
+  if (!staleTabs.delete(activeTab.value)) return
+  if (activeTab.value === 'system') loadSystemMessages(false, true)
+  else loadSessions(false, true)
+}
+
+function switchTab(tab) {
   activeTab.value = tab
-
-  if (tab === 'system' && systemMessages.value.length === 0) {
-    await loadSystemMessages(true)
-    return
-  }
-
-  if (tab === 'buy' && sessions.value.length === 0) {
-    await loadSessions(true)
-  }
+  refreshActiveTab()
 }
 
 function handleRealtimeEvent(event) {
   if (document.visibilityState === 'hidden') return
-  const shouldReloadSystem = event.type === 'system-message.changed' && activeTab.value === 'system'
-  const shouldReloadBuy = event.type === 'buy-message.created' && activeTab.value === 'buy'
-  if (!shouldReloadSystem && !shouldReloadBuy) return
-  if (realtimeRefreshTimer) clearTimeout(realtimeRefreshTimer)
-  realtimeRefreshTimer = setTimeout(() => {
-    realtimeRefreshTimer = null
-    if (shouldReloadSystem) loadSystemMessages()
-    if (shouldReloadBuy) loadSessions()
-  }, 120)
+  if (event.type === 'system-message.changed') staleTabs.add('system')
+  else if (event.type === 'buy-message.created') staleTabs.add('buy')
+  else return
+  if (!staleTabs.has(activeTab.value)) return
+  clearTimeout(realtimeRefreshTimer)
+  realtimeRefreshTimer = setTimeout(refreshActiveTab, 120)
 }
 
-onMounted(async () => {
-  await Promise.all([loadSystemMessages(true), loadSessions(true)])
+onMounted(() => {
   unsubscribeRealtime = notificationSummaryStore.subscribeEvents(handleRealtimeEvent)
+  loadSystemMessages(true)
+  loadSessions(true)
 })
 
 onUnmounted(() => {
+  systemRequestId++
+  buyRequestId++
   unsubscribeRealtime?.()
   unsubscribeRealtime = null
   if (realtimeRefreshTimer) clearTimeout(realtimeRefreshTimer)
@@ -644,10 +698,15 @@ onUnmounted(() => {
 }
 
 .summary-value {
+  display: flex;
+  align-items: center;
+  height: 1.5em;
   font-size: 22px;
   font-weight: 700;
   color: var(--text-primary);
 }
+
+.summary-value .list-placeholder { height: 19px; width: 40px; }
 
 .summary-value.highlight {
   color: var(--color-warning);
@@ -1106,8 +1165,34 @@ onUnmounted(() => {
   opacity: 0.55;
 }
 
-/* Mobile */
+.message-placeholder {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  pointer-events: none;
+}
+
+.message-placeholder:nth-child(2) { opacity: .79; }
+.message-placeholder:nth-child(3) { opacity: .58; }
+.message-placeholder:nth-child(n+4) { opacity: .42; }
+.system-card.message-placeholder { min-height: 128px; }
+.session-card.message-placeholder { min-height: 207px; }
+.placeholder-row { display: flex; align-items: center; justify-content: space-between; }
+.message-placeholder .list-placeholder { background: var(--skeleton-base); height: 10px; border-radius: 10px; }
+.message-placeholder .heading { width: min(192px, 58%); height: 13px; background: color-mix(in srgb, var(--skeleton-base) 94%, var(--text-primary)); }
+.message-placeholder:nth-child(even) .heading { width: min(134px, 45%); }
+.message-placeholder .stamp { width: 62px; }
+.message-placeholder .excerpt { width: 65%; }
+.message-placeholder:nth-child(even) .excerpt { width: 78%; }
+.message-placeholder .source { width: 68px; }
+.message-placeholder .request-info { margin-top: 12px; width: 116px; }
+.message-placeholder .owner { width: 136px; }
+.message-placeholder .preview { padding: 13px 10px; border-radius: 9px; background: var(--bg-secondary); }
+.message-placeholder .preview .excerpt { background: color-mix(in srgb, var(--text-primary) 8%, var(--bg-secondary)); }
+
 @media (max-width: 639px) {
+  .system-card.message-placeholder { min-height: 101px; }
+  .session-card.message-placeholder { min-height: 194px; }
   .page-header {
     margin-bottom: 10px;
   }

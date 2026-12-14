@@ -8,104 +8,53 @@
           去登录
         </router-link>
       </div>
-      <div class="search-header-area">
-        <!-- 搜索框 -->
-        <div class="search-header">
-          <div class="search-box">
-            <span class="search-icon" aria-hidden="true">🔍</span>
-            <input
-              ref="searchInput"
-              v-model="keyword"
-              type="text"
-              class="search-input"
-              role="combobox"
-              :disabled="searchLocked"
-              :placeholder="searchLocked ? '登录后可搜索' : '搜索物品...'"
-              aria-autocomplete="list"
-              :aria-expanded="showSuggestions"
-              aria-controls="search-suggestion-list"
-              :aria-activedescendant="activeSuggestionId"
-              @input="handleSearch"
-              @focus="handleSearchFocus"
-              @blur="handleSearchBlur"
-              @keydown.down.prevent="moveSuggestion(1)"
-              @keydown.up.prevent="moveSuggestion(-1)"
-              @keydown.esc="closeSuggestions"
-              @keydown.enter.prevent="handleSearchEnter"
-            />
-            <button
-              v-if="keyword"
-              type="button"
-              class="clear-btn"
-              aria-label="清空搜索内容"
-              @click="clearSearch"
-            >
-              ✕
+      <div v-else-if="!keyword" class="explore">
+        <section v-if="searchHistory.length" class="past">
+          <div class="section-title">
+            <History :size="19" aria-hidden="true" />
+            <h2>最近搜索</h2>
+            <button class="erase" @click="clearHistory"><Trash2 :size="14" aria-hidden="true" />清空</button>
+          </div>
+          <div class="past-list">
+            <div v-for="item in searchHistory" :key="item">
+              <button class="truncate" @click="searchFromHistory(item)">{{ item }}</button>
+              <button class="remove-one" :aria-label="'删除搜索记录 ' + item" @click="removeHistory(item)">
+                <X :size="14" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        </section>
+        <section class="trending">
+          <div class="section-title">
+            <TrendingUp :size="19" aria-hidden="true" />
+            <h2>{{ hotKeywords.length || hotLoading ? '热门搜索' : '推荐搜索' }}</h2>
+          </div>
+          <div v-if="hotLoading" class="top-list" aria-label="正在加载热门搜索" role="status">
+            <div v-for="n in 8" :key="n" aria-hidden="true"><span class="list-placeholder"></span></div>
+          </div>
+          <div v-else class="top-list">
+            <button v-for="(item, index) in discoveryWords" :key="item" @click="searchFromHistory(item)">
+              <span class="rank" :class="{ popular: index < 3 }">{{ index + 1 }}</span>
+              <span class="truncate">{{ item }}</span>
             </button>
           </div>
-          <div
-            v-if="showSuggestions"
-            id="search-suggestion-list"
-            class="suggestion-list"
-            role="listbox"
-            aria-label="搜索建议"
-            :aria-busy="suggestionLoading"
-          >
-            <button
-              v-for="(suggestion, index) in suggestions"
-              :id="suggestionId(index)"
-              :key="`${suggestion.type}-${suggestion.productId || ''}-${suggestion.value}`"
-              type="button"
-              role="option"
-              class="suggestion-item"
-              :class="{ active: activeSuggestionIndex === index }"
-              :aria-selected="activeSuggestionIndex === index"
-              @mouseenter="activeSuggestionIndex = index"
-              @mousedown.prevent="selectSuggestion(suggestion)"
-            >
-              <span class="suggestion-label">{{ suggestion.label || suggestion.value }}</span>
-              <span class="suggestion-kind">{{ suggestionTypeLabel(suggestion.type) }}</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- 搜索历史 -->
-        <div v-if="!keyword && searchHistory.length > 0" class="history-section">
-          <div class="section-header">
-            <h3 class="section-title">搜索历史</h3>
-            <button class="clear-history" @click="clearHistory">清空</button>
-          </div>
-          <div class="history-list">
-            <button
-              v-for="item in searchHistory"
-              :key="item"
-              class="history-item"
-              @click="searchFromHistory(item)"
-            >
-              {{ item }}
-            </button>
-          </div>
-        </div>
-
-        <!-- 热门搜索 -->
-        <div v-if="!keyword && hotKeywords.length" class="hot-section">
-          <h3 class="section-title">热门搜索</h3>
-          <div class="hot-list">
-            <button
-              v-for="(item, index) in hotKeywords"
-              :key="item"
-              :class="['hot-item', { top: index < 3 }]"
-              @click="searchFromHistory(item)"
-            >
-              <span class="hot-rank">{{ index + 1 }}</span>
-              <span class="hot-text">{{ item }}</span>
-            </button>
-          </div>
-        </div>
+        </section>
       </div>
 
-      <!-- 搜索结果 -->
-      <div v-if="keyword" class="results-section">
+      <div v-else class="results-section">
+        <SearchToolbar
+          :key="keyword"
+          :total="totalResults"
+          :loading="searching"
+          :failed="Boolean(searchError && !results.length)"
+          :sort="currentSort"
+          :stock="inStockOnly"
+          :price-min="appliedPriceMin"
+          :price-max="appliedPriceMax"
+          @sort="handleSortChange"
+          @stock="handleToggleInStock"
+          @price="applyPriceFilter"
+        />
         <div v-if="searchError && !results.length" class="feedback-card error-card">
           <div>
             <strong>搜索失败</strong>
@@ -114,59 +63,16 @@
           <button class="feedback-btn" @click="retrySearch">重试</button>
         </div>
 
-        <div class="sort-section">
-          <div class="sort-options">
-            <button
-              v-for="tab in sortTabs"
-              :key="tab.value"
-              class="sort-btn"
-              :class="{ active: currentSort === tab.value }"
-              @click="handleSortChange(tab.value)"
-            >
-              {{ tab.label }}
-            </button>
-          </div>
-          <div class="catalog-filters">
-            <div class="price-filter">
-              <input
-                v-model="priceMinInput"
-                type="number"
-                min="0"
-                step="0.01"
-                class="price-filter-input"
-                placeholder="最低折后价"
-                @keyup.enter="applyPriceFilter"
-              />
-              <span class="price-filter-separator">-</span>
-              <input
-                v-model="priceMaxInput"
-                type="number"
-                min="0"
-                step="0.01"
-                class="price-filter-input"
-                placeholder="最高折后价"
-                @keyup.enter="applyPriceFilter"
-              />
-              <button class="price-filter-btn" @click="applyPriceFilter">筛选</button>
-              <button
-                v-if="hasDraftPriceFilter || hasActivePriceFilter"
-                class="price-filter-btn secondary"
-                @click="clearPriceFilter"
-              >
-                清空
-              </button>
+        <div v-if="searching" class="products-grid skeleton-shine" aria-hidden="true">
+          <div v-for="n in 8" :key="n" class="result-placeholder">
+            <div class="list-placeholder cover"></div>
+            <div class="placeholder-body">
+              <span class="list-placeholder title"></span>
+              <span class="list-placeholder details"></span>
+              <span class="list-placeholder seller"></span>
+              <span class="list-placeholder price"></span>
             </div>
-            <label class="stock-filter" @click="handleToggleInStock">
-              <span class="checkbox" :class="{ checked: inStockOnly }">
-                <span v-if="inStockOnly" class="checkmark">✓</span>
-              </span>
-              <span class="filter-label">只看有货</span>
-            </label>
           </div>
-        </div>
-
-        <div v-if="searching" class="loading-state">
-          <Skeleton type="card" :count="8" :columns="gridColumns" />
         </div>
 
         <EmptyState
@@ -184,14 +90,6 @@
         </EmptyState>
 
         <div v-else-if="results.length > 0" class="results-list">
-          <div class="results-header">
-            <span class="results-count">
-              找到 {{ totalResults }} 个物品
-              <span v-if="inStockOnly" class="filter-tag">有库存</span>
-              <span v-if="sortLabel" class="filter-tag">{{ sortLabel }}</span>
-              <span v-if="hasActivePriceFilter" class="filter-tag price-tag">{{ activePriceFilterLabel }}</span>
-            </span>
-          </div>
           <div class="products-grid">
             <ProductCard
               v-for="product in results"
@@ -207,30 +105,30 @@
 </template>
 
 <script setup>
-import { computed, ref, nextTick, onMounted, onActivated, onDeactivated, onBeforeUnmount, watch } from 'vue'
-import { useRoute, onBeforeRouteLeave } from 'vue-router'
+import { computed, ref, nextTick, onActivated, onDeactivated, onBeforeUnmount, watch } from 'vue'
+import { useRoute, useRouter, onBeforeRouteLeave } from 'vue-router'
 import { useCatalogStore } from '@/stores/catalog'
 import { useUserStore } from '@/stores/user'
 import { useToast } from '@/composables/useToast'
 import { storage } from '@/utils/storage'
-import { loadSearchHistory, saveSearchHistory, clearSearchHistory as clearStoredSearchHistory } from '@/utils/search'
+import { DEFAULT_SEARCH_KEYWORDS, loadSearchHistory, saveSearchHistory, removeSearchHistory, clearSearchHistory as clearStoredSearchHistory } from '@/utils/search'
 import { fetchSearchSuggestionsRequest, recordSearchOutcome } from '@/services/shop/discoveryService'
 import ProductCard from '@/components/product/ProductCard.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
-import Skeleton from '@/components/common/Skeleton.vue'
+import SearchToolbar from '@/components/product/SearchToolbar.vue'
 import LoadMore from '@/components/common/LoadMore.vue'
-import { catalogColumns } from '@/config/breakpoints'
+import { History, Trash2, TrendingUp, X } from '@lucide/vue'
 
 defineOptions({ name: 'SearchResults' })
 
 const route = useRoute()
+const router = useRouter()
 const shopStore = useCatalogStore()
 const userStore = useUserStore()
 // 搜索对未登录关闭（后端同样返回 401 AUTH_REQUIRED）
 const searchLocked = computed(() => !userStore.isLoggedIn)
 const toast = useToast()
 
-const searchInput = ref(null)
 const keyword = ref('')
 const searching = ref(false)
 const hasSearched = ref(false)
@@ -240,8 +138,6 @@ const hasMore = ref(false)
 const loadingMore = ref(false)
 const searchHistory = ref([])
 const currentSort = ref('default')
-const priceMinInput = ref('')
-const priceMaxInput = ref('')
 const appliedPriceMin = ref(null)
 const appliedPriceMax = ref(null)
 const searchError = ref('')
@@ -249,29 +145,10 @@ const page = ref(1)
 const pageSize = 20
 const inStockOnly = computed(() => shopStore.inStockOnly)
 
-const sortTabs = [
-  { value: 'default', label: '默认' },
-  { value: 'newest', label: '最新' },
-  { value: 'price_asc', label: '价格↑' },
-  { value: 'price_desc', label: '价格↓' },
-  { value: 'sales', label: '销量' }
-]
-
 const hotKeywords = ref([])
-const suggestions = ref([])
-const suggestionsOpen = ref(false)
-const activeSuggestionIndex = ref(-1)
-const suggestionLoading = ref(false)
-
-const sortLabel = computed(() => {
-  const active = sortTabs.find(item => item.value === currentSort.value)
-  return active && active.value !== 'default' ? active.label : ''
-})
-
+const hotLoading = ref(false)
+const discoveryWords = computed(() => hotKeywords.value.length ? hotKeywords.value : DEFAULT_SEARCH_KEYWORDS)
 const hasActivePriceFilter = computed(() => appliedPriceMin.value !== null || appliedPriceMax.value !== null)
-const hasDraftPriceFilter = computed(() => (
-  normalizePriceFilterInput(priceMinInput.value) !== null || normalizePriceFilterInput(priceMaxInput.value) !== null
-))
 const hasActiveFilters = computed(() => inStockOnly.value || hasActivePriceFilter.value || currentSort.value !== 'default')
 const activePriceFilterLabel = computed(() => {
   if (appliedPriceMin.value !== null && appliedPriceMax.value !== null) {
@@ -293,64 +170,14 @@ const emptyHint = computed(() => {
   }
   return summaries.join('，')
 })
-const gridColumns = ref(2)
 
-let searchTimer = null
-let suggestionTimer = null
-let suggestionCloseTimer = null
 let latestSearchRequestId = 0
-let suggestionRequest = null
 let lastCompletedQuery = ''
 let failedAppend = false
 let interruptedInitial = false
 let savedScrollPosition = 0
 let activeRequest = null
 const viewActive = ref(true)
-let currentRouteQuery = String(route.query.q || '').trim()
-
-const showSuggestions = computed(() => (
-  suggestionsOpen.value && keyword.value.trim().length > 0 && suggestions.value.length > 0
-))
-const activeSuggestionId = computed(() => (
-  showSuggestions.value && activeSuggestionIndex.value >= 0
-    ? suggestionId(activeSuggestionIndex.value)
-    : undefined
-))
-
-function formatPriceFilterInput(value) {
-  return value === null || value === undefined || value === '' ? '' : String(value)
-}
-
-function normalizePriceFilterInput(value) {
-  const text = String(value ?? '').trim()
-  if (!text) return null
-  const parsed = Number.parseFloat(text)
-  if (!Number.isFinite(parsed)) return null
-  return Math.max(0, Math.round(parsed * 100) / 100)
-}
-
-function normalizePriceFilterRange(priceMin, priceMax) {
-  let normalizedMin = normalizePriceFilterInput(priceMin)
-  let normalizedMax = normalizePriceFilterInput(priceMax)
-
-  if (normalizedMin !== null && normalizedMax !== null && normalizedMin > normalizedMax) {
-    ;[normalizedMin, normalizedMax] = [normalizedMax, normalizedMin]
-  }
-
-  return {
-    priceMin: normalizedMin,
-    priceMax: normalizedMax
-  }
-}
-
-function syncPriceFilterInputs(priceMin, priceMax) {
-  priceMinInput.value = formatPriceFilterInput(priceMin)
-  priceMaxInput.value = formatPriceFilterInput(priceMax)
-}
-
-function updateGridColumns() {
-  gridColumns.value = catalogColumns(window.innerWidth)
-}
 
 function loadHistory() {
   searchHistory.value = loadSearchHistory(storage)
@@ -358,6 +185,10 @@ function loadHistory() {
 
 function saveHistory(searchKeyword) {
   searchHistory.value = saveSearchHistory(storage, searchKeyword)
+}
+
+function removeHistory(item) {
+  searchHistory.value = removeSearchHistory(storage, item)
 }
 
 function clearHistory() {
@@ -376,27 +207,21 @@ function resetSearchState() {
   searchError.value = ''
   hasSearched.value = false
   page.value = 1
-  suggestions.value = []
-  suggestionsOpen.value = false
-  activeSuggestionIndex.value = -1
 }
 
 async function doSearch(options = {}) {
-  clearTimeout(searchTimer)
   const trimmedKeyword = keyword.value.trim()
   if (!trimmedKeyword) {
     resetSearchState()
     return
   }
   if (searchLocked.value) {
-    closeSuggestions()
     resetSearchState()
     return
   }
 
   const requestPage = Number.isFinite(Number(options.page)) ? Number(options.page) : 1
   const append = options.append === true && requestPage > 1
-  if (options.closeSuggestions !== false) closeSuggestions()
 
   if (options.saveHistory !== false && !append) {
     saveHistory(trimmedKeyword)
@@ -413,6 +238,7 @@ async function doSearch(options = {}) {
     loadingMore.value = true
   } else {
     searching.value = true
+    loadingMore.value = false
     page.value = 1
   }
 
@@ -485,98 +311,8 @@ async function fetchSearchResults(searchKeyword, requestPage = 1) {
   }
 }
 
-function handleSearch() {
-  clearTimeout(searchTimer)
-  clearTimeout(suggestionTimer)
-  activeSuggestionIndex.value = -1
-  suggestionsOpen.value = Boolean(keyword.value.trim())
-  suggestionRequest?.abort()
-  suggestions.value = []
-  if (keyword.value.trim()) suggestionTimer = setTimeout(() => void loadSuggestions(keyword.value), 140)
-  searchTimer = setTimeout(() => {
-    if (keyword.value.trim()) {
-      doSearch({ saveHistory: false, closeSuggestions: false })
-      return
-    }
-
-    resetSearchState()
-  }, 300)
-}
-
-async function loadSuggestions(value) {
-  const query = value.trim()
-  if (!query || searchLocked.value) return
-  const controller = new AbortController()
-  suggestionRequest = controller
-  suggestionLoading.value = true
-  try {
-    const result = await fetchSearchSuggestionsRequest(query, 8, controller.signal)
-    if (controller.signal.aborted || keyword.value.trim() !== query) return
-    suggestions.value = result.data?.suggestions || []
-    suggestionsOpen.value = suggestions.value.length > 0
-  } finally {
-    if (suggestionRequest === controller) suggestionLoading.value = false
-  }
-}
-
-function suggestionId(index) {
-  return `search-suggestion-${index}`
-}
-
-function suggestionTypeLabel(type) {
-  return ({ product: '物品', category: '分类', alias: '相关搜索', query: '热门' })[type] || '建议'
-}
-
-function moveSuggestion(direction) {
-  if (!showSuggestions.value) {
-    suggestionsOpen.value = suggestions.value.length > 0
-    return
-  }
-  const count = suggestions.value.length
-  activeSuggestionIndex.value = (activeSuggestionIndex.value + direction + count) % count
-}
-
-function selectSuggestion(suggestion) {
-  keyword.value = String(suggestion?.value || suggestion?.label || '').trim()
-  closeSuggestions()
-  doSearch()
-}
-
-function handleSearchEnter() {
-  const selected = suggestions.value[activeSuggestionIndex.value]
-  if (showSuggestions.value && selected) {
-    selectSuggestion(selected)
-    return
-  }
-  closeSuggestions()
-  doSearch()
-}
-
-function handleSearchFocus() {
-  clearTimeout(suggestionCloseTimer)
-  if (keyword.value.trim() && suggestions.value.length > 0) suggestionsOpen.value = true
-}
-
-function handleSearchBlur() {
-  suggestionCloseTimer = setTimeout(closeSuggestions, 120)
-}
-
-function closeSuggestions() {
-  suggestionsOpen.value = false
-  activeSuggestionIndex.value = -1
-}
-
 function searchFromHistory(item) {
-  keyword.value = item
-  closeSuggestions()
-  doSearch()
-}
-
-function clearSearch() {
-  keyword.value = ''
-  syncPriceFilterInputs(appliedPriceMin.value, appliedPriceMax.value)
-  resetSearchState()
-  searchInput.value?.focus()
+  router.push({ name: 'Search', query: { q: item } })
 }
 
 function handleSortChange(sort) {
@@ -594,24 +330,11 @@ function handleToggleInStock() {
   }
 }
 
-function applyPriceFilter() {
-  const normalizedPriceRange = normalizePriceFilterRange(priceMinInput.value, priceMaxInput.value)
-  appliedPriceMin.value = normalizedPriceRange.priceMin
-  appliedPriceMax.value = normalizedPriceRange.priceMax
-  syncPriceFilterInputs(appliedPriceMin.value, appliedPriceMax.value)
-  if (keyword.value.trim()) {
-    doSearch({ saveHistory: false })
-  }
-}
-
-function clearPriceFilter() {
-  if (!hasDraftPriceFilter.value && !hasActivePriceFilter.value) return
-  appliedPriceMin.value = null
-  appliedPriceMax.value = null
-  syncPriceFilterInputs(null, null)
-  if (keyword.value.trim()) {
-    doSearch({ saveHistory: false })
-  }
+function applyPriceFilter({ priceMin, priceMax }) {
+  if (appliedPriceMin.value === priceMin && appliedPriceMax.value === priceMax) return
+  appliedPriceMin.value = priceMin
+  appliedPriceMax.value = priceMax
+  doSearch({ saveHistory: false })
 }
 
 function clearAllFilters() {
@@ -621,7 +344,6 @@ function clearAllFilters() {
   }
   appliedPriceMin.value = null
   appliedPriceMax.value = null
-  syncPriceFilterInputs(null, null)
   if (keyword.value.trim()) {
     doSearch({ saveHistory: false })
   }
@@ -630,8 +352,7 @@ function clearAllFilters() {
 function fillSuggestedKeyword() {
   const suggested = hotKeywords.value[0] || ''
   if (!suggested) return
-  keyword.value = suggested
-  doSearch()
+  searchFromHistory(suggested)
 }
 
 function retrySearch() {
@@ -645,56 +366,49 @@ async function loadMore() {
   await doSearch({ saveHistory: false, page: page.value + 1, append: true })
 }
 
-watch(() => route.query.q, (q) => {
-  if (route.name !== 'Search' || !viewActive.value) return
-  currentRouteQuery = String(q || '').trim()
-  const nextKeyword = String(q || '').trim()
-  if (!nextKeyword) {
-    keyword.value = ''
-    resetSearchState()
-    return
+// Keep the committed query in the URL. Typing in the header only changes its draft.
+watch([() => route.name, () => route.query.q, viewActive], ([name, q, active]) => {
+  if (!active || name !== 'Search') return
+  const next = String(q || '').trim()
+  if (next !== keyword.value) {
+    savedScrollPosition = 0
+    keyword.value = next
+    interruptedInitial = false
+    if (next) doSearch()
+    else resetSearchState()
+  } else if (interruptedInitial) {
+    interruptedInitial = false
+    doSearch({ saveHistory: false })
   }
-
-  if (nextKeyword === keyword.value.trim() && hasSearched.value) return
-  keyword.value = nextKeyword
-  doSearch()
+  if (!next) loadHistory()
 }, { immediate: true })
 
-// The search route is mounted after session restoration and keyed by the current account.
-watch(() => viewActive.value && !searchLocked.value && (
-  !keyword.value.trim() || (hasSearched.value && !searching.value && !searchError.value && !results.value.length)
+watch(() => viewActive.value && route.name === 'Search' && !searchLocked.value && (
+  !keyword.value || (hasSearched.value && !searching.value && !searchError.value && !results.value.length)
 ), async (needed, _, onCleanup) => {
   if (!needed || hotKeywords.value.length) return
   const controller = new AbortController()
-  onCleanup(() => controller.abort())
-  const result = await fetchSearchSuggestionsRequest('', 8, controller.signal)
-  if (!controller.signal.aborted && result.success) {
-    hotKeywords.value = result.data.suggestions.map(item => item.label || item.value).filter(Boolean)
+  hotLoading.value = true
+  onCleanup(() => {
+    controller.abort()
+    hotLoading.value = false
+  })
+  try {
+    const result = await fetchSearchSuggestionsRequest('', 8, controller.signal)
+    if (!controller.signal.aborted && result.success) {
+      hotKeywords.value = [...new Set(result.data.suggestions.map(item => item.label || item.value).filter(Boolean))].slice(0, 8)
+    }
+  } catch {
+    // Show the local recommendations if the hot list is unavailable.
+  } finally {
+    if (!controller.signal.aborted) hotLoading.value = false
   }
 }, { immediate: true })
-
-onMounted(() => {
-  loadHistory()
-  updateGridColumns()
-  syncPriceFilterInputs(appliedPriceMin.value, appliedPriceMax.value)
-  window.addEventListener('resize', updateGridColumns)
-  searchInput.value?.focus()
-})
 
 onBeforeRouteLeave(() => { savedScrollPosition = window.scrollY })
 
 onActivated(async () => {
   viewActive.value = true
-  window.addEventListener('resize', updateGridColumns)
-  const nextKeyword = String(route.query.q || '').trim()
-  if (nextKeyword !== currentRouteQuery) {
-    currentRouteQuery = nextKeyword
-    keyword.value = nextKeyword
-    await doSearch()
-  } else if (interruptedInitial) {
-    interruptedInitial = false
-    await doSearch({ saveHistory: false })
-  }
   await nextTick()
   window.scrollTo(0, savedScrollPosition)
 })
@@ -702,12 +416,7 @@ onActivated(async () => {
 function stopSearch() {
   viewActive.value = false
   interruptedInitial = searching.value
-  clearTimeout(searchTimer)
-  clearTimeout(suggestionTimer)
-  clearTimeout(suggestionCloseTimer)
-  window.removeEventListener('resize', updateGridColumns)
   latestSearchRequestId++
-  suggestionRequest?.abort()
   activeRequest?.abort()
   searching.value = false
   loadingMore.value = false
@@ -762,11 +471,6 @@ onBeforeUnmount(stopSearch)
   background: var(--action-primary-hover, var(--action-primary));
 }
 
-.search-page .search-input:disabled {
-  cursor: not-allowed;
-  opacity: 0.7;
-}
-
 .search-login-gate__action:focus-visible {
   outline: 3px solid var(--focus-ring);
   outline-offset: 2px;
@@ -781,235 +485,6 @@ onBeforeUnmount(stopSearch)
   max-width: 1200px;
   margin: 0 auto;
   padding: 16px;
-}
-
-.search-header-area {
-  max-width: 800px;
-  margin: 0 auto 24px;
-}
-
-.search-header {
-  margin-bottom: 24px;
-  position: relative;
-}
-
-.search-box {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px 20px;
-  background: var(--bg-card);
-  border-radius: 28px;
-  box-shadow: var(--shadow-sm);
-}
-
-.search-box:focus-within {
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 18%, transparent), var(--shadow-sm);
-}
-
-.search-icon {
-  font-size: 18px;
-  opacity: 0.6;
-}
-
-.search-input {
-  flex: 1;
-  border: none;
-  background: none;
-  font-size: 16px;
-  color: var(--text-primary);
-  outline: none;
-}
-
-.search-input::placeholder {
-  color: var(--text-muted);
-}
-
-.clear-btn {
-  width: 44px;
-  height: 44px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--bg-secondary);
-  border: none;
-  border-radius: 50%;
-  font-size: 12px;
-  color: var(--text-tertiary);
-  cursor: pointer;
-  transition: color var(--motion-duration-fast) var(--motion-ease-standard), background-color var(--motion-duration-fast) var(--motion-ease-standard), border-color var(--motion-duration-fast) var(--motion-ease-standard), box-shadow var(--motion-duration-fast) var(--motion-ease-standard), opacity var(--motion-duration-fast) var(--motion-ease-standard), transform var(--motion-duration-fast) var(--motion-ease-standard);
-}
-
-.clear-btn:focus-visible,
-.suggestion-item:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
-}
-
-.suggestion-list {
-  position: absolute;
-  z-index: 20;
-  top: calc(100% + 8px);
-  left: 0;
-  right: 0;
-  max-height: min(360px, 52vh);
-  overflow-y: auto;
-  padding: 8px;
-  background: var(--bg-card);
-  border: 1px solid var(--border-color);
-  border-radius: 16px;
-  box-shadow: var(--shadow-lg);
-}
-
-.suggestion-item {
-  width: 100%;
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 12px;
-  color: var(--text-primary);
-  background: transparent;
-  border: 0;
-  border-radius: 10px;
-  text-align: left;
-  cursor: pointer;
-}
-
-.suggestion-item:hover,
-.suggestion-item.active {
-  background: var(--bg-secondary);
-}
-
-.suggestion-label {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.suggestion-kind {
-  flex: 0 0 auto;
-  color: var(--text-tertiary);
-  font-size: 12px;
-}
-
-.clear-btn:hover {
-  background: var(--bg-tertiary);
-}
-
-.history-section {
-  margin-bottom: 24px;
-}
-
-.section-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 12px;
-}
-
-.section-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--text-primary);
-  margin: 0;
-}
-
-.clear-history {
-  padding: 4px 8px;
-  background: none;
-  border: none;
-  font-size: 13px;
-  color: var(--text-tertiary);
-  cursor: pointer;
-}
-
-.clear-history:hover {
-  color: var(--text-secondary);
-}
-
-.history-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.history-item {
-  padding: 8px 16px;
-  background: var(--bg-card);
-  border: 1px solid var(--border-light);
-  border-radius: 20px;
-  font-size: 14px;
-  color: var(--text-secondary);
-  cursor: pointer;
-  transition: color var(--motion-duration-fast) var(--motion-ease-standard), background-color var(--motion-duration-fast) var(--motion-ease-standard), border-color var(--motion-duration-fast) var(--motion-ease-standard), box-shadow var(--motion-duration-fast) var(--motion-ease-standard), opacity var(--motion-duration-fast) var(--motion-ease-standard), transform var(--motion-duration-fast) var(--motion-ease-standard);
-}
-
-.history-item:hover {
-  background: var(--bg-secondary);
-  border-color: var(--border-default);
-}
-
-.hot-section {
-  background: var(--bg-card);
-  border-radius: 16px;
-  padding: 20px;
-  box-shadow: var(--shadow-sm);
-}
-
-.hot-section .section-title {
-  margin-bottom: 16px;
-}
-
-.hot-list {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.hot-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px;
-  background: none;
-  border: none;
-  border-radius: 10px;
-  text-align: left;
-  cursor: pointer;
-  transition: color var(--motion-duration-fast) var(--motion-ease-standard), background-color var(--motion-duration-fast) var(--motion-ease-standard), border-color var(--motion-duration-fast) var(--motion-ease-standard), box-shadow var(--motion-duration-fast) var(--motion-ease-standard), opacity var(--motion-duration-fast) var(--motion-ease-standard), transform var(--motion-duration-fast) var(--motion-ease-standard);
-}
-
-.hot-item:hover {
-  background: var(--bg-secondary);
-}
-
-.hot-rank {
-  width: 24px;
-  height: 24px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--bg-secondary);
-  border-radius: 6px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-tertiary);
-}
-
-.hot-item.top .hot-rank {
-  background: var(--palette-hex-cfa76f);
-  color: var(--palette-hex-ffffff);
-}
-
-.hot-text {
-  font-size: 14px;
-  color: var(--text-primary);
-}
-
-.results-section {
-  min-height: 200px;
 }
 
 .feedback-card {
@@ -1056,153 +531,6 @@ onBeforeUnmount(stopSearch)
   color: var(--text-secondary);
 }
 
-.sort-section {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
-  flex-wrap: wrap;
-}
-
-.sort-options {
-  display: flex;
-  gap: 4px;
-  flex-wrap: wrap;
-}
-
-.catalog-filters {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 12px;
-  flex: 1 1 360px;
-  flex-wrap: wrap;
-}
-
-.sort-btn {
-  padding: 4px 10px;
-  font-size: 12px;
-  color: var(--text-tertiary);
-  background: transparent;
-  border: none;
-  border-radius: 12px;
-  cursor: pointer;
-  transition: color var(--motion-duration-fast) var(--motion-ease-standard), background-color var(--motion-duration-fast) var(--motion-ease-standard), border-color var(--motion-duration-fast) var(--motion-ease-standard), box-shadow var(--motion-duration-fast) var(--motion-ease-standard), opacity var(--motion-duration-fast) var(--motion-ease-standard), transform var(--motion-duration-fast) var(--motion-ease-standard);
-  white-space: nowrap;
-}
-
-.sort-btn:hover {
-  color: var(--text-secondary);
-  background: var(--bg-tertiary);
-}
-
-.sort-btn.active {
-  color: var(--color-primary);
-  background: var(--color-primary-bg);
-  font-weight: 500;
-}
-
-.stock-filter {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  cursor: pointer;
-  user-select: none;
-  flex-shrink: 0;
-}
-
-.stock-filter .checkbox {
-  width: 16px;
-  height: 16px;
-  border: 1.5px solid var(--border-color);
-  border-radius: 4px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--bg-primary);
-  transition: color var(--motion-duration-fast) var(--motion-ease-standard), background-color var(--motion-duration-fast) var(--motion-ease-standard), border-color var(--motion-duration-fast) var(--motion-ease-standard), box-shadow var(--motion-duration-fast) var(--motion-ease-standard), opacity var(--motion-duration-fast) var(--motion-ease-standard), transform var(--motion-duration-fast) var(--motion-ease-standard);
-}
-
-.stock-filter .checkbox.checked {
-  background: var(--color-primary);
-  border-color: var(--color-primary);
-}
-
-.stock-filter .checkmark {
-  color: var(--palette-hex-ffffff);
-  font-size: 10px;
-  font-weight: bold;
-}
-
-.stock-filter .filter-label {
-  font-size: 12px;
-  color: var(--text-secondary);
-  white-space: nowrap;
-}
-
-.stock-filter:hover .checkbox {
-  border-color: var(--color-primary);
-}
-
-.price-filter-row {
-  margin-bottom: 16px;
-}
-
-.price-filter {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.price-filter-input {
-  width: 112px;
-  padding: 8px 10px;
-  border: 1px solid var(--border-color);
-  border-radius: 10px;
-  background: var(--bg-card);
-  color: var(--text-primary);
-  font-size: 12px;
-  line-height: 1.2;
-}
-
-.price-filter-input:focus {
-  outline: none;
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px var(--palette-rgba-34-197-94-0p12);
-}
-
-.price-filter-separator {
-  font-size: 12px;
-  color: var(--text-tertiary);
-}
-
-.price-filter-btn {
-  padding: 8px 12px;
-  border: none;
-  border-radius: 10px;
-  background: var(--color-primary);
-  color: var(--palette-hex-ffffff);
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: opacity 0.2s ease;
-}
-
-.price-filter-btn:hover {
-  opacity: 0.92;
-}
-
-.price-filter-btn.secondary {
-  background: var(--bg-tertiary);
-  color: var(--text-secondary);
-}
-
-.loading-state {
-  padding-top: 20px;
-}
-
 .empty-actions {
   margin-top: 16px;
   display: flex;
@@ -1211,88 +539,56 @@ onBeforeUnmount(stopSearch)
   flex-wrap: wrap;
 }
 
-.results-header {
-  margin-bottom: 16px;
+.explore { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); max-width: 1000px; gap: 18px; margin: 15px auto 0; }
+.explore section { padding: 26px 30px; background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 18px; box-shadow: var(--elevation-sm); }
+.trending:only-child { grid-column: 1 / -1; }
+.section-title, .erase, .past-list, .past-list div, .top-list > * { display: flex; align-items: center; }
+.section-title { gap: 8px; margin-bottom: 20px; color: var(--text-link); }
+.section-title h2 { font-size: 17px; font-weight: 650; color: var(--text-primary); }
+.trending .section-title > svg { color: var(--color-warning); }
+.erase { margin-left: auto; color: var(--text-muted-semantic); gap: 5px; font-size: 13px; }
+.past-list { flex-wrap: wrap; gap: 12px 9px; }
+.past-list div { max-width: 100%; border-radius: 24px; border: 1px solid var(--border-medium); padding: 0 3px 0 13px; }
+.past-list button { height: 35px; font-size: 14px; }
+.past-list .remove-one { width: 29px; flex-shrink: 0; display: grid; place-items: center; color: var(--text-muted-semantic); }
+.erase:hover, .past-list .remove-one:hover { color: var(--color-danger); }
+.past-list div:hover, .top-list button:hover { background: var(--bg-tertiary); }
+.top-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(4, auto); grid-auto-flow: column; gap: 2px 28px; }
+.top-list > * { min-height: 45px; gap: 12px; font-size: 15px; border-bottom: 1px solid var(--border-light); }
+.top-list > :nth-child(4n) { border-bottom: 0; }
+.top-list .list-placeholder { width: 65%; }
+.rank { font-weight: 600; color: var(--text-muted-semantic); width: 20px; flex: none; }
+.rank.popular { color: var(--color-warning); font-weight: 750; }
+button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.products-grid { --result-body-height: 154px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--grid-gap); }
+.result-placeholder { border: 1px solid var(--border-light); border-radius: var(--card-radius); background: var(--bg-card); overflow: hidden; box-shadow: var(--elevation-sm); }
+.result-placeholder .cover { height: var(--card-cover-h); border-radius: 0; background: var(--skeleton-base); }
+.placeholder-body, .products-grid :deep(.product-body) { min-height: var(--result-body-height); }
+.placeholder-body { padding: var(--card-pad); display: flex; flex-direction: column; gap: 15px; }
+.placeholder-body .title { margin-top: 5px; height: 13px; width: 72%; }
+.placeholder-body .details { margin-top: auto; width: 45%; }
+.placeholder-body .seller { width: 58%; }
+.placeholder-body .price { width: 40%; height: 16px; margin-bottom: 4px; }
+@media (max-width: 1023px) {
+  .products-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
-
-.results-count {
-  font-size: 14px;
-  color: var(--text-tertiary);
+@media (max-width: 767px) {
+  .explore { grid-template-columns: minmax(0, 1fr); margin-top: 0; gap: 12px; }
+  .explore section { padding: 17px 16px; }
+  .products-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-
-.results-count .filter-tag {
-  display: inline-block;
-  margin-left: 8px;
-  padding: 2px 8px;
-  font-size: 11px;
-  color: var(--color-success);
-  background: var(--color-success-bg);
-  border-radius: 10px;
-}
-
-.results-count .filter-tag.price-tag {
-  color: var(--color-primary);
-  background: var(--color-primary-bg);
-}
-
-.products-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: var(--grid-gap);
-}
-
-
-
-
-
-
-@media (min-width: 768px) {
-  .products-grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
-@media (min-width: 1024px) {
-  .products-grid {
-    grid-template-columns: repeat(4, 1fr);
-  }
-}
-
 @media (max-width: 639px) {
-  .search-shell {
-    padding: 12px;
-  }
-
-  .search-header-area {
-    margin-bottom: 20px;
-  }
-
-  .sort-section {
-    align-items: flex-start;
-  }
-
-  .feedback-card {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .catalog-filters {
-    width: 100%;
-    justify-content: flex-start;
-  }
-
-  .price-filter {
-    width: 100%;
-  }
-
-  .price-filter-input {
-    flex: 1 1 120px;
-    width: auto;
-    min-width: 0;
-  }
-
-  .products-grid {
-    grid-template-columns: 1fr;
-  }
+  .search-shell { padding: 12px; }
+  .products-grid { gap: 10px; --card-cover-h: 95px; --card-pad: 10px; --result-body-height: 145px; }
+  .products-grid :deep(.product-meta) { gap: 4px; font-size: 10px; flex-wrap: nowrap; }
+  .products-grid :deep(.product-time) { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; min-width: 0; font-size: 10px; }
+  .products-grid :deep(.product-footer) { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  .products-grid :deep(.product-price) { font-size: 15px; }
+  .products-grid :deep(.product-seller) { font-size: 11px; }
+  .products-grid :deep(.seller-name) { flex: 1; min-width: 0; }
+  .products-grid :deep(.product-stock) { flex-shrink: 0; }
+}
+@media (max-width: 359px) {
+  .products-grid { grid-template-columns: minmax(0, 1fr); --card-cover-h: 142px; }
 }
 </style>
