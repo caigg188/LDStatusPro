@@ -36,7 +36,7 @@ export function previewResponse(input) {
     { id: 3, name: '小鸡', icon: '🐣' }, { id: 4, name: '咨询', icon: '💬' },
     { id: 5, name: '卡券', icon: '🎟️' }, { id: 6, name: '入站', icon: '🚪' }
   ] }
-  else if (path === '/api/shop/stats') data = { products: { online: 0, total: 0 }, orders: {}, stores: 0 }
+  else if (path === '/api/shop/stats') data = { products: { online: 1750 }, orders: { today: 364, week: 3631 }, stores: 78 }
   else if (path === '/api/shop/products') data = { products: [], pagination }
   else if (path === '/api/shops') data = { shops: [], pagination }
   else if (path === '/api/shop/buy-requests') data = { items: [], pagination }

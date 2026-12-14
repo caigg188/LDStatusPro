@@ -9,6 +9,7 @@ import {
   nullable,
   null_,
   number,
+  object,
   optional,
   pipe,
   regex,
@@ -291,10 +292,10 @@ export const DiscoveryEventResponseSchema = looseObject({
   rejected: optional(NonnegativeIntegerSchema)
 })
 
-export const PublicStatsResponseSchema = looseObject({
-  products: looseObject({}),
-  orders: looseObject({}),
-  stores: unknown()
+export const PublicStatsResponseSchema = object({
+  products: object({ online: NonnegativeIntegerSchema }),
+  orders: object({ today: NonnegativeIntegerSchema, week: NonnegativeIntegerSchema }),
+  stores: NonnegativeIntegerSchema
 })
 
 export const UserDashboardResponseSchema = looseObject({

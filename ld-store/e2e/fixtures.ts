@@ -67,7 +67,7 @@ export const test = base.extend<{ scenario: Scenario }>({
       if (path === '/api/shop/notifications/stream') return route.fulfill({ status: 204, body: '' })
       if (path === '/api/shop/messages/unread-summary') return ok({ totalUnread: 0 })
       if (path === '/api/shop/categories') return ok({ categories: [{ id: 1, name: '测试分类' }] })
-      if (path === '/api/shop/stats') return ok({ products: { total: 1 }, orders: {}, stores: 0 })
+      if (path === '/api/shop/stats') return ok({ products: { online: 1 }, orders: { today: 0, week: 0 }, stores: 0 })
       if (path === '/api/shop/hotboard') return ok({ trustLevel: 2, sellerTop: [], viewTop: [], soldTop: [], categoryTrend: [], hourlyTrend: [] })
       if (path === '/api/shop/fulfillment-policy') return ok({ version: 'shipment-72h-test', enabled: true, enabledAt: '2026-09-01T00:00:00Z', deliveryHours: 72, offlineHours: 48, strikeWindowDays: 30, strikeThreshold: 3, restrictionHours: 168, ruleUrl: '/docs/shipping-deadline' })
       if (path === '/api/shop/merchant/enforcement') return ok({ enforcement: { status: state.sellingDisabled ? 'disabled' : 'active', sellingAllowed: !state.sellingDisabled, version: state.sellingDisabled ? 1 : 0, reasonCode: state.sellingDisabled ? 'test_only' : null, reason: state.sellingDisabled ? '隔离浏览器测试中的卖家权限限制' : null, changedByName: null, changedAt: null }, history: [] })

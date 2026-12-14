@@ -2,8 +2,8 @@ import { ref } from 'vue'
 import { useCatalogStore } from '@/stores/catalog'
 
 const EMPTY_STATS = {
-  products: { total: 0, online: 0 },
-  orders: { total: 0, today: 0, week: 0 },
+  products: { online: 0 },
+  orders: { today: 0, week: 0 },
   stores: 0
 }
 
