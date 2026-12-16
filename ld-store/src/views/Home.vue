@@ -15,10 +15,10 @@
           </p>
         </div>
         <div class="banner-stats" aria-label="商城概览">
-          <div class="stat-item"><span class="stat-value">{{ stats.products?.online || 0 }}</span><span class="stat-label">在售物品</span></div>
-          <div class="stat-divider" aria-hidden="true"></div>
           <div class="stat-item"><span class="stat-value">{{ stats.orders?.today || 0 }}</span><span class="stat-label">今日成交</span></div>
           <div class="stat-item"><span class="stat-value">{{ stats.orders?.week || 0 }}</span><span class="stat-label">7日成交</span></div>
+          <div class="stat-divider" aria-hidden="true"></div>
+          <div class="stat-item"><span class="stat-value">{{ stats.products?.online || 0 }}</span><span class="stat-label">在售物品</span></div>
           <div class="stat-divider" aria-hidden="true"></div>
           <div class="stat-item"><span class="stat-value">{{ stats.stores || 0 }}</span><span class="stat-label">入驻小店</span></div>
         </div>
