@@ -19,7 +19,8 @@
       <button type="button" @click="loadRefund">重试</button>
     </div>
 
-    <template v-else-if="!refund">
+    <template v-else-if="!refund || (isBuyer && refund.resumed && canApplyRefund)">
+      <p v-if="refund?.resumed" class="refund-availability">原退款已撤回 · 可重新申请</p>
       <div v-if="isBuyer" class="refund-preflight">
         <RefundRequestForm :available="canApplyRefund" :open="formOpen" :submitting="submitting">
         <div class="refund-preflight__intro">
@@ -173,8 +174,8 @@
     <template v-else>
       <label v-if="['requested', 'negotiating', 'processing'].includes(refund.status)" class="refund-availability"><input v-model="autoRefreshPaused" type="checkbox" /> 暂停自动刷新退款状态</label>
       <RefundDeadlineNotice :refund="refund" :server-now="refundState?.serverNow" />
-      <div class="refund-stage-shell">
-        <RefundStageTracker :stages="stages" />
+      <div v-if="!refund.resumed" class="refund-stage-shell">
+        <RefundStageTracker v-if="!refund.resumed" :stages="stages" />
       </div>
 
       <div :class="['refund-workspace', { 'has-seller-execution': isBuyer && sellerInitiatedRefund }]">
@@ -191,7 +192,15 @@
               </div>
             </div>
 
-            <div v-if="isBuyer && buyerGuidance" :class="['refund-next-step', `is-${buyerGuidance.tone}`]">
+            <div v-if="refund.followAt || (refund.shipmentOverdue && ['failed','unknown'].includes(refund.status))" class="refund-next-step is-info">
+              <Clock3 :size="18" aria-hidden="true" />
+              <div>
+                <strong v-if="refund.followAt">{{ Date.parse(refund.followAt) > Date.now() ? '下次跟进' : '已到复查时间' }} · {{ formatStandardDateTime(refund.followAt).slice(0,16) }}（北京时间）</strong>
+                <p v-if="refund.shipmentOverdue">{{ isBuyer ? '发货已超时，平台将继续跟进退款。' : '超过发货期限，请勿再发货。' }}</p>
+                <p v-else>处理结果将通过站内信通知你。</p>
+              </div>
+            </div>
+            <div v-else-if="isBuyer && buyerGuidance"  :class="['refund-next-step', `is-${buyerGuidance.tone}`]">
               <Info :size="19" aria-hidden="true" />
               <div><strong>{{ buyerGuidance.title }}</strong><p>{{ buyerGuidance.description }}</p></div>
             </div>
@@ -200,14 +209,14 @@
               <ShieldAlert :size="22" aria-hidden="true" />
               <div>
                 <strong>请到 Credit 核对实际处理结果</strong>
-                <p>此状态表示原交易不再处于可退款的成功状态，或 Credit 明确返回交易不存在，本站已停止退款流程；不代表争议已受理、已通过或积分已退回。</p>
+                <p>转交 Credit 不代表争议已受理、已通过或积分已退回。</p>
                 <div class="refund-actions">
                   <a :href="disputeGuideUrl" target="_blank" rel="noopener" class="refund-btn refund-btn--primary">查看 Credit 争议指引<ExternalLink :size="15" aria-hidden="true" /></a>
                 </div>
               </div>
             </div>
 
-            <div v-if="isBuyer && refund.status === 'rejected'" class="refund-dispute">
+            <div v-if="isBuyer && !refund.resumed && refund.status === 'rejected'" class="refund-dispute">
               <ShieldQuestion :size="22" aria-hidden="true" />
               <div>
                 <strong>协商仍无法解决？</strong>
@@ -236,7 +245,7 @@
           </header>
 
           <div class="refund-summary__amount">
-            <span>全额退回</span>
+            <span>{{ refund.status === 'refunded' ? '全额退回' : '退款金额' }}</span>
             <strong>{{ Number(refund.refundAmount || 0).toFixed(2) }} <small>LDC</small></strong>
           </div>
 
@@ -272,12 +281,12 @@
           <RefundNegotiationActions :status="String(refund.status || '')" :submitting="sellerSubmitting">
           <header>
             <p>下一步</p>
-            <h4 id="refund-actions-title">处理退款申请</h4>
+            <h4 id="refund-actions-title">{{ refund.merchantBlocked ? '核验原商户' : refund.status==='unknown' ? '核对退款流水' : '处理退款申请' }}</h4>
           </header>
 
-          <div v-if="refund.lastErrorMessage" class="refund-seller-error" role="alert">
+          <div v-if="refund.lastErrorMessage && !refund.merchantBlocked && refund.status !== 'unknown'" class="refund-seller-error" role="alert">
             <TriangleAlert :size="19" aria-hidden="true" />
-            <div><strong>{{ refund.status === 'unknown' ? '先核对 Credit，切勿直接重试' : '上次退款没有完成' }}</strong><p>{{ refund.lastErrorMessage }}</p></div>
+            <div><strong>上次退款未完成</strong><p>{{ refund.lastErrorMessage }}</p></div>
           </div>
 
           <div v-if="canSellerDecide" class="refund-approve-callout">
@@ -371,6 +380,7 @@ import RefundEventTimeline from '@/components/order/RefundEventTimeline.vue'
 import RefundNegotiationActions from '@/components/order/RefundNegotiationActions.vue'
 import RefundRequestForm from '@/components/order/RefundRequestForm.vue'
 import RefundStageTracker from '@/components/order/RefundStageTracker.vue'
+import { formatStandardDateTime } from '@/utils/format'
 import { useOrderRefund } from '@/composables/orders/useOrderRefund'
 
 const props = withDefaults(defineProps<{

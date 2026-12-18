@@ -20,6 +20,7 @@ const STATUS_META = Object.freeze({
   failed: { label: '退款执行失败', tone: 'danger', description: '本次自动退款未完成，卖家可以查看原因并重试。' },
   unknown: { label: '退款结果待核对', tone: 'danger', description: '无法确认 Credit 是否已完成退款，为避免重复退回，系统已停止自动重试。' },
   refunded: { label: '已退款', tone: 'success', description: 'LDC 积分已由 LINUX DO Credit 原路退回。' },
+  withdrawn: { label: '已恢复原订单', tone: 'info', description: '双方确认未退款' },
   rejected: { label: '申请已拒绝', tone: 'danger', description: '请先查看卖家说明；协商仍无法解决时，可到 Credit 发起争议。' },
   external_dispute: {
     label: '已转 Credit 处理',
@@ -49,6 +50,8 @@ export function isSellerInitiatedRefund(trigger) {
 }
 
 const REFUND_EVENT_META = Object.freeze({
+  refund_followup: { label:'平台跟进退款', tone:'info', icon:'update' },
+  admin_confirmed_resume: { label:'已恢复原订单', tone:'info', icon:'update' },
   response_policy_enrolled: { label: '已通知双方退款处理时限', tone: 'info', icon: 'update' },
   response_deadline_reminder: { label: '已提醒卖家临近截止时间', tone: 'warning', icon: 'update' },
   response_timeout_approved: { label: '超时未决定，系统自动同意退款', tone: 'info', icon: 'approved' },
@@ -113,7 +116,7 @@ export function buildRefundStages(status, hasRefund = true, source = 'buyer', tr
       return [initiation, createStage(2, 'skipped', { description: '本站结束执行' }), error(3, '到 Credit 核对结果', 'warning')]
     }
     const execution = value === 'processing' ? current(2, '正在提交 Credit')
-      : value === 'unknown' ? error(2, '需人工核对 Credit', 'warning') : error(2, '查看执行失败原因')
+      : value === 'unknown' ? error(2, '平台核对流水', 'warning') : error(2, '待核查原因')
     return [initiation, execution, pending(3)]
   }
 
@@ -184,7 +187,7 @@ export function buildRefundStages(status, hasRefund = true, source = 'buyer', tr
     return [
       done(0, requestDone),
       done(1, decisionDone),
-      error(2, '需人工核对 Credit', 'warning'),
+      error(2, '平台核对流水', 'warning'),
       pending(3)
     ]
   }

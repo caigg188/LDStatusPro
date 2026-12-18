@@ -104,6 +104,17 @@
             </p>
           </div>
           
+          <div v-if="isEditing && exposure" class="merchant-warning" role="status">
+            <TriangleAlert :size="18" aria-hidden="true" />
+            <div>
+              <strong>{{ exposure.inWindow ? exposure.inWindow + ' 笔订单仍在 7 天退款期内' : exposure.total + ' 笔售后未结' }}</strong>
+              <p>原商户 •••• {{ exposure.merchantSuffix }} 至少保留至</p>
+              <time v-if="exposure.retainUntil">{{ formatStandardDateTime(exposure.retainUntil).slice(0,16) }} <small>北京时间</small></time>
+              <strong v-else>全部售后处理完成</strong>
+            </div>
+          </div>
+          <RetainMerchantDialog v-if="exposure" :open="confirming" :risk="exposure"
+            @cancel="confirming = false" @confirm="saveSettings(true)" />
           <div class="form-actions">
             <template v-if="isConfigured && !isEditing">
               <button class="edit-btn" @click="startEdit">编辑配置</button>
@@ -111,12 +122,12 @@
             <template v-else>
               <button
                 class="save-btn"
-                @click="saveSettings"
-                :disabled="saving || !canSave"
+                @click="saveSettings(false)"
+                :disabled="saving || checking || !canSave"
               >
                 {{ saving ? '验证中...' : '保存配置' }}
               </button>
-              <button v-if="isConfigured" class="cancel-btn" @click="cancelEdit">取消</button>
+              <button v-if="isConfigured" class="cancel-btn" :disabled="saving" @click="cancelEdit">取消</button>
             </template>
           </div>
         </div>
@@ -189,7 +200,7 @@
         </div>
 
         <section v-if="isConfigured" class="payment-danger-zone" aria-labelledby="delete-config-title">
-          <div><h2 id="delete-config-title">删除收款配置</h2><p>删除后新订单将无法使用当前凭证收款，已有订单记录不受影响。</p></div>
+          <div><h2 id="delete-config-title">删除收款配置</h2><p>仍有可退款订单或未结售后时无法删除。</p></div>
           <button type="button" class="delete-btn" @click="deleteConfig">删除配置</button>
         </section>
       </div>
@@ -228,6 +239,7 @@ import { useToast } from '@/composables/useToast'
 import { useDialog } from '@/composables/useDialog'
 import {
   createMerchantConfigRequest,
+  fetchMerchantExposure,
   deleteMerchantConfigRequest,
   testMerchantCallbackRequest
 } from '@/services/shop/merchantService'
@@ -235,7 +247,9 @@ import { PRODUCT_PUBLISH_PAYMENT_SOURCE } from '@/utils/productPublishDraft'
 import { fetchDiscoveryPreferenceRequest, updateDiscoveryPreferenceRequest } from '@/services/shop/discoveryService'
 import SellerPageToolbar from '@/components/seller/SellerPageToolbar.vue'
 import SellerStatusBadge from '@/components/seller/SellerStatusBadge.vue'
-import { ArrowLeft, CircleAlert, Copy, Eye, EyeOff, LockKeyhole, PackageCheck, Send } from '@lucide/vue'
+import RetainMerchantDialog from '@/components/seller/RetainMerchantDialog.vue'
+import { formatStandardDateTime } from '@/utils/format'
+import { ArrowLeft, TriangleAlert, CircleAlert, Copy, Eye, EyeOff, LockKeyhole, PackageCheck, Send } from '@lucide/vue'
 
 const inventoryStore = useInventoryStore()
 const toast = useToast()
@@ -303,9 +317,30 @@ async function loadSettings() {
   }
 }
 
+const exposure = ref(null)
+const confirming = ref(false)
+const checking = ref(false)
+let requestId = 0
+async function loadRisk() {
+  const id = ++requestId
+  checking.value = true
+  const result = await fetchMerchantExposure()
+  if (id !== requestId) return false
+  checking.value = false
+  if (!result.success) {
+    saveError.value = '暂时无法核对退款范围，请重试'
+    return false
+  }
+  exposure.value = result.data.exposure
+  saveError.value = ''
+  return true
+}
+
 // 开始编辑
 function startEdit() {
   isEditing.value = true
+  void loadRisk()
+  ldcPid.value = ''
   ldcKey.value = ''
   saveError.value = ''
   showKey.value = false
@@ -313,6 +348,10 @@ function startEdit() {
 
 // 取消编辑
 function cancelEdit() {
+  requestId++
+  checking.value = false
+  confirming.value = false
+  exposure.value = null
   isEditing.value = false
   ldcPid.value = config.value.ldcPid || ''
   ldcKey.value = config.value.configured ? '••••••••••••••••' : ''
@@ -330,12 +369,21 @@ async function copyEndpoint(value, label) {
 }
 
 // 保存设置
-async function saveSettings() {
+async function saveSettings(confirmed) {
+  if (saving.value || checking.value) return
+  confirming.value = false
   if (!canSave.value) {
     toast.error('请填写完整的 Client ID（PID）和 Client Key')
     return
   }
   
+  if (isConfigured.value && !confirmed) {
+    if (!await loadRisk() || !isEditing.value) return
+    if (exposure.value) {
+      confirming.value = true
+      return
+    }
+  }
   saving.value = true
   saveError.value = ''
   try {
@@ -343,7 +391,8 @@ async function saveSettings() {
     const encodedKey = btoa(ldcKey.value)
     const result = await createMerchantConfigRequest({
       ldcPid: ldcPid.value.trim(),
-      ldcKeyEncoded: encodedKey
+      ldcKeyEncoded: encodedKey,
+      ...(confirmed && exposure.value ? { confirmedExposure: exposure.value.version } : {})
     })
     
     if (result.success) {
@@ -353,9 +402,13 @@ async function saveSettings() {
       } else {
         toast.success('配置保存成功')
       }
-      isEditing.value = false
+      cancelEdit()
       await loadSettings()
     } else {
+      if (result.status === 409 && isEditing.value && await loadRisk() && exposure.value) {
+        confirming.value = true
+        return
+      }
       saveError.value = result.error?.message || result.error || '保存失败，请检查凭证后重试。'
       toast.error(saveError.value)
     }
@@ -1249,4 +1302,16 @@ html.dark .settings-page {
   .copy-btn { align-self: flex-start; }
   .payment-danger-zone .delete-btn { width: 100%; }
 }
+.merchant-warning {
+  background: color-mix(in srgb, var(--seller-warning) 8%,var(--seller-surface));
+  border: 1px solid color-mix(in srgb,var(--seller-warning) 38%,var(--seller-surface));
+  padding: 15px 16px; display: flex; align-items: flex-start; gap: 10px;
+  margin: 4px 0 18px; border-radius: 12px; font-size: 14px; line-height: 1.65;
+  color: var(--seller-ink);
+}
+.merchant-warning svg { color: var(--seller-warning); margin-top: 2px; flex: none }
+.merchant-warning p { font-size: 13px; color: var(--seller-ink); margin: 5px 0; }
+.merchant-warning time { display: block; font-weight: 650; font-variant-numeric:tabular-nums; text-wrap: balance; }
+.merchant-warning small { font-size:12px; font-weight:400; white-space:nowrap }
+@media(max-width:639px) { .merchant-warning { padding:12px; gap:7px } }
 </style>

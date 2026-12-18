@@ -196,7 +196,7 @@
           </div>
         </div>
         
-        <div class="info-card" v-if="requiresBuyerContactOrder(order)">
+        <div class="info-card" v-if="requiresBuyerContactOrder(order) && ['pending', 'paying', 'paid'].includes(order.status) && (!order.refundStatus || ['rejected','withdrawn'].includes(order.refundStatus))">
           <h3 class="card-title">
             <BellRing :size="17" aria-hidden="true" />
             履约提醒

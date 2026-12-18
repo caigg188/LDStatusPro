@@ -113,6 +113,14 @@ export function useOrderRefund(options: UseOrderRefundOptions) {
     const meta = getRefundStatusMeta(status)
     const amount = Number(refund.value?.refundAmount || 0).toFixed(2)
 
+    if (refund.value?.resumed) return { label: '已恢复原订单', tone: 'info', description: '已核实未退款，双方同意继续原订单。' }
+    if (refund.value?.merchantBlocked) return {
+      label: isBuyer.value ? '等待卖家核查收款配置' : '原商户不可用', tone: 'danger',
+      description: isBuyer.value ? '退款尚未发出，平台将跟进。' : '请检查原 Credit 商户' +
+        (refund.value.merchantSuffix ? '（尾号 ' + refund.value.merchantSuffix + '）' : '') + '，恢复后联系平台核验。'
+    }
+    if (status === 'unknown') return { label: '平台正在核对退款', tone: 'warning', description: 'Credit 尚未确认到账，请勿重复退款。' }
+    if (status === 'external_dispute') return { label:'等待 Credit 核实', tone:'warning', description:'请核对原交易流水和实际到账情况。' }
     if (isBuyer.value && sellerInitiatedRefund.value && status === 'processing') {
       const decision = refund.value?.executionTrigger === 'seller_reopened' ? '卖家已改为同意退款' : '卖家已主动发起退款'
       return { ...meta, description: decision + '，' + amount + ' LDC 将原路退回。请留意 Credit 处理结果。' }
@@ -137,7 +145,7 @@ export function useOrderRefund(options: UseOrderRefundOptions) {
     orderNo.value,
     isBuyer.value ? 'buyer' : 'seller'
   ))
-  const canSellerDecide = computed(() => !isBuyer.value && !sellerInitiatedRefund.value
+  const canSellerDecide = computed(() => !refund.value?.merchantBlocked && !isBuyer.value && !sellerInitiatedRefund.value
     && (refund.value?.allowedActions?.approve ?? ['requested', 'negotiating', 'failed'].includes(String(refund.value?.status || ''))))
   const canSellerReject = computed(() => !isBuyer.value && (refund.value?.allowedActions?.reject ?? ['requested', 'negotiating'].includes(String(refund.value?.status || ''))))
   const canSellerContact = computed(() => !isBuyer.value && (refund.value?.allowedActions?.contact ?? ['requested', 'negotiating'].includes(String(refund.value?.status || ''))))
@@ -149,6 +157,7 @@ export function useOrderRefund(options: UseOrderRefundOptions) {
     : '卖家说明')
   const contactActionLabel = computed(() => refund.value?.status === 'requested' ? '标记为协商中' : '补充协商记录')
   const buyerGuidance = computed(() => {
+    if (refund.value?.resumed || refund.value?.merchantBlocked || ['unknown','external_dispute'].includes(refund.value?.status || '')) return null
     const status = refund.value?.status
     if ((status === 'processing' && sellerInitiatedRefund.value) || (status === 'refunded' && refund.value?.source === 'seller')) return null
     const buyerFailedMessage = sellerInitiatedRefund.value && !sellerRefundEligibility.value?.canRefund

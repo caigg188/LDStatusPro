@@ -3,6 +3,7 @@ import {
   CommerceActionResponseSchema,
   MerchantConfigMutationSchema,
   MerchantConfigSchema,
+  MerchantExposureSchema,
   MerchantEnforcementResponseSchema
 } from '@/contracts/commerce'
 import { validateServiceResult, withServiceFailure } from '@/services/serviceContract'
@@ -14,6 +15,13 @@ export async function fetchMerchantConfigRequest() {
     '/api/shop/merchant/config',
     'MerchantConfig'
   ), '加载商户配置失败，请稍后重试')
+}
+
+export async function fetchMerchantExposure() {
+  const path = '/api/shop/merchant/refund-exposure'
+  return withServiceFailure(async () => validateServiceResult(
+    await api.get(path, { auth: 'required' }), MerchantExposureSchema, path, 'MerchantExposure'
+  ), '暂时无法核对退款范围，请重试')
 }
 
 export async function createMerchantConfigRequest(config: Record<string, JsonValue>) {
