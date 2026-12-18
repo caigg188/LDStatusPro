@@ -5,7 +5,7 @@ export const ORDER_STATUS_LABELS = {
 }
 export function displayOrderStatus(order) { return order?.displayStatus || order?.display_status || order?.status || '' }
 export function refundStageText(order) {
-  return ({ requested: '待卖家处理', negotiating: '协商中', processing: '执行中', unknown: '结果待核对', rejected: '申请被拒绝', failed: '执行异常' })[order?.refundStatus || order?.refund_status] || ''
+  return ({ requested: '待卖家处理', negotiating: '协商中', processing: '执行中', unknown: '结果待核对', rejected: '申请被拒绝', withdrawn: '退款已撤回', failed: '执行异常' })[order?.refundStatus || order?.refund_status] || ''
 }
 export function orderStatusLabel(status) { return ORDER_STATUS_LABELS[status] || status || '未知' }
 

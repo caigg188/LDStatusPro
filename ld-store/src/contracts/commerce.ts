@@ -62,6 +62,7 @@ export const RefundStatusSchema = union([
   literal('unknown'),
   literal('refunded'),
   literal('rejected'),
+  literal('withdrawn'),
   literal('external_dispute')
 ])
 
@@ -191,6 +192,12 @@ export const BuyOrderPaymentResponseSchema = looseObject({
 })
 
 const RefundResponseFields = {
+  followAt: optional(nullable(string())),
+  followReason: optional(nullable(string())),
+  merchantBlocked: optional(boolean()),
+  merchantSuffix: optional(nullable(string())),
+  resumed: optional(boolean()),
+  shipmentOverdue: optional(boolean()),
   decisionDeadlineAt: optional(nullable(string())),
   responsePolicyVersion: optional(nullable(string())),
   responsePolicySource: optional(nullable(string())),
@@ -288,6 +295,19 @@ export const MerchantConfigSchema = looseObject({
   ldcPid: optional(nullable(string())),
   stats: optional(looseObject({}))
 })
+
+export const MerchantExposureSchema = looseObject({
+  exposure: nullable(looseObject({
+    version: NonemptyStringSchema,
+    total: PositiveIntegerSchema,
+    inWindow: NonnegativeIntegerSchema,
+    unresolved: NonnegativeIntegerSchema,
+    merchantSuffix: string(),
+    retainUntil: nullable(string()),
+    orders: array(looseObject({ suffix: string(), amount: number(), deadlineAt: string(), overdue: boolean() }))
+  }))
+})
+export type MerchantExposure = NonNullable<InferOutput<typeof MerchantExposureSchema>['exposure']>
 
 export const MerchantConfigMutationSchema = looseObject({
   message: optional(string()),

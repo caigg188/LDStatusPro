@@ -4,6 +4,7 @@ import {
   BuyRequestListResponseSchema,
   CdkListResponseSchema,
   MerchantConfigSchema,
+  MerchantExposureSchema,
   OrderListResponseSchema,
   OrderRefundResponseSchema,
   SellerRefundListResponseSchema,
@@ -244,4 +245,14 @@ describe('commerce service contracts', () => {
     expect(result.success).toBe(true)
     if (result.success) expect(result.data.ldcPid).toBeNull()
   })
+})
+
+it('validates the original-merchant warning and permits an empty result', () => {
+  const endpoint = { endpoint: '/api/shop/merchant/refund-exposure', schemaName: 'MerchantExposure' }
+  const exposure = {
+    version: 'v1', total: 1, inWindow: 0, unresolved: 1, retainUntil: null, merchantSuffix: 'f003',
+    orders: [{ suffix: '960451', amount: 12, overdue: true, deadlineAt: '2026-12-10T14:50:00Z' }]
+  }
+  expect(validateApiResult(success({ exposure }), MerchantExposureSchema, endpoint).success).toBe(true)
+  expect(validateApiResult(success({ exposure: null }), MerchantExposureSchema, endpoint).success).toBe(true)
 })

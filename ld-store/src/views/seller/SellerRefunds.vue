@@ -1,6 +1,6 @@
 <template>
   <div class="seller-refunds-page">
-    <SellerPageToolbar eyebrow="退款台账" description="查看买家申请和主动退款记录。待处理申请逾期未决定，系统将自动同意并发起全额退款。">
+    <SellerPageToolbar eyebrow="退款台账" description="申请逾期未处理，系统将自动同意退款。">
       <template #actions>
         <button type="button" class="refund-refresh" :disabled="loading" @click="loadRefunds">
           <RefreshCw :class="{ spinning: loading }" :size="16" aria-hidden="true" />刷新
@@ -44,12 +44,12 @@
         <div class="refund-reason"><strong>{{ getSellerRefundExecutionLabel(row.executionTrigger) || getRefundReasonLabel(row.reasonCode) }}</strong><small>{{ row.reasonDetail }}</small></div>
       </template>
       <template #cell-amount="{ row }"><strong class="refund-amount-cell">{{ Number(row.refundAmount || 0).toFixed(2) }} LDC</strong></template>
-      <template #cell-status="{ row }"><SellerStatusBadge :label="getRefundStatusMeta(row.status).label" :tone="getRefundStatusMeta(row.status).tone" /></template>
+      <template #cell-status="{ row }"><SellerStatusBadge :label="reviewLabel(row)" :tone="getRefundStatusMeta(row.status).tone" /></template>
       <template #cell-action="{ row }"><router-link :to="detailTarget(row)" class="refund-detail-link">查看处理<ArrowUpRight :size="14" aria-hidden="true" /></router-link></template>
       <template #mobile-row="{ row }">
         <div class="refund-mobile-head">
           <router-link :to="detailTarget(row)">{{ row.orderNo }}</router-link>
-          <SellerStatusBadge :label="getRefundStatusMeta(row.status).label" :tone="getRefundStatusMeta(row.status).tone" />
+          <SellerStatusBadge :label="reviewLabel(row)" :tone="getRefundStatusMeta(row.status).tone" />
         </div>
         <div class="refund-mobile-product"><strong>{{ row.productName }}</strong><span>@{{ row.buyerUsername || '未知买家' }}</span></div>
         <RefundDeadlineNotice :refund="row" :server-now="serverNow" compact />
@@ -84,6 +84,12 @@ import SellerStatusBadge from '@/components/seller/SellerStatusBadge.vue'
 import { fetchSellerRefundsRequest } from '@/services/shop/refundService'
 import { formatRefundDate, getRefundErrorMessage, getRefundReasonLabel, getRefundStatusMeta, getSellerRefundExecutionLabel } from '@/utils/refund'
 
+function reviewLabel(row) {
+  if (row.resumed) return '已恢复原订单'
+  if (row.merchantBlocked) return '核查原商户'
+  if (row.followAt) return '平台跟进中'
+  return getRefundStatusMeta(row.status).label
+}
 const route = useRoute()
 const router = useRouter()
 const loading = ref(false)
