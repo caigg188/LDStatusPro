@@ -25,11 +25,11 @@
       <div><dt>通知地址 / Notify URL</dt><dd>服务器用于接收支付结果。它关系到订单状态更新和自动发卡，必须可以由支付服务访问。</dd></div>
       <div><dt>回调地址 / Return URL</dt><dd>买家支付完成后返回的页面地址，用于继续查看订单结果。</dd></div>
     </dl>
-    <p>不要手抄旧教程中的域名，也不要自行拼接路径；部署地址变化时，页面复制出的值才是当前配置。</p>
+    <p>旧地址仍可使用。建议同时更新两个字段，无需新建应用或更换密钥。</p>
 
-    <h2 id="test-payment">测试 LDC 收款通知</h2>
+    <h2 id="test-payment">检查本地收款配置</h2>
     <HelpSteps :steps="testSteps" />
-    <p>测试通过后再发布正式物品。测试只验证当前页面提示的连接或通知能力，不代表每个物品资料和卡密库存都已正确。</p>
+    <p>“检查本地配置”只确认本站已保存凭据，不向 LDC 发送测试通知。请自行核对两个地址，真实收款结果以订单记录为准。</p>
 
     <h2 id="result">完成后的页面结果</h2>
     <ul>
@@ -41,7 +41,7 @@
     <h2 id="troubleshooting">收款或通知异常</h2>
     <HelpTable :columns="issueColumns" :rows="issueRows" />
     <HelpCallout title="删除配置会影响后续收款" tone="warning">
-      删除或替换凭证前，先处理在途订单并确认新配置已完成测试。不要为了重试支付而反复删除配置。
+      删除或替换凭证前，先处理在途订单并确认新配置已完成本地检查。不要为了重试支付而反复删除配置。
     </HelpCallout>
 
     <div class="help-actions">
@@ -66,8 +66,8 @@ const credentialSteps = [
 const testSteps = [
   { title: '先保存最新凭证', description: '测试基于当前保存的配置，不要测试尚未保存的输入。' },
   { title: '检查 LDC 应用地址', description: '确认通知 URL 和回调 URL 与卖家后台复制值一致。' },
-  { title: '执行页面测试', description: '使用收款设置页提供的测试操作，并阅读返回结果。' },
-  { title: '处理失败原因后重试', description: '按提示检查凭证、应用状态、地址和网络可达性。', result: '测试通过后再创建正式销售订单。' }
+  { title: '检查本地配置', description: '使用收款设置页提供的检查操作，并阅读返回结果。' },
+  { title: '处理失败原因后重试', description: '按提示检查凭证、应用状态、地址和网络可达性。', result: '检查通过后仍需核对 LDC 应用中的设置。' }
 ]
 const issueColumns = [
   { key: 'symptom', label: '现象' },
@@ -76,7 +76,7 @@ const issueColumns = [
 ]
 const issueRows = [
   { symptom: '提示凭证无效', check: '字段是否填反、复制是否完整、应用是否可用', risk: '不要公开 Client Key 求助' },
-  { symptom: '支付后订单不更新', check: '通知 URL、通知测试和订单号', risk: '不要重复发货或重复支付' },
+  { symptom: '支付后订单不更新', check: '通知 URL、本地配置和订单号', risk: '不要重复发货或重复支付' },
   { symptom: '支付后无法返回', check: 'Return URL 是否来自当前页面', risk: '不要照抄旧域名' },
   { symptom: '自动发卡未触发', check: '订单支付状态、通知与卡密库存', risk: '不要直接改成已完成掩盖问题' }
 ]

@@ -60,9 +60,9 @@ export default defineConfig({
     strictPort: true,
     open: true,
     proxy: {
-      '/api/auth': proxyOptions('https://api1.ldspro.qzz.io'),
-      '/api/image': proxyOptions('https://api.ldspro.qzz.io'),
-      '/api': proxyOptions('https://api2.ldspro.qzz.io')
+      '/api/auth': proxyOptions('https://api1.ldcstore.com'),
+      '/api/image': proxyOptions('https://api.ldcstore.com'),
+      '/api': proxyOptions('https://api2.ldcstore.com')
     }
   },
   build: {

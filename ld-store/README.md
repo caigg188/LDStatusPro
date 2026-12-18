@@ -31,18 +31,18 @@ npm run check                # 全部门禁（含测试）
 本地代理（仅 `npm run dev`）：
 
 ```text
-/api/auth  → https://api1.ldspro.qzz.io
-/api/image → https://api.ldspro.qzz.io
-/api       → https://api2.ldspro.qzz.io
+/api/auth  → https://api1.ldcstore.com
+/api/image → https://api.ldcstore.com
+/api       → https://api2.ldcstore.com
 ```
 
 生产默认（`src/utils/api.ts`）：
 
 | 变量 | 默认 |
 |---|---|
-| `VITE_API_BASE` | `https://api2.ldspro.qzz.io` |
-| `VITE_AUTH_API_BASE` | `https://api1.ldspro.qzz.io` |
-| `VITE_IMAGE_API_BASE` | `https://api.ldspro.qzz.io` |
+| `VITE_API_BASE` | `https://api2.ldcstore.com` |
+| `VITE_AUTH_API_BASE` | `https://api1.ldcstore.com` |
+| `VITE_IMAGE_API_BASE` | `https://api.ldcstore.com` |
 
 无 token 且 `auth: required` 时 **不发请求**。超时 15s。
 
@@ -66,7 +66,7 @@ npm run check                # 全部门禁（含测试）
 | `npm run check:deploy` | 部署门禁，不含 `npm test` |
 | `npm run deploy` | `scripts/deploy-pages-production.sh` |
 
-`deploy` 要求：`main`、干净工作区、与 `origin/main` 一致；Faro 必须开，collector 必须是 `https://api1.ldspro.qzz.io/faro/collect`。公开 dist 禁止 source map。
+`deploy` 要求：`main`、干净工作区、与 `origin/main` 一致；Faro 必须开，collector 必须是 `https://api1.ldcstore.com/faro/collect`。公开 dist 禁止 source map。
 
 CI：仓库根目录 [CI.md](../CI.md)。推送只跑 `.github/workflows/ci.yml` 里的质量检查和浏览器回归；生产 Pages 用手动的 Deploy Pages，不随推送发布。
 

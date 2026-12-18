@@ -298,14 +298,14 @@
                 <span class="item-num">2</span>
                 <div class="item-text">
                   <strong>在<a href="https://credit.linux.do/merchant" target="_blank" class="merchant-config-link"> LDC集市 </a>配置通知地址（最重要）</strong>：这是支付成功后自动发货的关键！
-                  <code class="notice-url">https://api.ldspro.qzz.io/api/shop/ldc/notify</code>
+                  <code class="notice-url">{{ ldcNotifyUrl }}</code>
                 </div>
               </div>
               <div class="notice-item">
                 <span class="item-num">3</span>
                 <div class="item-text">
                   <strong>在<a href="https://credit.linux.do/merchant" target="_blank" class="merchant-config-link"> LDC集市 </a>配置回调地址</strong>：支付完成后浏览器跳转地址
-                  <code class="notice-url">https://api.ldspro.qzz.io/api/shop/ldc/return</code>
+                  <code class="notice-url">{{ ldcReturnUrl }}</code>
                 </div>
               </div>
             </div>
@@ -400,6 +400,7 @@
 </template>
 
 <script setup>
+import { ldcNotifyUrl, ldcReturnUrl } from '@/config/ldc'
 import FulfillmentRuleDialog from '@/components/seller/FulfillmentRuleDialog.vue'
 import { useFulfillmentReminder } from '@/composables/useFulfillmentReminder'
 import { reactive, ref, computed, nextTick, onBeforeUnmount, onMounted, watch } from 'vue'

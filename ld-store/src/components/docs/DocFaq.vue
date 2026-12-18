@@ -11,7 +11,7 @@
       </details>
       <details>
         <summary>支付完成后订单仍显示待支付或支付中</summary>
-        <div><p>稍后刷新订单详情，确认没有重复创建或支付。卖家同时检查通知地址和通知测试。持续不更新时，保留订单号、时间和支付页面结果后反馈。</p></div>
+        <div><p>稍后刷新订单详情，确认没有重复创建或支付。卖家同时检查通知地址和本地配置。持续不更新时，保留订单号、时间和支付页面结果后反馈。</p></div>
       </details>
       <details>
         <summary>我找不到订单</summary>
@@ -98,7 +98,7 @@
         <div><p>直接从“卖家后台 → 收款设置”复制当前 Notify URL 和 Return URL，分别粘贴到 LDC 应用对应字段。不要照抄旧域名或手动拼路径。</p></div>
       </details>
       <details>
-        <summary>收款测试失败怎么办？</summary>
+        <summary>收款配置检查失败怎么办？</summary>
         <div><p>检查 Client ID（PID）和 Client Key 两个字段是否完整且没有填反，应用是否可用，通知与回调地址是否来自当前页面。不要公开 Client Key 请求帮助。</p></div>
       </details>
     </div>

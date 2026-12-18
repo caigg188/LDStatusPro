@@ -1,10 +1,10 @@
 {
-  "capturedOn": "2026-11-29",
-  "sha256": "1e3a43601933391214a35c56153ac6e2c41b597285a6a96b551de852b3f09f47",
+  "capturedOn": "2026-12-18",
+  "sha256": "cd02b206e1710b2eea71d3328f2a72c4198a62ec31438bc004ecaa337869fb3b",
   "fixtureSha256": "c535b3b960a82580aac2564fc6f7a8e559b3b4b9353e91c85f743ea55bf89da4",
   "presentationRevision": "compact-380x660-incomplete-no-level-badge-settled-v1",
   "method": "Ego Browser Chromium rendering of original source UI with synthetic signed-in fixtures; 1440x900 desktop iframe at CSS scale 2, deviceScaleFactor 1; clipped to DOM panel bounds; external requests blocked",
-  "browser": "Ego Browser Chrome/156.0.0.0",
+  "browser": "Ego Browser Chrome/158.0.0.0",
   "platform": "darwin",
   "images": {
     "reqs": {
@@ -18,26 +18,26 @@
   },
   "files": {
     "plugin-light-reqs.webp": {
-      "sha256": "7bfbe918d330920c8e38a4b45b7d8ff25478aa37c8aa2a367e1518822bdda71d",
-      "htmlSha256": "0012e0e86b571b88580c9388c18df7f3c3d4764bdcbff5e63df4eb5362617617",
+      "sha256": "58b960e049df18b897a355aeef163cd232b14e7cf9534a0c8990c7e02032df97",
+      "htmlSha256": "1defe4e9117516440f576c50203fac3ba57636280fb27faf912ee739b096ca0a",
       "width": 760,
       "height": 1186
     },
     "plugin-light-trends.webp": {
-      "sha256": "0f5ff1cc7439ff0d9dda9552c65e5bcccf1dd2ff36b517446703fbaf1a0b69d2",
-      "htmlSha256": "aa9b73937d853bc57464d4ed5fdce01806d545910b63d248305b1820a191693d",
+      "sha256": "7c28a4ec28b0d7012ab467c5a80fd0ed3b1c7f95ade6bae859901c8d784802a9",
+      "htmlSha256": "b10acd3717c853a314643f084290d25b539f6ac1c6fca4367c1a0bb0042d6fc5",
       "width": 760,
       "height": 1211
     },
     "plugin-dark-reqs.webp": {
-      "sha256": "5f95410dd0e8bb7553717e7f2cffd45e0b7eeb9a8b938764152d952edd3b6ca1",
-      "htmlSha256": "a3ddcd6b244a8e92aaf23ecb41e17dbd73133f55e75e9ac0792e78db00fcce6a",
+      "sha256": "6e55f23eeec31a89df2dca79a92ffa25aa856282cd184c8846f70b22963f5d0c",
+      "htmlSha256": "58471fd01bea4db15fe597952dcca6677faac1af326e6e7af29f3a8de0d4d373",
       "width": 760,
       "height": 1186
     },
     "plugin-dark-trends.webp": {
-      "sha256": "43432f1f741692be8aa4f4d49ba91383f106f94e79f45236ab90037433cddf67",
-      "htmlSha256": "09487bf776abf0834078968a9b225866756c23db3bbc25d0d166692b3f27dd99",
+      "sha256": "0243958e7b5b1ef618a93941080ebd62910c67b57e9799c9be4ff00ddbe1a9f2",
+      "htmlSha256": "cd86492dbe420df2950a1c970dd1ef2621e0058032e319d0282a5cbdc0ae4421",
       "width": 760,
       "height": 1211
     }

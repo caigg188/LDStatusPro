@@ -49,7 +49,7 @@ export async function testMerchantCallbackRequest() {
     MerchantConfigMutationSchema,
     '/api/shop/merchant/test-callback',
     'MerchantCallbackResponse'
-  ), '测试回调失败，请稍后重试')
+  ), '本地配置检查失败，请稍后重试')
 }
 
 export async function fetchMerchantEnforcementRequest({ includeHistory = true } = {}) {
