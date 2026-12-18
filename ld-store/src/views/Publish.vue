@@ -208,7 +208,7 @@
               <div class="notice-item">
                 <span class="item-num">1</span>
                 <div class="item-text">
-                  <strong>请先在<button type="button" class="inline-payment-link" @click="goToPaymentSettings">卖家后台</button>配置 LDC 收款信息</strong>，否则买家无法完成平台内支付。
+                  首次收款请先到<button type="button" class="inline-payment-link" @click="goToPaymentSettings">收款设置</button>保存 LDC 凭证。已填过旧地址的商家无需修改。
                 </div>
               </div>
               <div class="notice-item highlight">
@@ -285,27 +285,33 @@
           <div class="cdk-config-notice">
             <div class="notice-header">
               <span class="notice-icon">注意</span>
-              <strong>发布 CDK 物品前，请确保已完成以下配置：</strong>
+              <strong>新订单自动使用最新地址，已填过旧地址的商家无需修改</strong>
             </div>
             <div class="notice-content">
               <div class="notice-item">
                 <span class="item-num">1</span>
                 <div class="item-text">
-                  <strong>在<button type="button" class="inline-payment-link" @click="goToPaymentSettings">卖家后台</button>配置 LDC 收款信息</strong>：在「收款设置」中填写 Client ID 和 Client Key
+                  首次接入时，在 <a href="https://credit.linux.do/merchant" target="_blank" rel="noopener" class="merchant-config-link">LDC 集市</a> 打开或创建收款应用。
                 </div>
               </div>
               <div class="notice-item highlight">
                 <span class="item-num">2</span>
                 <div class="item-text">
-                  <strong>在<a href="https://credit.linux.do/merchant" target="_blank" class="merchant-config-link"> LDC集市 </a>配置通知地址（最重要）</strong>：这是支付成功后自动发货的关键！
+                  填写<strong>通知 URL</strong>，用于同步支付结果。
                   <code class="notice-url">{{ ldcNotifyUrl }}</code>
                 </div>
               </div>
               <div class="notice-item">
                 <span class="item-num">3</span>
                 <div class="item-text">
-                  <strong>在<a href="https://credit.linux.do/merchant" target="_blank" class="merchant-config-link"> LDC集市 </a>配置回调地址</strong>：支付完成后浏览器跳转地址
+                  填写<strong>回调 URL</strong>，让买家支付后返回商城。
                   <code class="notice-url">{{ ldcReturnUrl }}</code>
+                </div>
+              </div>
+              <div class="notice-item">
+                <span class="item-num">4</span>
+                <div class="item-text">
+                  回到<button type="button" class="inline-payment-link" @click="goToPaymentSettings">收款设置</button>，保存应用的 Client ID 和 Client Key。
                 </div>
               </div>
             </div>
@@ -937,7 +943,7 @@ const canSubmit = computed(() => {
 const merchantReadinessText = computed(() => {
   if (!merchantStatusLoaded.value) return '正在检查收款配置'
   if (merchantConfigError.value) return '收款配置状态加载失败'
-  return merchantConfigured.value ? '收款配置已启用并完成认证' : '需要启用并认证收款配置'
+  return merchantConfigured.value ? '收款已启用，凭证已验证' : '请检查收款是否已启用、凭证是否已验证'
 })
 
 // 检查商家配置
@@ -1077,7 +1083,7 @@ async function submitForm() {
       return
     }
     if (!merchantConfigured.value) {
-      toast.warning('请先启用 LDC 收款配置并完成认证')
+      toast.warning('请先在收款设置中确认收款已启用、凭证已验证')
       goToPaymentSettings()
       return
     }

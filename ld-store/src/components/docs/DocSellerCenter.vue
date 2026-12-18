@@ -8,7 +8,7 @@
     <h2 id="prepare">第一次进入前</h2>
     <ul>
       <li>登录准备经营的 LinuxDo 账号。</li>
-      <li>先准备 LDC 收款应用的 Client ID、Client Key 和 PID。</li>
+      <li>先准备 LDC 收款应用的 Client ID（PID）和 Client Key。</li>
       <li>决定要发布普通物品、独立卡密还是共享卡密。</li>
       <li>准备清晰标题、说明、价格和 HTTPS 图片链接。</li>
     </ul>
@@ -27,7 +27,7 @@
       <div><dt>商家服务</dt><dd>查看士多甄选、士多优选等推广服务及当前可用名额。</dd></div>
       <div><dt>小店管理</dt><dd>维护店铺资料、分类和展示状态。</dd></div>
       <div><dt>通知设置</dt><dd><router-link to="/docs/seller-notifications">配置 Telegram 通知</router-link>，接收待发货、退款和下架等重要提醒。</dd></div>
-      <div><dt>收款设置</dt><dd>保存 LDC 收款凭证，复制回调地址并检查本地配置。</dd></div>
+      <div><dt>收款设置</dt><dd>保存 LDC 收款凭证。首次接入时可复制通知和回调地址。</dd></div>
     </dl>
 
     <h2 id="first-run">首次经营步骤</h2>
@@ -40,7 +40,7 @@
     <h2 id="troubleshooting">异常处理</h2>
     <ul>
       <li>看不到发布入口：确认进入的是 `/seller` 卖家后台，而不是买家个人中心。</li>
-      <li>发布被收款状态拦截：先到收款设置保存凭证并按页面完成本地检查。</li>
+      <li>发布时提示收款不可用，请到收款设置确认凭证已验证、收款已启用。</li>
       <li>指标和列表不一致：检查当前时间范围、筛选条件和订单来源。</li>
       <li>某项限额不可用：以当前页面实时提示为准，固定名额不会写入帮助文档。</li>
     </ul>
@@ -71,7 +71,7 @@ const metricRows = [
   { metric: '物品浏览', meaning: '物品获得的访问量', next: '优化资料或使用推广服务' }
 ]
 const firstRunSteps = [
-  { title: '配置 LDC 收款', description: '保存凭证，复制页面生成的通知与回调地址，并完成本地检查。' },
+  { title: '配置 LDC 收款', description: '首次接入时按收款设置页的提示填写应用地址并保存凭证。已填过旧地址的商家无需修改。' },
   { title: '确认发货规则', description: '计划发布普通物品时，先到“发货与履约”阅读并确认当前规则。' },
   { title: '发布第一件物品', description: '选择交付类型，填写资料、价格和库存，提交审核。' },
   { title: '关注经营状态', description: '在经营概览查看待办、收款状态和物品状态。' },

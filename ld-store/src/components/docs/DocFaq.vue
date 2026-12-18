@@ -11,7 +11,7 @@
       </details>
       <details>
         <summary>支付完成后订单仍显示待支付或支付中</summary>
-        <div><p>稍后刷新订单详情，确认没有重复创建或支付。卖家同时检查通知地址和本地配置。持续不更新时，保留订单号、时间和支付页面结果后反馈。</p></div>
+        <div><p>请先刷新订单详情，不要重复付款。若 LDC 已扣款但商城一直显示待支付，请<router-link to="/docs#when-stuck">联系管理员</router-link>，提供订单号和支付时间。</p></div>
       </details>
       <details>
         <summary>我找不到订单</summary>
@@ -94,12 +94,16 @@
     <h2 id="payment-settings">收款与通知地址</h2>
     <div class="faq-list">
       <details>
-        <summary>通知地址和回调地址应该填什么？</summary>
-        <div><p>直接从“卖家后台 → 收款设置”复制当前 Notify URL 和 Return URL，分别粘贴到 LDC 应用对应字段。不要照抄旧域名或手动拼路径。</p></div>
+        <summary>LDC 应用里还是旧地址，需要改吗？</summary>
+        <div><p>无需修改。普通物品和自动发卡物品的新订单都会带上最新的通知地址和回调地址。LDC 优先使用订单里的地址，只有订单没提供时才用应用里对应的默认地址。</p></div>
+      </details>
+      <details>
+        <summary>首次接入时，通知地址和回调地址怎么填？</summary>
+        <div><p>打开<router-link to="/seller/payment">卖家后台的收款设置</router-link>，把通知 URL 复制到 LDC 应用的 Notify URL，把回调 URL 复制到 Return URL。前者用于同步支付结果，后者让买家付款后返回商城。</p></div>
       </details>
       <details>
         <summary>收款配置检查失败怎么办？</summary>
-        <div><p>检查 Client ID（PID）和 Client Key 两个字段是否完整且没有填反，应用是否可用，通知与回调地址是否来自当前页面。不要公开 Client Key 请求帮助。</p></div>
+        <div><p>「检查本地配置」只确认本站是否已保存凭证。若保存失败，请检查 Client ID（PID）和 Client Key 是否来自同一应用、是否填反，以及应用是否可用。请勿公开 Client Key。</p></div>
       </details>
     </div>
 

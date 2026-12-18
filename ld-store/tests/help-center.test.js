@@ -71,6 +71,10 @@ describe('帮助搜索', () => {
     expect(expectedArticleIds.some(id => topThreeIds.includes(id))).toBe(true)
   })
 
+  it.each(['旧地址', '旧域名', '回调域名'])('搜索“%s”可直接查看应用默认地址的说明', query => {
+    expect(searchHelpCenter(query, 1)[0].path).toBe('/docs/payment-settings#callback-urls')
+  })
+
   it('支持同义词并优先返回稳定锚点', () => {
     const [shared] = searchHelpCenter('库存9999')
     const [callback] = searchHelpCenter('return url')
