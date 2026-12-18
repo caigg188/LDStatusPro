@@ -311,7 +311,7 @@
               <div class="notice-item">
                 <span class="item-num">4</span>
                 <div class="item-text">
-                  回到<button type="button" class="inline-payment-link" @click="goToPaymentSettings">收款设置</button>，保存应用的 Client ID 和 Client Key。
+                  回到<button type="button" class="inline-payment-link" @click="goToPaymentSettings">收款设置</button>，保存应用的 Client ID（PID）和 Client Key。
                 </div>
               </div>
             </div>

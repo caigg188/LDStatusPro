@@ -48,7 +48,7 @@ import HelpSteps from './HelpSteps.vue'
 import HelpTable from './HelpTable.vue'
 
 const credentialSteps = [
-  { title: '复制应用凭证', description: '在同一个 LDC 应用的详情页复制 Client ID（也叫 PID）和 Client Key。' },
+  { title: '复制应用凭证', description: '在同一个 LDC 应用的详情页复制 Client ID（PID）和 Client Key。PID 就是 Client ID，只需填写这两项。' },
   { title: '保存配置', description: '回到收款设置，分别填入「LDC 应用凭证」的对应字段，点击「保存配置」。' }
 ]
 const issueColumns = [

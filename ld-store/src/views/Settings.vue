@@ -170,7 +170,7 @@
               <div class="step-content">
                 <h4 class="step-title">保存收款凭证</h4>
                 <p class="step-desc">
-                  将应用的 Client ID 和 Client Key 填入本站的「LDC 应用凭证」，点击「保存配置」。
+                  将应用的 Client ID（PID）和 Client Key 填入本站的「LDC 应用凭证」，点击「保存配置」。
                 </p>
               </div>
             </div>
@@ -332,7 +332,7 @@ async function copyEndpoint(value, label) {
 // 保存设置
 async function saveSettings() {
   if (!canSave.value) {
-    toast.error('请填写完整的 Client ID 和 Client Key')
+    toast.error('请填写完整的 Client ID（PID）和 Client Key')
     return
   }
   

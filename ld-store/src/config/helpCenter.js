@@ -124,6 +124,7 @@ export const HELP_ARTICLES = Object.freeze([
   },
   {
     id: 'seller-center',
+    updatedAt: '2026-12-18',
     group: 'seller',
     title: '卖家后台与经营概览',
     summary: '使用独立卖家后台查看收入、订单、买家、浏览、待办和经营状态。',
@@ -146,6 +147,7 @@ export const HELP_ARTICLES = Object.freeze([
   },
   {
     id: 'publish-product',
+    updatedAt: '2026-12-18',
     group: 'seller',
     title: '发布物品与通过审核',
     summary: '完成收款准备、填写物品资料、选择交付方式并提交审核。',
@@ -168,6 +170,7 @@ export const HELP_ARTICLES = Object.freeze([
   },
   {
     id: 'seller-orders',
+    updatedAt: '2026-12-18',
     group: 'seller',
     title: '处理卖家订单与发货',
     summary: '区分商品订单和求购服务，筛选待处理订单并完成手动履约。',
@@ -201,6 +204,7 @@ export const HELP_ARTICLES = Object.freeze([
   },
   {
     id: 'payment-settings',
+    updatedAt: '2026-12-18',
     group: 'seller',
     title: '配置 LDC 收款',
     summary: '首次接入时填写通知和回调地址，保存收款凭证。已填过旧地址的商家无需修改。',
@@ -223,6 +227,7 @@ export const HELP_ARTICLES = Object.freeze([
   },
   {
     id: 'faq',
+    updatedAt: '2026-12-18',
     group: 'support',
     title: '常见问题与排查',
     summary: '按支付、发货、优惠券、库存、审核和收款问题快速排查。',
