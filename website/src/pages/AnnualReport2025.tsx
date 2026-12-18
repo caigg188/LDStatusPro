@@ -11,7 +11,7 @@ import {
 } from 'lucide-react'
 
 // API 配置
-const API_BASE_URL = 'https://api.ldspro.qzz.io'
+const API_BASE_URL = 'https://api1.ldcstore.com'
 
 // 定义类型
 interface Achievement {
@@ -79,28 +79,39 @@ interface ReportData {
   isRealtime?: boolean
 }
 
-// 开始 OAuth 流程（通过后端代理）
-async function startOAuth(site: 'linux.do' | 'idcflare.com') {
+const pendingKey = 'annual_report_pkce'
+type Site = 'linux.do' | 'idcflare.com'
+
+async function startOAuth(site: Site) {
   try {
-    // 调用后端获取授权 URL，传递当前页面作为返回地址
-    const returnUrl = window.location.origin + '/report/2025'
-    const response = await fetch(`${API_BASE_URL}/api/auth/init?site=${site}&return_url=${encodeURIComponent(returnUrl)}`)
-    const result = await response.json()
-    
-    // 后端返回格式: { success: true, data: { auth_url: "...", state: "..." } }
-    const authUrl = result.data?.auth_url || result.auth_url
-    
-    if (authUrl) {
-      // 跳转到授权页面
-      window.location.href = authUrl
-    } else {
-      console.error('Failed to get auth URL:', result)
-      alert('获取授权链接失败，请稍后重试')
-    }
-  } catch (error) {
-    console.error('OAuth init error:', error)
-    alert('网络错误，请稍后重试')
+    const verifier = Array.from(crypto.getRandomValues(new Uint8Array(32)), b => b.toString(16).padStart(2, '0')).join('')
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))
+    const challenge = btoa(String.fromCharCode(...new Uint8Array(digest))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+    const params = new URLSearchParams({ site, return_url: location.origin + '/report/2025', code_challenge: challenge })
+    const response = await fetch(API_BASE_URL + '/api/auth/init?' + params, { redirect: 'error', cache: 'no-store' })
+    const { data } = await response.json()
+    if (!response.ok || !data?.state || new URL(data.auth_url).origin !== 'https://connect.' + site) throw new Error()
+    sessionStorage.setItem(pendingKey, JSON.stringify({ state: data.state, verifier, site }))
+    location.assign(data.auth_url)
+  } catch {
+    alert('获取授权链接失败，请稍后重试')
   }
+}
+
+async function exchangeHandoff(encoded: string): Promise<{ token: string, site: Site }> {
+  const pending = JSON.parse(sessionStorage.getItem(pendingKey) || 'null')
+  const grant = JSON.parse(decodeURIComponent(atob(encoded)))
+  if (!pending?.state || !['linux.do', 'idcflare.com'].includes(pending.site) ||
+      pending.state !== grant?.s || typeof grant.c !== 'string' || !/^[A-Za-z0-9_-]{43,128}$/.test(grant.c) ||
+      !Number.isSafeInteger(grant.exp) || grant.exp <= Date.now()) throw new Error()
+  sessionStorage.removeItem(pendingKey)
+  const response = await fetch(API_BASE_URL + '/api/auth/exchange', {
+    method: 'POST', redirect: 'error', cache: 'no-store', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ code: grant.c, state: pending.state, verifier: pending.verifier, origin: location.origin, audience: 'ldsp' })
+  })
+  const { data } = await response.json()
+  if (!response.ok || !data?.token || parseJwt(data.token)?.site !== pending.site) throw new Error()
+  return { token: data.token, site: pending.site }
 }
 
 // 解析 JWT
@@ -1064,42 +1075,21 @@ export default function AnnualReport2025() {
 
   // 检查登录状态
   useEffect(() => {
-    // 1. 首先检查 URL hash 中是否有 OAuth 回调数据（后端代理模式）
-    const hash = window.location.hash
-    if (hash.includes('ldsp_oauth=')) {
-      const match = hash.match(/ldsp_oauth=([^&]+)/)
-      if (match) {
-        try {
-          const encoded = match[1]
-          const decoded = JSON.parse(decodeURIComponent(atob(encoded)))
-          
-          if (decoded.t && decoded.u) {
-            // 保存 token 和用户信息
-            const oauthToken = decoded.t
-            // 从 token 中解析站点信息
-            const payload = parseJwt(oauthToken)
-            const oauthSite = (payload?.site || 'linux.do') as 'linux.do' | 'idcflare.com'
-            
-            localStorage.setItem('annual_report_token', oauthToken)
-            localStorage.setItem('annual_report_site', oauthSite)
-            
-            setToken(oauthToken)
-            setSite(oauthSite)
-            setIsAuthenticated(true)
-            
-            // 清除 URL hash
-            window.history.replaceState({}, '', window.location.pathname)
-            setIsLoading(false)
-            return
-          }
-        } catch (e) {
-          console.error('Failed to parse OAuth data:', e)
-        }
-        // 清除无效的 hash
-        window.history.replaceState({}, '', window.location.pathname)
-      }
+    const encoded = new URLSearchParams(location.hash.slice(1)).get('ldsp_oauth')
+    if (encoded !== null) {
+      history.replaceState(history.state, '', location.pathname + location.search)
+      void exchangeHandoff(encoded).then(({ token, site }) => {
+        localStorage.setItem('annual_report_token', token)
+        localStorage.setItem('annual_report_site', site)
+        setToken(token)
+        setSite(site)
+        setIsAuthenticated(true)
+      }).catch(() => {
+        alert('登录链接已失效，请重新登录')
+      }).finally(() => setIsLoading(false))
+      return
     }
-    
+
     // 2. 检查是否已有保存的 token
     const savedToken = localStorage.getItem('annual_report_token')
     const savedSite = localStorage.getItem('annual_report_site') as 'linux.do' | 'idcflare.com'

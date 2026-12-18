@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         LDStatus Pro
 // @namespace    http://tampermonkey.net/
-// @version      3.9.0.14
+// @version      3.9.0.15
 // @description  在 Linux.do 和 IDCFlare 页面显示信任级别进度，支持历史趋势、里程碑通知、阅读时间统计、排行榜系统、我的活动查看。两站点均支持排行榜和云同步功能
 // @author       JackLiii
 // @license      MIT
@@ -26,6 +26,9 @@
 // @connect      idcflare.com
 // @connect      github.com
 // @connect      raw.githubusercontent.com
+// @connect      api.ldcstore.com
+// @connect      api1.ldcstore.com
+// @connect      api2.ldcstore.com
 // @connect      api.ldspro.qzz.io
 // @connect      api1.ldspro.qzz.io
 // @connect      api2.ldspro.qzz.io
@@ -587,9 +590,9 @@
             WEEKDAYS: ['周日', '周一', '周二', '周三', '周四', '周五', '周六'],
             MONTHS: ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'],
             // API地址（按服务职责拆分）
-            BACKEND_API: 'https://api.ldspro.qzz.io',
-            LEADERBOARD_API: 'https://api1.ldspro.qzz.io',
-            SHOP_API: 'https://api2.ldspro.qzz.io'
+            BACKEND_API: 'https://api.ldcstore.com',
+            LEADERBOARD_API: 'https://api1.ldcstore.com',
+            SHOP_API: 'https://api2.ldcstore.com'
         };
 
         // 预编译正则

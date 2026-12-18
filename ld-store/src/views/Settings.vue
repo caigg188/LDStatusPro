@@ -139,10 +139,10 @@
 
           <div class="callback-test">
             <button type="button" class="test-btn" @click="testCallback" :disabled="testing || !isConfigured">
-              <Send :size="16" aria-hidden="true" />{{ testing ? '正在测试…' : '测试通知' }}
+              <Send :size="16" aria-hidden="true" />{{ testing ? '检查中…' : '检查本地配置' }}
             </button>
             <p v-if="testResult" class="test-result" :class="testResult.tone" role="status">{{ testResult.message }}</p>
-            <p v-else class="test-hint">保存凭证后可发送一次测试通知，结果会显示在这里。</p>
+            <p v-else class="test-hint">仅检查本站是否已保存收款凭据。请在 LDC 应用中核对上面两个地址。</p>
           </div>
           
           <div class="help-content">
@@ -222,6 +222,7 @@
 </template>
 
 <script setup>
+import { ldcNotifyUrl, ldcReturnUrl } from '@/config/ldc'
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useInventoryStore } from '@/stores/inventory'
@@ -243,14 +244,6 @@ const toast = useToast()
 const dialog = useDialog()
 const route = useRoute()
 const router = useRouter()
-
-// 配置页展示的回调地址始终指向商城后端正式入口，避免本地代理地址误导商家配置
-const merchantApiBaseUrl = computed(() => {
-  const baseUrl = import.meta.env.VITE_API_BASE || 'https://api2.ldspro.qzz.io'
-  return String(baseUrl).replace(/\/+$/, '')
-})
-const ldcNotifyUrl = computed(() => `${merchantApiBaseUrl.value}/api/shop/ldc/notify`)
-const ldcReturnUrl = computed(() => `${merchantApiBaseUrl.value}/api/shop/ldc/return`)
 
 const loading = ref(true)
 const saving = ref(false)
@@ -376,7 +369,7 @@ async function saveSettings() {
   }
 }
 
-// 测试通知
+// 检查本地配置
 async function testCallback() {
   testing.value = true
   testResult.value = null
@@ -384,20 +377,20 @@ async function testCallback() {
     const result = await testMerchantCallbackRequest()
     if (result.success) {
       const data = result.data || {}
-      if (data.status === 'ok') {
-        testResult.value = { tone: 'success', message: '测试成功，通知地址可以正常接收请求。' }
-        toast.success('通知测试成功！您的通知地址配置正确')
+      if (data.status === 'configured' || data.status === 'ok') {
+        testResult.value = { tone: 'success', message: '本站已保存收款凭据。此检查不会发送通知，也无法验证 LDC 应用中的地址。' }
+        toast.success('已检查本地配置')
       } else {
-        testResult.value = { tone: 'warning', message: data.message || '测试已完成，请核对 LDC 应用中的通知地址。' }
-        toast.warning(data.message || '通知测试完成，请检查配置')
+        testResult.value = { tone: 'warning', message: data.message || '检查已完成，请核对 LDC 应用中的通知地址。' }
+        toast.warning(data.message || '本地检查完成，请检查配置')
       }
     } else {
-      testResult.value = { tone: 'danger', message: result.error?.message || result.error || '测试失败，请稍后重试。' }
-      toast.error(result.error || '测试失败')
+      testResult.value = { tone: 'danger', message: result.error?.message || result.error || '检查失败，请稍后重试。' }
+      toast.error(result.error || '检查失败')
     }
   } catch (error) {
-    testResult.value = { tone: 'danger', message: error?.message || '测试失败，请检查网络后重试。' }
-    toast.error('测试失败')
+    testResult.value = { tone: 'danger', message: error?.message || '检查失败，请检查网络后重试。' }
+    toast.error('检查失败')
   } finally {
     testing.value = false
   }

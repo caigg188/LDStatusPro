@@ -50,8 +50,8 @@ case "$enabled" in
 esac
 
 export VITE_FARO_ENABLED=1
-export VITE_FARO_COLLECTOR_URL="${VITE_FARO_COLLECTOR_URL:-https://api1.ldspro.qzz.io/faro/collect}"
-[[ "$VITE_FARO_COLLECTOR_URL" == 'https://api1.ldspro.qzz.io/faro/collect' ]] || {
+export VITE_FARO_COLLECTOR_URL="${VITE_FARO_COLLECTOR_URL:-https://api1.ldcstore.com/faro/collect}"
+[[ "$VITE_FARO_COLLECTOR_URL" == 'https://api1.ldcstore.com/faro/collect' || "$VITE_FARO_COLLECTOR_URL" == 'https://api1.ldspro.qzz.io/faro/collect' ]] || {
   echo 'Refusing Pages deployment: unexpected Faro collector URL' >&2
   exit 1
 }

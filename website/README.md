@@ -36,7 +36,7 @@ LDStatusPro 插件与 LD 士多的双产品入口，生产地址 `https://ldspro
 
 `gsap.matchMedia()` 按屏幕宽度缩小手机运动幅度；系统开启 `prefers-reduced-motion` 时不创建时间线或滚动触发器，直接显示最终状态。`useGSAP()` 在卸载时回收时间线、监听与样式，媒体条件变化时重新计算。文案获得键盘焦点时立即结束其进入动效。图片尺寸预留，字体加载完毕后刷新一次滚动位置。
 
-年报仍由 `src/pages/AnnualReport2025.tsx` 处理，使用 `https://api.ldspro.qzz.io` 的认证和年报 API。通过 React.lazy 按路由加载，年报组件及 Framer Motion 不进入首页的 JS 包。首页改造没有修改认证链路；本地检查年报时不执行真实登录。
+年报仍由 `src/pages/AnnualReport2025.tsx` 处理，使用 `https://api1.ldcstore.com` 的认证和年报 API。通过 React.lazy 按路由加载，年报组件及 Framer Motion 不进入首页的 JS 包。年报按站点发起 PKCE 登录，浏览器只接收一次性交接码。仅在原窗口验证 state 并兑换，不接收 URL 中的 JWT。
 
 ## 视觉与静态资源
 

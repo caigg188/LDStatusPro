@@ -1,6 +1,6 @@
 // 统一处理头像地址
 const AVATAR_DEFAULT_ORIGIN = 'https://linux.do'
-const AVATAR_PROXY_BASE = import.meta.env.VITE_API_BASE || (import.meta.env.DEV ? '' : 'https://api2.ldspro.qzz.io')
+const AVATAR_PROXY_BASE = import.meta.env.VITE_API_BASE || (import.meta.env.DEV ? '' : 'https://api2.ldcstore.com')
 const AVATAR_PROXY_ALLOWED_HOSTS = new Set(['linux.do', 'idcflare.com'])
 const AVATAR_PROXY_ALLOWED_PATHS = ['/user_avatar/', '/letter_avatar_proxy/']
 const AVATAR_GLOBAL_CONCURRENCY_INITIAL = 8

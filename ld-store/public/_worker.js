@@ -1,5 +1,5 @@
 const DEFAULT_SITE_URL = 'https://ldcstore.com/'
-const DEFAULT_API_BASE = 'https://api2.ldspro.qzz.io'
+const DEFAULT_API_BASE = 'https://api2.ldcstore.com'
 const DEFAULT_OG_IMAGE_PATH = '/og/default/base.png?v=1'
 const DEFAULT_LEGACY_HOSTS = ['ldstore.cc.cd', 'ldst0re.qzz.io']
 const DEFAULT_TITLE = 'LD士多 - Linux DO 社区积分兑换中心'
@@ -7,7 +7,7 @@ const DEFAULT_DESCRIPTION = '在 LD士多 使用 Linux.do 社区积分兑换精�
 const HTML_CACHE_CONTROL = 'no-store, no-cache, must-revalidate'
 const OEMBED_CACHE_CONTROL = 'public, max-age=300, stale-while-revalidate=3600'
 export const NOINDEX_POLICY = 'noindex, nofollow, noarchive'
-export const STOREFRONT_CSP = "default-src 'self'; script-src 'self' https://mxana.tacool.com https://static.cloudflareinsights.com; style-src 'self'; style-src-elem 'self'; style-src-attr 'none'; img-src 'self' https: data: blob:; font-src 'self' https: data:; connect-src 'self' https://api2.ldspro.qzz.io https://api1.ldspro.qzz.io https://api.ldspro.qzz.io https://credit.linux.do https://linux.do https://*.linux.do https://*.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+export const STOREFRONT_CSP = "default-src 'self'; script-src 'self' https://mxana.tacool.com https://static.cloudflareinsights.com; style-src 'self'; style-src-elem 'self'; style-src-attr 'none'; img-src 'self' https: data: blob:; font-src 'self' https: data:; connect-src 'self' https://api.ldcstore.com https://api1.ldcstore.com https://api2.ldcstore.com https://api2.ldspro.qzz.io https://api1.ldspro.qzz.io https://api.ldspro.qzz.io https://credit.linux.do https://linux.do https://*.linux.do https://*.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 
 const DYNAMIC_ROUTES = [
   { pattern: /^\/product\/(?:\d+|[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})\/?$/, label: '商品', fallbackTitle: '商品详情 - LD士多', fallbackDescription: '在 LD士多 查看商品详情、价格与兑换方式。' },

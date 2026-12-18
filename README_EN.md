@@ -8,7 +8,7 @@
 
 > **Linux.do & IDCFlare Community Enhancement Tool** - Trust Level Tracking · Reading Stats · Cloud Sync · Leaderboard · LD Store Shortcut
 
-![Version](https://img.shields.io/badge/version-v3.9.0.14-blue)
+![Version](https://img.shields.io/badge/version-v3.9.0.15-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Tampermonkey](https://img.shields.io/badge/Tampermonkey-✓-brightgreen)
 ![Multi-Site](https://img.shields.io/badge/Multi--Site-✓-brightgreen)
@@ -18,11 +18,11 @@
 
 🌐 **[Website](https://ldspro.qzz.io/)** | 🏪 **[LD Store](https://ldcstore.com/)** | 📖 **[Userscript Guide](./DOCS.md)**
 
-The authoritative userscript version is the `@version` field in `LDStatusPro.user.js` (currently **v3.9.0.14**). `update_log.md` stops at v3.5.4.10; see the recent entries below and git history for later changes.
+The authoritative userscript version is the `@version` field in `LDStatusPro.user.js` (currently **v3.9.0.15**). `update_log.md` stops at v3.5.4.10; see the recent entries below and git history for later changes.
 
 [简体中文](./README.md) | **English** | [繁體中文](./README_TW.md)
 
-This English README is synchronized with the [Simplified Chinese README](./README.md) through v3.9.0.14. The linked userscript guide and design documents are in Chinese.
+This English README is synchronized with the [Simplified Chinese README](./README.md) through v3.9.0.15. The linked userscript guide and design documents are in Chinese.
 
 </div>
 
@@ -307,6 +307,10 @@ LDStatusPro/
 ---
 
 ## 📋 Changelog
+
+### v3.9.0.15
+
+- The plugin now uses the three API hosts under ldcstore.com. Existing endpoints remain available. If prompted by your script manager, review and allow the new hosts.
 
 ### v3.9.0.14
 

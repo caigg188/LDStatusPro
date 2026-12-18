@@ -8,7 +8,7 @@ export const MAINTENANCE_MODES = Object.freeze({
   FULL: 'full',
 })
 
-const API_BASE = import.meta.env.VITE_API_BASE || (import.meta.env.DEV ? '' : 'https://api2.ldspro.qzz.io')
+const API_BASE = import.meta.env.VITE_API_BASE || (import.meta.env.DEV ? '' : 'https://api2.ldcstore.com')
 const STATUS_CACHE_MS = 60_000
 
 // Frontend fallback profile used before backend status is fetched.
@@ -28,10 +28,10 @@ const FRONTEND_FORCE_MAINTENANCE = Object.freeze({
   message: 'LD士多停机维护，请稍后再试。',
   reason: 'LD士多停机维护',
   eta: '恢复时间待定，请关注状态页或稍后刷新页面。',
-  statusUrl: 'https://status.ldspro.qzz.io/status/ldstatus',
+  statusUrl: 'https://status.ldcstore.com/status/ldstatus',
 })
 
-const DEFAULT_STATUS_URL = 'https://status.ldspro.qzz.io/status/ldstatus'
+const DEFAULT_STATUS_URL = 'https://status.ldcstore.com/status/ldstatus'
 const DEFAULT_ETA = '恢复时间待定，请关注状态页或稍后刷新页面。'
 
 const DEFAULT_FEATURES_BY_MODE = Object.freeze({

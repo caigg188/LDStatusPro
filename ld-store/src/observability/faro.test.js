@@ -12,6 +12,9 @@ describe('frontend infrastructure configuration', () => {
     const matchers = resolveTraceHeaderCorsUrls({}, locationLike)
 
     for (const apiOrigin of [
+      'https://api.ldcstore.com',
+      'https://api1.ldcstore.com',
+      'https://api2.ldcstore.com',
       'https://api.ldspro.qzz.io',
       'https://api1.ldspro.qzz.io',
       'https://api2.ldspro.qzz.io'
