@@ -1,7 +1,7 @@
 <template>
   <div class="settings-page">
     <div class="page-container">
-      <SellerPageToolbar description="配置并验证 LDC 收款凭证后，平台订单才能稳定到账。" />
+      <SellerPageToolbar description="在这里保存 LDC 收款凭证，查看应用的通知和回调地址。" />
       <section v-if="showProductPublishReturn" class="publish-return-card" aria-labelledby="publish-return-title">
         <div class="publish-return-icon" aria-hidden="true">
           <PackageCheck :size="21" />
@@ -126,6 +126,7 @@
         <div class="help-card">
           <div class="form-header"><div><p class="panel-eyebrow">接入检查</p><h2 id="integration-title" class="card-title">通知与回调</h2></div></div>
 
+          <p class="card-desc">已填过旧地址的商家无需修改。商城创建新订单时会提供这两个地址，LDC 优先使用订单里的地址。</p>
           <div class="endpoint-list">
             <div class="endpoint-row">
               <div><span>通知 URL</span><code>{{ ldcNotifyUrl }}</code></div>
@@ -142,17 +143,16 @@
               <Send :size="16" aria-hidden="true" />{{ testing ? '检查中…' : '检查本地配置' }}
             </button>
             <p v-if="testResult" class="test-result" :class="testResult.tone" role="status">{{ testResult.message }}</p>
-            <p v-else class="test-hint">仅检查本站是否已保存收款凭据。请在 LDC 应用中核对上面两个地址。</p>
+            <p v-else class="test-hint">仅确认本站是否已保存收款凭证，不会向 LDC 发送测试通知。</p>
           </div>
           
           <div class="help-content">
             <div class="help-step">
               <span class="step-num">1</span>
               <div class="step-content">
-                <h4 class="step-title">访问 LDC 集市</h4>
+                <h4 class="step-title">首次接入</h4>
                 <p class="step-desc">
-                  访问 <a href="https://credit.linux.do/merchant" target="_blank" rel="noopener">LDC 集市</a>，
-                  创建新应用
+                  在 <a href="https://credit.linux.do/merchant" target="_blank" rel="noopener">LDC 集市</a> 打开用于 LD 士多收款的应用。还没有应用时再创建。
                 </p>
               </div>
             </div>
@@ -160,17 +160,17 @@
             <div class="help-step">
               <span class="step-num">2</span>
               <div class="step-content">
-                <h4 class="step-title">填写通知与回调地址</h4>
-                <p class="step-desc">将上方两个地址分别填写至应用设置，通知 URL 为自动履约的必要配置。</p>
+                <h4 class="step-title">填写应用默认地址</h4>
+                <p class="step-desc">分别复制上方两个地址。通知 URL 用于同步支付结果，回调 URL 用于让买家付完款后返回商城。</p>
               </div>
             </div>
             
             <div class="help-step">
               <span class="step-num">3</span>
               <div class="step-content">
-                <h4 class="step-title">获取凭证</h4>
+                <h4 class="step-title">保存收款凭证</h4>
                 <p class="step-desc">
-                  在应用详情页获取 Client ID 和 Client Key，填写到上方配置表单并保存
+                  将应用的 Client ID（PID）和 Client Key 填入本站的「LDC 应用凭证」，点击「保存配置」。
                 </p>
               </div>
             </div>
@@ -180,11 +180,9 @@
         <div class="warning-card">
           <h3 class="card-title">注意事项</h3>
           <ul class="warning-list">
-            <li><strong>通知地址</strong>是支付成功后自动发货的关键，请务必正确配置。配置错误会导致用户支付但订单无法正常完成。</li>
-            <li>系统会在待支付期间每 30 秒主动补查一次订单状态，但这只是兜底，不能替代正确的通知地址和回调地址配置</li>
-            <li>Client Key 将安全加密存储，不会明文显示</li>
-            <li>修改配置不会影响已有订单</li>
-            <li>如遇收款问题，请联系@JackyLiii</li>
+            <li>请妥善保管 Client Key，不要在私信或截图里透露密钥。</li>
+            <li>买家付款后没有自动返回商城时，请先查看订单状态，避免重复付款或发货。</li>
+            <li>订单状态一直未更新时，请私信 <a href="https://linux.do/u/jackyliii" target="_blank" rel="noopener noreferrer">LD 士多管理员</a>，提供订单号和支付时间。</li>
           </ul>
         </div>
           </section>
@@ -334,7 +332,7 @@ async function copyEndpoint(value, label) {
 // 保存设置
 async function saveSettings() {
   if (!canSave.value) {
-    toast.error('请填写完整的 Client ID 和 Client Key')
+    toast.error('请填写完整的 Client ID（PID）和 Client Key')
     return
   }
   
@@ -351,7 +349,7 @@ async function saveSettings() {
     if (result.success) {
       const data = result.data || result
       if (data.callbackWarning) {
-        toast.warning(`配置已保存，但通知地址验证有警告：${data.callbackWarning}`)
+        toast.warning(`配置已保存。${data.callbackWarning}`)
       } else {
         toast.success('配置保存成功')
       }
@@ -378,10 +376,10 @@ async function testCallback() {
     if (result.success) {
       const data = result.data || {}
       if (data.status === 'configured' || data.status === 'ok') {
-        testResult.value = { tone: 'success', message: '本站已保存收款凭据。此检查不会发送通知，也无法验证 LDC 应用中的地址。' }
+        testResult.value = { tone: 'success', message: '本站已保存收款凭证。此检查不验证 LDC 应用中的地址，也不会发起支付。' }
         toast.success('已检查本地配置')
       } else {
-        testResult.value = { tone: 'warning', message: data.message || '检查已完成，请核对 LDC 应用中的通知地址。' }
+        testResult.value = { tone: 'warning', message: data.message || '暂时无法确认收款凭证是否已保存，请刷新后重试。' }
         toast.warning(data.message || '本地检查完成，请检查配置')
       }
     } else {
