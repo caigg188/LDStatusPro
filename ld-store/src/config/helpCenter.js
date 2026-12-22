@@ -56,10 +56,10 @@ export const HELP_ARTICLES = Object.freeze([
   },
   {
     id: 'refunds',
-    updatedAt: '2026-10-15',
+    updatedAt: '2026-12-22',
     group: 'buyer',
     title: '退款、协商与争议',
-    summary: '7 天在线申请窗口、72 小时响应、平台内部复核与 Credit 争议路径。',
+    summary: '7 天退款期、72 小时响应、处理凭据、另行补偿与申诉。',
     audience: ['买家', '卖家'],
     keywords: ['退款', '售后', '全额退款', '联系卖家', '拒绝退款', '退款异常', '退款争议', 'Credit 争议', '订单争议'],
     icon: 'RotateCcw',
