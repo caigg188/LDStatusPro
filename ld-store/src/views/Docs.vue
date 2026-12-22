@@ -97,7 +97,7 @@
             </div>
           </header>
 
-          <Suspense>
+          <Suspense @pending="articlePending = true" @resolve="onArticleReady">
             <component :is="currentComponent" />
             <template #fallback>
               <div class="help-loading" role="status">正在加载文章…</div>
@@ -287,6 +287,8 @@ const articleRef = ref(null)
 const tableOfContents = ref([])
 const activeHeading = ref('')
 let searchTimer
+let articlePending = true
+let anchorFrame
 let headingObserver
 let mutationObserver
 let previousBodyOverflow = ''
@@ -477,9 +479,21 @@ function handleTocClick(event, id) {
   activeHeading.value = id
 }
 
+function onArticleReady() {
+  articlePending = false
+  scrollToRouteHash()
+}
+
 function scrollToRouteHash() {
-  if (!route.hash) return
-  window.setTimeout(() => document.getElementById(route.hash.slice(1))?.scrollIntoView({ block: 'start' }), 80)
+  window.cancelAnimationFrame(anchorFrame)
+  if (articlePending || !route.hash) return
+  // Wait for the actual article and the router's initial scroll before positioning the heading.
+  anchorFrame = window.requestAnimationFrame(() => {
+    const heading = document.getElementById(route.hash.slice(1))
+    if (!articlePending && heading && articleRef.value?.contains(heading)) {
+      heading.scrollIntoView({ block: 'start' })
+    }
+  })
 }
 
 watch(searchQuery, value => {
@@ -523,10 +537,10 @@ onMounted(() => {
   mutationObserver = new MutationObserver(() => rebuildTableOfContents())
   if (articleRef.value) mutationObserver.observe(articleRef.value, { childList: true, subtree: true })
   rebuildTableOfContents()
-  scrollToRouteHash()
 })
 
 onBeforeUnmount(() => {
+  window.cancelAnimationFrame(anchorFrame)
   window.clearTimeout(searchTimer)
   document.removeEventListener('keydown', handleGlobalKeydown)
   document.removeEventListener('pointerdown', handleDocumentPointer)
