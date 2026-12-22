@@ -2,6 +2,7 @@
   <div class="my-products-page">
     <SellerPageToolbar eyebrow="商品台账" description="集中查看物品状态、价格、库存与经营数据。筛选条件会保留在地址中，返回时仍能继续处理。">
       <template #actions>
+        <router-link v-if="sellingDisabled" to="/docs/refunds#credit-proof" class="seller-secondary-button">退款限制处理指南</router-link>
         <button v-if="sellingDisabled" type="button" class="seller-primary-button" disabled title="卖家功能已被平台禁用，暂时无法发布物品"><Plus :size="17" aria-hidden="true" />暂无法发布</button>
         <router-link v-else to="/seller/products/new" class="seller-primary-button"><Plus :size="17" aria-hidden="true" />发布物品</router-link>
       </template>

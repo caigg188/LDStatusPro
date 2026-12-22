@@ -980,6 +980,7 @@ function getStatusClass(status) {
     paid: 'status-paid',
     completed: 'status-completed',
     cancelled: 'status-cancelled',
+    compensated: 'status-refunded',
     refunded: 'status-refunded',
     refund_pending: 'status-refund-pending',
     refund_failed: 'status-refund-failed',

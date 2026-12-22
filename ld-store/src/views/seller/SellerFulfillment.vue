@@ -51,6 +51,7 @@
           <strong>新增交易受限至 {{ formatDate(status.activeRestriction.endsAt) }}（北京时间）</strong>
           <p>已有订单仍可交付及处理售后。确认规则不会解除本次限制，到期后物品也不会自动重新上架。</p>
         </div>
+        <router-link to="/docs/refunds#credit-proof">处理退款限制</router-link>
         <router-link :to="status.supportUrl">联系平台 / 申诉</router-link>
       </section>
 

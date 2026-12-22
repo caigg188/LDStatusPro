@@ -2,6 +2,7 @@
   <div class="seller-refunds-page">
     <SellerPageToolbar eyebrow="退款台账" description="申请逾期未处理，系统将自动同意退款。">
       <template #actions>
+        <router-link to="/docs/refunds#credit-proof" class="refund-refresh">处理指南</router-link>
         <button type="button" class="refund-refresh" :disabled="loading" @click="loadRefunds">
           <RefreshCw :class="{ spinning: loading }" :size="16" aria-hidden="true" />刷新
         </button>
@@ -86,7 +87,10 @@ import { formatRefundDate, getRefundErrorMessage, getRefundReasonLabel, getRefun
 
 function reviewLabel(row) {
   if (row.resumed) return '已恢复原订单'
-  if (row.merchantBlocked) return '核查原商户'
+  if (row.proofPending) return '凭据待审核'
+  if (row.needsMore) return '待补充凭据'
+  if (row.appealed) return '申诉待核对'
+  if (row.merchantBlocked) return '需到 Credit 处理'
   if (row.followAt) return '平台跟进中'
   return getRefundStatusMeta(row.status).label
 }

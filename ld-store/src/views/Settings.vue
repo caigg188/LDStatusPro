@@ -108,12 +108,14 @@
             <TriangleAlert :size="18" aria-hidden="true" />
             <div>
               <strong>{{ exposure.inWindow ? exposure.inWindow + ' 笔订单仍在 7 天退款期内' : exposure.total + ' 笔售后未结' }}</strong>
-              <p>原商户 •••• {{ exposure.merchantSuffix }} 至少保留至</p>
+              <p>{{ ldcPid.trim() === config.ldcPid ? '仅换密钥 · 可用新密钥核对旧单' : '更换应用 · 新 ID 无法代退旧单' }}</p>
+              <p v-if="exposure.retainUntil">原商户 •••• {{ exposure.merchantSuffix }} 至少保留至</p>
               <time v-if="exposure.retainUntil">{{ formatStandardDateTime(exposure.retainUntil).slice(0,16) }} <small>北京时间</small></time>
-              <strong v-else>全部售后处理完成</strong>
+              <strong v-else>请保留原应用至售后处理完成</strong>
+              <router-link to="/docs/refunds#credit-proof" target="_blank" rel="noopener noreferrer">旧订单如何处理 ↗</router-link>
             </div>
           </div>
-          <RetainMerchantDialog v-if="exposure" :open="confirming" :risk="exposure"
+          <RetainMerchantDialog v-if="exposure" :same-id="ldcPid.trim() === config.ldcPid" :open="confirming" :risk="exposure"
             @cancel="confirming = false" @confirm="saveSettings(true)" />
           <div class="form-actions">
             <template v-if="isConfigured && !isEditing">
@@ -340,7 +342,7 @@ async function loadRisk() {
 function startEdit() {
   isEditing.value = true
   void loadRisk()
-  ldcPid.value = ''
+  ldcPid.value = config.value.ldcPid || ''
   ldcKey.value = ''
   saveError.value = ''
   showKey.value = false

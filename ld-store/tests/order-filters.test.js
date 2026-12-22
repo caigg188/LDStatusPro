@@ -3,11 +3,11 @@ import { normalizeOrderStatusFilter, toOrderApiStatusFilter, OTHER_ORDER_FILTERS
 import { displayOrderStatus, refundStageText } from '../src/utils/orderPresentation'
 describe('订单状态筛选', () => {
   it('退款包含申请中、已退款和退款失败，上传失败独立', () => {
-    expect(toOrderApiStatusFilter('refund')).toBe('refund_pending,refunded,refund_failed')
+    expect(toOrderApiStatusFilter('refund')).toBe('refund_pending,refunded,refund_failed,compensated')
     expect(toOrderApiStatusFilter('failed')).toBe('failed')
   })
   it('旧其他链接保留历史退款及 Credit 集合，具体状态不再被吞并', () => {
-    expect(toOrderApiStatusFilter('other')).toBe('refund_pending,refunded,refund_failed,external_dispute')
+    expect(toOrderApiStatusFilter('other')).toBe('refund_pending,refunded,refund_failed,compensated,external_dispute')
     expect(normalizeOrderStatusFilter('refunded')).toBe('refunded')
     expect(normalizeOrderStatusFilter('external_dispute')).toBe('external_dispute')
   })

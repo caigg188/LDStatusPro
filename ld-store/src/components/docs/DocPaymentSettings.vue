@@ -1,6 +1,7 @@
 <template>
   <div class="doc-content">
     <h2 id="purpose">为什么发布前必须配置收款</h2>
+    <p><router-link to="/docs/refunds#credit-proof">更换收款应用、提交凭据与解除上架限制</router-link></p>
     <p class="lead">普通物品和自动发卡物品都通过卖家自己的 LDC 应用收款。已填过旧地址的商家无需修改，也不用重建应用或更换密钥。</p>
 
     <HelpPath :items="[{ label: '卖家后台', to: '/seller' }, { label: '收款设置', to: '/seller/payment' }]" />

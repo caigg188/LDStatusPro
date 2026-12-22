@@ -1,6 +1,7 @@
 <template>
   <div class="doc-content">
     <h2 id="rule">普通物品的发货期限</h2>
+    <p><router-link to="/docs/refunds#credit-proof">更换收款应用、提交凭据与解除上架限制</router-link></p>
     <p class="lead">纳入本规则的新普通物品订单从支付成功起连续计算 72 小时，包含周末；历史订单按下方过渡安排计算。订单页显示准确截止时间，以对应订单的规则记录和通知为准。</p>
     <HelpCallout title="适用范围" tone="info">本规则只适用于普通物品的手动发货订单。自动发卡、求购服务和推广服务不纳入这套时限。</HelpCallout>
 
@@ -65,6 +66,6 @@ const resultRows = [
   { result: '明确成功', meaning: 'Credit 已确认退回，订单显示已退款', next: '通知双方，并按规则记录超时' },
   { result: '明确失败', meaning: '没有完成退款，显示具体原因', next: '修复收款凭证、余额等问题后安全重试' },
   { result: '结果不明', meaning: '可能已送达 Credit，本站无法确认', next: '停止自动重试，由平台核对交易记录' },
-  { result: '已转 Credit 处理', meaning: '本站查询到原交易已不处于可退款的成功状态或不存在', next: '到 Credit 核对争议、交易与余额；不代表已立案或已退款' }
+  { result: '已转 Credit 处理', meaning: '本站查询到原交易已不处于可退款的成功状态', next: '到 Credit 核对争议、交易与余额；不代表已立案或已退款' }
 ]
 </script>

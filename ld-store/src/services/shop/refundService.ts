@@ -80,3 +80,14 @@ export async function proactiveRefundRequest(orderNo: string, expected: { mode: 
     '/api/shop/orders/:orderNo/refund/proactive'
   ), '执行主动退款失败，请查看退款状态')
 }
+
+export function submitRefundEvidence(orderNo: string, payload:
+  | { version: string; reason: string }
+  | { version: string; kind: 'original' | 'transfer'; url: string; confirmed: true }
+) {
+  const action = 'reason' in payload ? 'appeal' : 'proof'
+  return withServiceFailure(async () => validatedRefundRequest(
+    await api.post(`${orderPath(orderNo)}/${action}`, payload, { auth: 'required' }),
+    `/api/shop/orders/:orderNo/refund/${action}`
+  ), '提交失败，请刷新核对处理进度')
+}

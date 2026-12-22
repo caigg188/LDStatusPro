@@ -1,4 +1,4 @@
-export const REFUND_ORDER_STATUSES = ['refund_pending', 'refunded', 'refund_failed']
+export const REFUND_ORDER_STATUSES = ['refund_pending', 'refunded', 'refund_failed', 'compensated']
 export const OTHER_ORDER_FILTERS = [
   { value: 'pending', label: '待支付' },
   { value: 'paying', label: '支付中' },
