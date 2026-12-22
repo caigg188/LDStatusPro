@@ -19,6 +19,8 @@ const STATUS_META = Object.freeze({
   processing: { label: '退款执行中', tone: 'info', description: '系统正在向 LINUX DO Credit 提交全额退款。' },
   failed: { label: '退款执行失败', tone: 'danger', description: '本次自动退款未完成，卖家可以查看原因并重试。' },
   unknown: { label: '退款结果待核对', tone: 'danger', description: '无法确认 Credit 是否已完成退款，为避免重复退回，系统已停止自动重试。' },
+  proof_pending: { label: '凭据待审核', tone: 'info', description: '平台正在核对到账情况，请勿重复退款或转账。' },
+  compensated: { label: '已另行补偿', tone: 'success', description: '平台已核实卖家另行转积分，原交易未原路退款。' },
   refunded: { label: '已退款', tone: 'success', description: 'LDC 积分已由 LINUX DO Credit 原路退回。' },
   withdrawn: { label: '已恢复原订单', tone: 'info', description: '双方确认未退款' },
   rejected: { label: '申请已拒绝', tone: 'danger', description: '请先查看卖家说明；协商仍无法解决时，可到 Credit 发起争议。' },
@@ -51,6 +53,10 @@ export function isSellerInitiatedRefund(trigger) {
 
 const REFUND_EVENT_META = Object.freeze({
   refund_followup: { label:'平台跟进退款', tone:'info', icon:'update' },
+  proof_submitted: { label: '卖家已提交凭据', tone: 'info', icon: 'update' },
+  proof_more: { label: '请补充凭据', tone: 'warning', icon: 'update' },
+  refund_appeal: { label: '申诉待核对', tone: 'info', icon: 'update' },
+  admin_confirmed_compensated: { label: '已另行补偿', tone: 'success', icon: 'success' },
   admin_confirmed_resume: { label:'已恢复原订单', tone:'info', icon:'update' },
   response_policy_enrolled: { label: '已通知双方退款处理时限', tone: 'info', icon: 'update' },
   response_deadline_reminder: { label: '已提醒卖家临近截止时间', tone: 'warning', icon: 'update' },

@@ -1,6 +1,7 @@
 <template>
   <div class="doc-content">
     <h2 id="purpose">把待处理订单从全部记录中找出来</h2>
+    <p><router-link to="/docs/refunds#credit-proof">更换收款应用、提交凭据与解除上架限制</router-link></p>
     <p class="lead">卖家订单页同时服务商品销售和求购服务，但两类记录通过来源切换分流。处理前先确认当前订单类型。</p>
 
     <HelpPath :items="[{ label: '卖家后台', to: '/seller' }, { label: '订单管理', to: '/seller/orders' }]" />

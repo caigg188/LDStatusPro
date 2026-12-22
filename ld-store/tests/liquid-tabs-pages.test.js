@@ -245,7 +245,7 @@ describe('migrated seller pages', () => {
     expect(router.currentRoute.value.query.status).toBe('refund')
     expect(router.currentRoute.value.query.page).toBeUndefined()
     const orderCalls = requests.get.mock.calls.map(([url]) => url).filter(url => url.startsWith('/api/shop/orders?'))
-    expect(new URL(orderCalls.at(-1), 'http://test.invalid').searchParams.get('displayStatus')).toBe('refund_pending,refunded,refund_failed')
+    expect(new URL(orderCalls.at(-1), 'http://test.invalid').searchParams.get('displayStatus')).toBe('refund_pending,refunded,refund_failed,compensated')
     await buttonByText(wrapper.findAllComponents(SellerTabs)[0], '求购服务').trigger('click')
     await vi.advanceTimersByTimeAsync(150)
     await flushPromises()

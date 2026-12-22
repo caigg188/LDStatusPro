@@ -252,6 +252,7 @@ export const HELP_ARTICLES = Object.freeze([
 ])
 
 export const HELP_SEARCH_ENTRIES = Object.freeze([
+  { articleId: 'refunds', anchor: 'credit-proof', title: '换密钥、提交凭据和解除限制', keywords: ['Client ID', 'Client Secret', '原商户', '更换应用', '已忽略', '转积分', '另行补偿', '不能上架', '申诉'] },
   { articleId: 'refunds', anchor: 'application-window', title: '7 天申请窗口与后续售后', keywords: ['七天', '超过7天', '七天后', '退款申请期限', '卡密无效'] },
   { articleId: 'seller-notifications', anchor: 'connect-telegram', title: '绑定 Telegram 机器人接收通知', keywords: ['TG绑定', '连接机器人', 'Start', '通知设置'] },
   { articleId: 'seller-notifications', anchor: 'workspace', title: '用 Telegram 处理退款和下架商品', keywords: ['卖家工作台', '同意退款', '拒绝退款', '商品搜索', '商品下架', '经营概览'] },

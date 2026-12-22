@@ -72,6 +72,7 @@
     "wrangler": "4.151.1"
   },
   "overrides": {
+    "parse5": "8.1.1",
     "nanoid": "3.3.18",
     "source-map-js": "1.2.2",
     "postcss-selector-parser": "7.1.6",

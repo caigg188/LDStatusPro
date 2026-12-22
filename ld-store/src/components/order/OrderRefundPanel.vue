@@ -174,7 +174,7 @@
     <template v-else>
       <label v-if="['requested', 'negotiating', 'processing'].includes(refund.status)" class="refund-availability"><input v-model="autoRefreshPaused" type="checkbox" /> 暂停自动刷新退款状态</label>
       <RefundDeadlineNotice :refund="refund" :server-now="refundState?.serverNow" />
-      <div v-if="!refund.resumed" class="refund-stage-shell">
+      <div v-if="!refund.resumed && !refund.proofPending && !refund.needsMore && !refund.appealed && !['compensated','proof_pending'].includes(refund.status)" class="refund-stage-shell">
         <RefundStageTracker v-if="!refund.resumed" :stages="stages" />
       </div>
 
@@ -245,7 +245,7 @@
           </header>
 
           <div class="refund-summary__amount">
-            <span>{{ refund.status === 'refunded' ? '全额退回' : '退款金额' }}</span>
+            <span>{{ refund.status === 'compensated' ? '另行补偿' : refund.status === 'refunded' ? '全额退回' : '退款金额' }}</span>
             <strong>{{ Number(refund.refundAmount || 0).toFixed(2) }} <small>LDC</small></strong>
           </div>
 
@@ -277,11 +277,11 @@
               </button>
             </div>
           </section>
-          <section v-else-if="!isBuyer && showSellerActions" class="refund-actions-area" aria-labelledby="refund-actions-title">
+          <section v-else-if="!isBuyer && showSellerActions && !refund.proofPending && !refund.appealed && !refund.needsMore && !(refund.status === 'failed' && refundState?.evidence?.expired)" class="refund-actions-area" aria-labelledby="refund-actions-title">
           <RefundNegotiationActions :status="String(refund.status || '')" :submitting="sellerSubmitting">
           <header>
             <p>下一步</p>
-            <h4 id="refund-actions-title">{{ refund.merchantBlocked ? '核验原商户' : refund.status==='unknown' ? '核对退款流水' : '处理退款申请' }}</h4>
+            <h4 id="refund-actions-title">{{ refund.merchantBlocked ? '核对 Credit 交易' : refund.status==='unknown' ? '核对退款流水' : '处理退款申请' }}</h4>
           </header>
 
           <div v-if="refund.lastErrorMessage && !refund.merchantBlocked && refund.status !== 'unknown'" class="refund-seller-error" role="alert">
@@ -345,7 +345,7 @@
           </RefundNegotiationActions>
           </section>
 
-          <section v-else-if="isBuyer && counterpartyMessageUrl && !['refunded', 'rejected', 'external_dispute'].includes(refund.status)" class="refund-actions-area refund-buyer-contact" aria-labelledby="refund-contact-title">
+          <section v-else-if="isBuyer && counterpartyMessageUrl && !['compensated', 'refunded', 'rejected', 'external_dispute'].includes(refund.status)" class="refund-actions-area refund-buyer-contact" aria-labelledby="refund-contact-title">
             <header><p>需要沟通？</p><h4 id="refund-contact-title">联系卖家</h4></header>
             <p>请在私信中说明业务单号和最新情况，并保留双方沟通记录。</p>
             <a :href="counterpartyMessageUrl" target="_blank" rel="noopener" class="refund-btn refund-btn--secondary refund-btn--block">
@@ -355,6 +355,14 @@
         </div>
       </div>
     </template>
+    <RefundEvidenceForm
+      v-if="refundState?.evidence && !loading && !loadError"
+      :key="[order.orderNo, role, refundState.evidence.version, refundState.evidence.expired].join('-')"
+      :options="refundState.evidence" :order-no="String(order.orderNo)" :amount="refundAmount"
+      :buyer="isBuyer ? '' : counterpartyUsername" :status="refund?.status"
+      :disabled="sellerSubmitting || submitting"
+      @updated="loadRefund(true); emit('updated')"
+    />
   </section>
 </template>
 
@@ -379,6 +387,7 @@ import {
 import RefundEventTimeline from '@/components/order/RefundEventTimeline.vue'
 import RefundNegotiationActions from '@/components/order/RefundNegotiationActions.vue'
 import RefundRequestForm from '@/components/order/RefundRequestForm.vue'
+import RefundEvidenceForm from './RefundEvidenceForm.vue'
 import RefundStageTracker from '@/components/order/RefundStageTracker.vue'
 import { formatStandardDateTime } from '@/utils/format'
 import { useOrderRefund } from '@/composables/orders/useOrderRefund'
@@ -389,6 +398,7 @@ const props = withDefaults(defineProps<{
 }>(), { role: 'buyer' })
 const emit = defineEmits<{ updated: [] }>()
 const {
+  counterpartyUsername,
   canProactivelyRefund,
   proactivelyRefund,
   proactiveRefundMode,

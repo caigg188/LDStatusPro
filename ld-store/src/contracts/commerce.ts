@@ -39,6 +39,7 @@ export const OrderStatusSchema = union([
   literal('completed'),
   literal('cancelled'),
   literal('refunded'),
+  literal('compensated'),
   literal('refund_pending'),
   literal('external_dispute'),
   literal('expired'),
@@ -61,8 +62,10 @@ export const RefundStatusSchema = union([
   literal('failed'),
   literal('unknown'),
   literal('refunded'),
+  literal('compensated'),
   literal('rejected'),
   literal('withdrawn'),
+  literal('proof_pending'),
   literal('external_dispute')
 ])
 
@@ -227,7 +230,14 @@ const SellerRefundEligibilitySchema = looseObject({
 })
 export type SellerRefundEligibility = InferOutput<typeof SellerRefundEligibilitySchema>
 
+const EvidenceSchema = looseObject({
+  version: string(), original: boolean(), transfer: boolean(), appeal: boolean(),
+  pending: boolean(), more: boolean(), expired: boolean()
+})
+export type RefundEvidence = InferOutput<typeof EvidenceSchema>
+
 export const OrderRefundResponseSchema = looseObject({
+  evidence: optional(EvidenceSchema),
   ...OrderPresentationFields,
   serverNow: optional(string()),
   responsePolicyEnabled: optional(boolean()),

@@ -13,7 +13,8 @@
             <button type="button" class="rule-close" aria-label="关闭更换提醒" @click="$emit('cancel')"><X :size="19" /></button>
           </header>
           <div class="rule-body">
-            <p id="fulfillment-rule-description" class="rule-intro">原商户 <strong>•••• {{ risk.merchantSuffix }}</strong> 仍用于旧订单退款。<br>删除应用、停用商户或重置密钥可能导致退款失败。</p>
+            <p id="fulfillment-rule-description" class="rule-intro">原商户 <strong>•••• {{ risk.merchantSuffix }}</strong> 仍用于旧订单退款。<br>{{ sameId ? '只换密钥，系统会先核对原交易。' : '新应用不能代退旧订单，请勿提前删除原应用。' }}
+              <router-link to="/docs/refunds#credit-proof" target="_blank" rel="noopener noreferrer">处理指南 ↗</router-link></p>
             <section class="retain">
               <div class="retain-title"><CalendarClock :size="17" aria-hidden="true"/>{{ risk.retainUntil ? '原商户至少保留至' : '原商户仍需保留' }}<span v-if="risk.retainUntil">北京时间</span></div>
               <time>{{ risk.retainUntil ? formatStandardDateTime(risk.retainUntil).slice(0,16) : '全部售后处理完成' }}</time>
@@ -41,7 +42,7 @@ import { nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vu
 import type { MerchantExposure } from '@/contracts/commerce'
 import { formatStandardDateTime } from '@/utils/format'
 import { ShieldAlert, CalendarClock, ChevronDown, X } from '@lucide/vue'
-const props = defineProps<{ open: boolean; risk: MerchantExposure }>()
+const props = defineProps<{ open: boolean; sameId?: boolean; risk: MerchantExposure }>()
 const emit = defineEmits<{ cancel: []; confirm: [] }>()
 const expanded = !window.matchMedia('(max-width:640px)').matches
 const anchor = ref<HTMLElement | null>(null)
