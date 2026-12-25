@@ -121,7 +121,7 @@ Thanks to [@lulavc7221](https://github.com/lulavc7221) for contributing English 
 ### 📋 My Activity
 
 - **Reading History** - Quick review of browsed topics
-- **Bookmark folders** - Folder directory, create/rename/delete, move to…, undo and full search
+- **Bookmark folders** - Folder directory, create/rename/delete, move to…, undo, full search and paginated waterfall loading
 - **Reply Records** - View reply content and time
 - **Interactions** - View Discourse Reactions records
 - **Like History** - Review liked content
@@ -312,7 +312,7 @@ LDStatusPro/
 
 - Bookmark folders are redesigned as a shelf: open the folder directory first (All bookmarks / Unfiled / My folders), and create, rename or delete folders at any time. Deleting a folder keeps your forum bookmarks; its items return to Unfiled.
 - Each bookmark's folder tag opens “Move to folder…”: search destinations or create a folder inline, with bulk selection, select all and undo. Folders stay on this device.
-- Search now covers all bookmarks via the server `q=` parameter and shows the real total. The 20/50/100 page-size selector is replaced by Load more.
+- Search now covers all bookmarks via the server `q=` parameter and shows the real total. The list uses the server default of 20 items per page and loads the next page automatically when scrolled to the bottom. Unfiled and folder views page on demand instead of fetching every page upfront; search keeps `q` across pages, and export fills in the remaining pages only when requested.
 - “Remove from forum bookmarks” is separate from “Remove from folder”: it lives in the ⋯ menu and asks for confirmation without changing local folders.
 
 ### v3.9.0.15

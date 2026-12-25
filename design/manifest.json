@@ -182,7 +182,7 @@
       "file": "assets/product/plugin/capture.json",
       "source": "website/public/product-preview/capture.json",
       "bytes": 1850,
-      "sha256": "1884080875590d7d8a5324b9c92d52257273f6087397b23bfa697c19d03a199c"
+      "sha256": "822dbab0042c645ca58f75a74b796fa9c0901f19d5ca2bbbbd15161d7cfb8ff9"
     },
     {
       "file": "assets/product/plugin/plugin-dark-reqs.webp",
@@ -212,7 +212,7 @@
       "file": "assets/product/plugin/source.json",
       "source": "website/public/product-preview/source.json",
       "bytes": 817,
-      "sha256": "b07189f287621beed7e16b6ece4044dfd74e76048aeac507a3bfe8baaddeab59"
+      "sha256": "2c2861d62bf05b28098e1c4e8de4f68c1c6c790cbd4bab649f8be488ebfe92fe"
     },
     {
       "file": "assets/product/store/source.json",

@@ -193,6 +193,246 @@ test('bookmark folders: migration, CRUD, search API and the shelf flow', async t
         assert.equal(report.emptyHasMore, false);
     });
 
+    await t.test('unfiled first load requests one 20-item page and appends on demand', async () => {
+        const report = await page.evaluate(async () => {
+            window.__bookmarkStore.clear();
+            const h = window.createBookmarkHarness('zh-CN');
+            const all = Array.from({ length: 60 }, (_, i) => ({
+                id: 'b' + (i + 1),
+                title: 'Bookmark ' + (i + 1),
+                excerpt: 'excerpt',
+                created_at: '2026-12-01T00:00:00Z',
+                bumped_at: '2026-12-02T00:00:00Z',
+                tags: []
+            }));
+            const requests = [];
+            h.activityMgr.getBookmarkCount = async () => all.length;
+            h.activityMgr.getBookmarks = async (pageNo, username, query) => {
+                requests.push({ pageNo, query });
+                return {
+                    bookmarks: all.slice(pageNo * 20, pageNo * 20 + 20),
+                    hasMore: pageNo < 2,
+                    page: pageNo
+                };
+            };
+            h.activityMgr.setPageState('bookmarks', h._normalizeBookmarkState({ view: 'list', folderId: 'unassigned' }));
+            const c = h._getBookmarkContentContainer();
+            await h._loadBookmarks(c);
+            const afterFirst = {
+                requests: requests.map(r => r.pageNo),
+                cards: c.querySelectorAll('.ldsp-bm-card').length,
+                footer: c.querySelector('.ldsp-bm-endnote')?.textContent,
+                loadmore: !!c.querySelector('.ldsp-bm-loadmore'),
+                hint: c.querySelector('.ldsp-bm-scrollhint')?.textContent,
+                page: h.activityMgr.getPageState('bookmarks').page,
+                all: h.activityMgr.getPageState('bookmarks').allItems.length
+            };
+            await h._loadMoreBookmarks(c);
+            const afterSecond = {
+                requests: requests.map(r => r.pageNo),
+                cards: c.querySelectorAll('.ldsp-bm-card').length,
+                footer: c.querySelector('.ldsp-bm-endnote')?.textContent
+            };
+            await h._loadMoreBookmarks(c);
+            const afterThird = {
+                requests: requests.map(r => r.pageNo),
+                cards: c.querySelectorAll('.ldsp-bm-card').length,
+                footer: c.querySelector('.ldsp-bm-endnote')?.textContent,
+                loadmore: !!c.querySelector('.ldsp-bm-loadmore'),
+                hint: !!c.querySelector('.ldsp-bm-scrollhint')
+            };
+            return { afterFirst, afterSecond, afterThird };
+        });
+        assert.deepEqual(report.afterFirst.requests, [0]);
+        assert.equal(report.afterFirst.cards, 20);
+        assert.equal(report.afterFirst.footer, '已显示 20 / 60 条');
+        assert.equal(report.afterFirst.loadmore, true);
+        assert.match(report.afterFirst.hint, /向下滚动/);
+        assert.equal(report.afterFirst.page, 1);
+        assert.equal(report.afterFirst.all, 20);
+        assert.deepEqual(report.afterSecond.requests, [0, 1]);
+        assert.equal(report.afterSecond.cards, 40);
+        assert.equal(report.afterSecond.footer, '已显示 40 / 60 条');
+        assert.deepEqual(report.afterThird.requests, [0, 1, 2]);
+        assert.equal(report.afterThird.cards, 60);
+        assert.equal(report.afterThird.footer, '已显示 60 / 60 条');
+        assert.equal(report.afterThird.loadmore, false);
+        assert.equal(report.afterThird.hint, false);
+    });
+
+    await t.test('filtered folder scans up to three source pages per load and stops at its local count', async () => {
+        const report = await page.evaluate(async () => {
+            window.__bookmarkStore.clear();
+            const h = window.createBookmarkHarness('zh-CN');
+            const all = Array.from({ length: 120 }, (_, i) => ({
+                id: 'b' + (i + 1),
+                title: 'Bookmark ' + (i + 1),
+                excerpt: 'excerpt',
+                created_at: '2026-12-01T00:00:00Z',
+                bumped_at: '2026-12-02T00:00:00Z',
+                tags: []
+            }));
+            h._saveBookmarkFolders('alice', {
+                version: 2,
+                folders: [{ id: 'f1', name: 'Alpha', createdAt: 1 }],
+                items: { b65: 'f1', b70: 'f1', b95: 'f1' }
+            });
+            const requests = [];
+            h.activityMgr.getBookmarkCount = async () => all.length;
+            h.activityMgr.getBookmarks = async pageNo => {
+                requests.push(pageNo);
+                return {
+                    bookmarks: all.slice(pageNo * 20, pageNo * 20 + 20),
+                    hasMore: pageNo < 5,
+                    page: pageNo
+                };
+            };
+            h.activityMgr.setPageState('bookmarks', h._normalizeBookmarkState({ view: 'list', folderId: 'f1' }));
+            const c = h._getBookmarkContentContainer();
+            await h._loadBookmarks(c);
+            const pending = {
+                requests: requests.slice(),
+                cards: c.querySelectorAll('.ldsp-bm-card').length,
+                pending: !!c.querySelector('.ldsp-bm-pending'),
+                pendingText: c.querySelector('.ldsp-bm-pending .ldsp-bm-empty-text')?.textContent,
+                footer: c.querySelector('.ldsp-bm-endnote')?.textContent,
+                loadmore: !!c.querySelector('.ldsp-bm-loadmore')
+            };
+            await h._loadMoreBookmarks(c);
+            const partial = {
+                requests: requests.slice(),
+                cards: c.querySelectorAll('.ldsp-bm-card').length,
+                pending: !!c.querySelector('.ldsp-bm-pending'),
+                footer: c.querySelector('.ldsp-bm-endnote')?.textContent,
+                loadmore: !!c.querySelector('.ldsp-bm-loadmore')
+            };
+            await h._loadMoreBookmarks(c);
+            const state = h.activityMgr.getPageState('bookmarks');
+            const complete = {
+                requests: requests.slice(),
+                cards: c.querySelectorAll('.ldsp-bm-card').length,
+                footer: c.querySelector('.ldsp-bm-endnote')?.textContent,
+                loadmore: !!c.querySelector('.ldsp-bm-loadmore'),
+                derivedHasMore: h._hasMoreBookmarkItems(state, h._getBookmarkFolders(), 3),
+                serverHasMore: state.hasMore
+            };
+            return { pending, partial, complete };
+        });
+        assert.deepEqual(report.pending.requests, [0, 1, 2]);
+        assert.equal(report.pending.cards, 0);
+        assert.equal(report.pending.pending, true);
+        assert.match(report.pending.pendingText, /60/);
+        assert.equal(report.pending.footer, '已显示 0 / 3 条');
+        assert.equal(report.pending.loadmore, true);
+        assert.deepEqual(report.partial.requests, [0, 1, 2, 3]);
+        assert.equal(report.partial.cards, 2);
+        assert.equal(report.partial.pending, false);
+        assert.equal(report.partial.footer, '已显示 2 / 3 条');
+        assert.equal(report.partial.loadmore, true);
+        assert.deepEqual(report.complete.requests, [0, 1, 2, 3, 4]);
+        assert.equal(report.complete.cards, 3);
+        assert.equal(report.complete.footer, '已显示 3 / 3 条');
+        assert.equal(report.complete.loadmore, false);
+        assert.equal(report.complete.derivedHasMore, false);
+        assert.equal(report.complete.serverHasMore, true);
+    });
+
+    await t.test('search results keep q across pages and show a partial count', async () => {
+        const report = await page.evaluate(async () => {
+            window.__bookmarkStore.clear();
+            const h = window.createBookmarkHarness('zh-CN');
+            const all = Array.from({ length: 25 }, (_, i) => ({
+                id: 'b' + (i + 1),
+                title: 'Nginx ' + (i + 1),
+                excerpt: 'excerpt',
+                created_at: '2026-12-01T00:00:00Z',
+                bumped_at: '2026-12-02T00:00:00Z',
+                tags: []
+            }));
+            const requests = [];
+            h.activityMgr.getBookmarkCount = async () => 378;
+            h.activityMgr.getBookmarks = async (pageNo, username, query) => {
+                requests.push({ pageNo, query });
+                return {
+                    bookmarks: all.slice(pageNo * 20, pageNo * 20 + 20),
+                    hasMore: pageNo < 1,
+                    page: pageNo
+                };
+            };
+            h.activityMgr.setPageState('bookmarks', h._normalizeBookmarkState({
+                view: 'list', search: 'nginx', searchDraft: 'nginx'
+            }));
+            const c = h._getBookmarkContentContainer();
+            await h._loadBookmarks(c);
+            const first = {
+                requests: requests.slice(),
+                cards: c.querySelectorAll('.ldsp-bm-card').length,
+                count: c.querySelector('.ldsp-bm-countpill')?.textContent,
+                banner: c.querySelector('.ldsp-bm-searchbanner')?.textContent.replace(/\s+/g, ' ').trim()
+            };
+            await h._loadMoreBookmarks(c);
+            return {
+                first,
+                after: {
+                    requests: requests.slice(),
+                    cards: c.querySelectorAll('.ldsp-bm-card').length,
+                    count: c.querySelector('.ldsp-bm-countpill')?.textContent,
+                    loadmore: !!c.querySelector('.ldsp-bm-loadmore')
+                }
+            };
+        });
+        assert.deepEqual(report.first.requests, [{ pageNo: 0, query: 'nginx' }]);
+        assert.equal(report.first.cards, 20);
+        assert.equal(report.first.count, '20+ 条');
+        assert.match(report.first.banner, /已显示 20 条/);
+        assert.deepEqual(report.after.requests, [
+            { pageNo: 0, query: 'nginx' },
+            { pageNo: 1, query: 'nginx' }
+        ]);
+        assert.equal(report.after.cards, 25);
+        assert.equal(report.after.count, '25 条');
+        assert.equal(report.after.loadmore, false);
+    });
+
+    await t.test('export fetches remaining pages only when the user asks to export', async () => {
+        const report = await page.evaluate(async () => {
+            window.__bookmarkStore.clear();
+            const h = window.createBookmarkHarness('zh-CN');
+            const all = Array.from({ length: 45 }, (_, i) => ({
+                id: 'b' + (i + 1),
+                title: 'Bookmark ' + (i + 1),
+                excerpt: 'excerpt',
+                created_at: '2026-12-01T00:00:00Z',
+                bumped_at: '2026-12-02T00:00:00Z',
+                tags: []
+            }));
+            const requests = [];
+            h.activityMgr.getBookmarkCount = async () => all.length;
+            h.activityMgr.getBookmarks = async pageNo => {
+                requests.push(pageNo);
+                return {
+                    bookmarks: all.slice(pageNo * 20, pageNo * 20 + 20),
+                    hasMore: pageNo < 2,
+                    page: pageNo
+                };
+            };
+            h.activityMgr.setPageState('bookmarks', h._normalizeBookmarkState({ view: 'list', folderId: 'all' }));
+            const c = h._getBookmarkContentContainer();
+            await h._loadBookmarks(c);
+            const before = { requests: requests.slice(), cards: c.querySelectorAll('.ldsp-bm-card').length };
+            let exported = null;
+            h._exportBookmarks = (items, format) => {
+                exported = { count: items.length, format };
+            };
+            await h._exportBookmarkFolder('json');
+            return { before, requests: requests.slice(), exported };
+        });
+        assert.deepEqual(report.before.requests, [0]);
+        assert.equal(report.before.cards, 20);
+        assert.deepEqual(report.requests, [0, 1, 2]);
+        assert.deepEqual(report.exported, { count: 45, format: 'json' });
+    });
+
     await t.test('shelf overview: open folder, move to another folder, undo, create-and-move in the sheet', async () => {
         const report = await page.evaluate(async () => {
             window.__bookmarkStore.clear();
