@@ -1003,11 +1003,11 @@
     "activity.folders.exportFolder": "1805a327ddc32caa",
     "activity.folders.deleteFolder": "43b4b48e19a2a843",
     "activity.folders.deleteFolderHint": "493d132439a31faa",
-    "activity.folders.folderMenuMeta": "a5c2988927a6fab8",
+    "activity.folders.folderMenuMeta": "efd17d888fd8cefe",
     "activity.folders.exportSheetTitle": "06511a1f2d4a4b27",
     "activity.folders.exportSheetHint": "e23e4818e4a4fbb8",
     "activity.folders.newFolderTitle": "551d684576153ae0",
-    "activity.folders.newFolderHint": "a2e791aa70f7b1c8",
+    "activity.folders.newFolderHint": "9081b7419442542f",
     "activity.folders.renameFolderTitle": "cc191a69ab04c853",
     "activity.folders.save": "15283f760fdedfdc",
     "activity.folders.createFolder": "798fa0b6e039ddcf",
@@ -1023,7 +1023,7 @@
     "activity.folders.deleteFolderConfirm": "3c64d6ddaa44034b",
     "activity.folders.deleteFolderTitle": "30f1b6b982c3732b",
     "activity.folders.deleteFolderOk": "45d4ba78fe566dfb",
-    "activity.folders.cancelConfirm": "0cb4b7b332cd93b9",
+    "activity.folders.cancelConfirm": "71743596641fdebd",
     "activity.folders.cancelTitle": "914c758bd006bed3",
     "activity.folders.cancelOk": "8925e670e36832dc",
     "activity.folders.cancelling": "e2a9f571e95289cb",
@@ -1034,6 +1034,13 @@
     "activity.folders.countBadgeMore": "da4d2f31fd327a23",
     "activity.folders.scanPendingTitle": "abe377ad672ae4dd",
     "activity.folders.scanPendingHint": "5067552681a60c35",
-    "activity.folders.exportPreparing": "0b150fd146b40cd1"
+    "activity.folders.exportPreparing": "0b150fd146b40cd1",
+    "activity.folders.allShort": "5630cab462433d52",
+    "activity.folders.foldersShort": "419b59f37bec16eb",
+    "activity.folders.syncSynced": "584fbbd718719a45",
+    "activity.folders.syncLocal": "385915c320b2079e",
+    "activity.folders.syncPending": "23443a120ae7a87a",
+    "activity.folders.syncFailed": "9fda1aa4fee7ac7a",
+    "activity.folders.syncStateLabel": "c00cecf08724bc65"
   }
 }

@@ -1,6 +1,6 @@
 {
   "capturedOn": "2026-12-25",
-  "sha256": "1c96293c1f721ae97763e375fc80ad7b456cd3d3247366e917c46fa03843a7d0",
+  "sha256": "417176059490d52d9618ab23e48771e0ab0b674b0349562fc270fce960a85ccf",
   "fixtureSha256": "c535b3b960a82580aac2564fc6f7a8e559b3b4b9353e91c85f743ea55bf89da4",
   "presentationRevision": "compact-380x660-incomplete-no-level-badge-settled-v1",
   "method": "Playwright Chromium rendering of original source UI with synthetic signed-in fixtures; 1440x900 desktop iframe at CSS scale 2, deviceScaleFactor 1; clipped to DOM panel bounds; external requests blocked",
@@ -18,26 +18,26 @@
   },
   "files": {
     "plugin-light-reqs.webp": {
-      "sha256": "3f93f816d66a74e30adaf45be5949952d643adb463017db709299d2538995dac",
-      "htmlSha256": "3affa6c73e89047d49561c9d64db2af12c407eeed0ba15dcb011de198460fd69",
+      "sha256": "583f8d12f281d70eb3cc763f1cb62ce8dafd18d5e643588d1f90cd55393508ad",
+      "htmlSha256": "95ff5f9bd9125fea29f4771159888c85f7f69df3e2f9419fa99569e4cc06f5b3",
       "width": 760,
       "height": 1202
     },
     "plugin-light-trends.webp": {
-      "sha256": "78db7790783e1056a83b6b5c14cc3611e3ed90dc790fa317c7890c78f9198d05",
-      "htmlSha256": "06aaf1acafa090d8ebd645f9241225b21bcf3c1ab32afb697d26b8fcf265ad1b",
+      "sha256": "7411c17edc9ce9c0e1929f49d3c6dd99af0a77552942f258a72c686ff1b92d7f",
+      "htmlSha256": "8c33b268e67ec984b4f973698f08f94d51dd83b9d0ee3e041077324fe96b89f1",
       "width": 760,
       "height": 1212
     },
     "plugin-dark-reqs.webp": {
-      "sha256": "1b9735fada9bb812b49675b77510a5557ad3c0b4719e6602fa31d2bbc8cdb89d",
-      "htmlSha256": "28197967df2c8354a42c3033cb0417a9d4f9569b9c093a580e65e8b91bac6bd5",
+      "sha256": "c676eef84ad922c48e14cc108acdbddf6633b4bd89c5b047c32be66bbe535067",
+      "htmlSha256": "55a707291065493fd5f0350f8d22f4f237ec72c742d2f66e6efd75d7a2b007fe",
       "width": 760,
       "height": 1202
     },
     "plugin-dark-trends.webp": {
-      "sha256": "1631cd7240da72637c4a21ffc52e764b53d875b3aa7bc47b8cc5f2ab7509cf61",
-      "htmlSha256": "6b951d5db9346ecfeb3ab943a53e1d5adff1a69a6445b059659753ab456eeaeb",
+      "sha256": "d25a14e977d79d879f972e986d3ea772fea17c27b7ec17750a54a2c10d426b75",
+      "htmlSha256": "1f9b66e4b43c6a866d340a82bb2710a50636f88f87d74f4714ef154134eff73e",
       "width": 760,
       "height": 1212
     }

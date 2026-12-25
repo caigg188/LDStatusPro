@@ -8,7 +8,7 @@
 
 > **Linux.do & IDCFlare Community Enhancement Tool** - Trust Level Tracking · Reading Stats · Cloud Sync · Leaderboard · LD Store Shortcut
 
-![Version](https://img.shields.io/badge/version-v3.9.0.16-blue)
+![Version](https://img.shields.io/badge/version-v3.9.0.17-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Tampermonkey](https://img.shields.io/badge/Tampermonkey-✓-brightgreen)
 ![Multi-Site](https://img.shields.io/badge/Multi--Site-✓-brightgreen)
@@ -18,11 +18,11 @@
 
 🌐 **[Website](https://ldspro.qzz.io/)** | 🏪 **[LD Store](https://ldcstore.com/)** | 📖 **[Userscript Guide](./DOCS.md)**
 
-The authoritative userscript version is the `@version` field in `LDStatusPro.user.js` (currently **v3.9.0.16**). `update_log.md` stops at v3.5.4.10; see the recent entries below and git history for later changes.
+The authoritative userscript version is the `@version` field in `LDStatusPro.user.js` (currently **v3.9.0.17**). `update_log.md` stops at v3.5.4.10; see the recent entries below and git history for later changes.
 
 [简体中文](./README.md) | **English** | [繁體中文](./README_TW.md)
 
-This English README is synchronized with the [Simplified Chinese README](./README.md) through v3.9.0.16. The linked userscript guide and design documents are in Chinese.
+This English README is synchronized with the [Simplified Chinese README](./README.md) through v3.9.0.17. The linked userscript guide and design documents are in Chinese.
 
 </div>
 
@@ -51,6 +51,7 @@ Thanks to [@lulavc7221](https://github.com/lulavc7221) for contributing English 
 - **Cross-browser Sync** - Chrome / Firefox / Edge / Safari
 - **Cross-device Sync** - Desktop / Laptop / Tablet / Mobile
 - **Smart Data Merge** - Auto keeps higher value per day
+- **Bookmark structure sync** - Folders and assignments across devices
 - **365-day History Recovery** - Auto restore on new devices
 - **Upgrade History Sync** - Supported for all user levels
 
@@ -121,7 +122,7 @@ Thanks to [@lulavc7221](https://github.com/lulavc7221) for contributing English 
 ### 📋 My Activity
 
 - **Reading History** - Quick review of browsed topics
-- **Bookmark folders** - Folder directory, create/rename/delete, move to…, undo, full search and paginated waterfall loading
+- **Bookmark folders** - Left folder rail + compact cards; create/rename/delete, move to…, undo, full search, paginated waterfall loading and cloud sync
 - **Reply Records** - View reply content and time
 - **Interactions** - View Discourse Reactions records
 - **Like History** - Review liked content
@@ -307,6 +308,13 @@ LDStatusPro/
 ---
 
 ## 📋 Changelog
+
+### v3.9.0.17
+
+- Bookmark folders now use a left vertical folder rail with compact cards on the right. The top title, description and large New folder button are gone; the list opens on All bookmarks, and switching folders never leaves the workspace.
+- Each bookmark now shows a cleaner title, excerpt, category, tags, folder and time. The rail remains on narrow screens and becomes a horizontal index strip when the panel gets tighter. The search input stays vertically centred under the forum's global input styles.
+- Bookmark folder structure joins cloud sync: folders, renames, deletions and assignments follow the account across devices. Signed-out users stay local-only. Data is isolated by site and account, and deletion tombstones stop older devices from resurrecting removed folders.
+- Bulk selection, select all, move, remove-from-forum and undo remain available; the selection toolbar stays fixed at the bottom of the panel.
 
 ### v3.9.0.16
 
@@ -516,6 +524,7 @@ Some Firefox users may experience OAuth login failures due to privacy settings (
 
 - Cloud sync uses a **keep higher value** merge strategy
 - For the same day, keeps the higher value between local and cloud
+- Bookmark structure merges by item update time; tombstones prevent old devices from restoring deleted folders
 - No recorded reading time will be lost
 </details>
 
