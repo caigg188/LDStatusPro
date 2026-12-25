@@ -182,37 +182,37 @@
       "file": "assets/product/plugin/capture.json",
       "source": "website/public/product-preview/capture.json",
       "bytes": 1850,
-      "sha256": "822dbab0042c645ca58f75a74b796fa9c0901f19d5ca2bbbbd15161d7cfb8ff9"
+      "sha256": "d12aeb79fd7c202a66db4e23549f15258a8cd3a2567f88ae13b3d40149dde41a"
     },
     {
       "file": "assets/product/plugin/plugin-dark-reqs.webp",
       "source": "website/public/product-preview/plugin-dark-reqs.webp",
-      "bytes": 65886,
-      "sha256": "1b9735fada9bb812b49675b77510a5557ad3c0b4719e6602fa31d2bbc8cdb89d"
+      "bytes": 65758,
+      "sha256": "c676eef84ad922c48e14cc108acdbddf6633b4bd89c5b047c32be66bbe535067"
     },
     {
       "file": "assets/product/plugin/plugin-dark-trends.webp",
       "source": "website/public/product-preview/plugin-dark-trends.webp",
-      "bytes": 66640,
-      "sha256": "1631cd7240da72637c4a21ffc52e764b53d875b3aa7bc47b8cc5f2ab7509cf61"
+      "bytes": 66516,
+      "sha256": "d25a14e977d79d879f972e986d3ea772fea17c27b7ec17750a54a2c10d426b75"
     },
     {
       "file": "assets/product/plugin/plugin-light-reqs.webp",
       "source": "website/public/product-preview/plugin-light-reqs.webp",
-      "bytes": 68968,
-      "sha256": "3f93f816d66a74e30adaf45be5949952d643adb463017db709299d2538995dac"
+      "bytes": 69018,
+      "sha256": "583f8d12f281d70eb3cc763f1cb62ce8dafd18d5e643588d1f90cd55393508ad"
     },
     {
       "file": "assets/product/plugin/plugin-light-trends.webp",
       "source": "website/public/product-preview/plugin-light-trends.webp",
-      "bytes": 69736,
-      "sha256": "78db7790783e1056a83b6b5c14cc3611e3ed90dc790fa317c7890c78f9198d05"
+      "bytes": 69620,
+      "sha256": "7411c17edc9ce9c0e1929f49d3c6dd99af0a77552942f258a72c686ff1b92d7f"
     },
     {
       "file": "assets/product/plugin/source.json",
       "source": "website/public/product-preview/source.json",
       "bytes": 817,
-      "sha256": "2c2861d62bf05b28098e1c4e8de4f68c1c6c790cbd4bab649f8be488ebfe92fe"
+      "sha256": "b37109b25e381903e9aa7fd37e7224d629a2137557876e3d419f054fa55bdeda"
     },
     {
       "file": "assets/product/store/source.json",

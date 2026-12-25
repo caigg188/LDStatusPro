@@ -89,6 +89,43 @@ test('bookmark folders: migration, CRUD, search API and the shelf flow', async t
     await page.unroute('**/*');
     await page.route('**/*', route => route.abort());
     await page.evaluate(buildBookmarkHarnessBundle());
+    await page.evaluate(() => {
+        window.__makeBookmarkSyncOauth = function(initial = {}) {
+            const server = {
+                revision: initial.revision || 0,
+                state: initial.state || null,
+                updatedAt: initial.updatedAt || 0
+            };
+            const calls = [];
+            const clone = value => value == null ? value : JSON.parse(JSON.stringify(value));
+            const oauth = {
+                isLoggedIn: () => true,
+                api: async (endpoint, options = {}) => {
+                    const method = (options.method || 'GET').toUpperCase();
+                    calls.push({ method, expectedRevision: options.body?.expectedRevision });
+                    if (endpoint !== '/api/bookmarks/sync') throw new Error('unexpected endpoint');
+                    if (method === 'GET') {
+                        return { success: true, data: { revision: server.revision, state: clone(server.state), updatedAt: server.updatedAt } };
+                    }
+                    if (method === 'PUT') {
+                        if (options.body?.expectedRevision !== server.revision) {
+                            const err = new Error('BOOKMARK_SYNC_CONFLICT');
+                            err.status = 409;
+                            err.code = 'BOOKMARK_SYNC_CONFLICT';
+                            err.details = { revision: server.revision, state: clone(server.state), updatedAt: server.updatedAt };
+                            throw err;
+                        }
+                        server.revision += 1;
+                        server.state = clone(options.body.state);
+                        server.updatedAt = Date.now();
+                        return { success: true, data: { revision: server.revision, updatedAt: server.updatedAt } };
+                    }
+                    throw new Error('unexpected method');
+                }
+            };
+            return { server, calls, oauth };
+        };
+    });
 
     await t.test('v1 groups migrate to stable folder ids and an empty group survives', async () => {
         const report = await page.evaluate(() => {
@@ -114,7 +151,7 @@ test('bookmark folders: migration, CRUD, search API and the shelf flow', async t
         });
         assert.deepEqual(report.names, ['beta', 'alpha', 'empty']);
         assert.deepEqual(report.itemFolders, { b1: 'alpha', b2: 'alpha', b3: 'beta' });
-        assert.equal(report.savedVersion, 2);
+        assert.equal(report.savedVersion, 3);
         assert.equal(report.savedFolders, 3);
         assert.deepEqual(report.savedItems, ['b1', 'b2', 'b3']);
         assert.ok(Object.values(report.counts).includes(2));
@@ -220,7 +257,7 @@ test('bookmark folders: migration, CRUD, search API and the shelf flow', async t
             await h._loadBookmarks(c);
             const afterFirst = {
                 requests: requests.map(r => r.pageNo),
-                cards: c.querySelectorAll('.ldsp-bm-card').length,
+                cards: c.querySelectorAll('.ldsp-bm-item').length,
                 footer: c.querySelector('.ldsp-bm-endnote')?.textContent,
                 loadmore: !!c.querySelector('.ldsp-bm-loadmore'),
                 hint: c.querySelector('.ldsp-bm-scrollhint')?.textContent,
@@ -230,13 +267,13 @@ test('bookmark folders: migration, CRUD, search API and the shelf flow', async t
             await h._loadMoreBookmarks(c);
             const afterSecond = {
                 requests: requests.map(r => r.pageNo),
-                cards: c.querySelectorAll('.ldsp-bm-card').length,
+                cards: c.querySelectorAll('.ldsp-bm-item').length,
                 footer: c.querySelector('.ldsp-bm-endnote')?.textContent
             };
             await h._loadMoreBookmarks(c);
             const afterThird = {
                 requests: requests.map(r => r.pageNo),
-                cards: c.querySelectorAll('.ldsp-bm-card').length,
+                cards: c.querySelectorAll('.ldsp-bm-item').length,
                 footer: c.querySelector('.ldsp-bm-endnote')?.textContent,
                 loadmore: !!c.querySelector('.ldsp-bm-loadmore'),
                 hint: !!c.querySelector('.ldsp-bm-scrollhint')
@@ -292,7 +329,7 @@ test('bookmark folders: migration, CRUD, search API and the shelf flow', async t
             await h._loadBookmarks(c);
             const pending = {
                 requests: requests.slice(),
-                cards: c.querySelectorAll('.ldsp-bm-card').length,
+                cards: c.querySelectorAll('.ldsp-bm-item').length,
                 pending: !!c.querySelector('.ldsp-bm-pending'),
                 pendingText: c.querySelector('.ldsp-bm-pending .ldsp-bm-empty-text')?.textContent,
                 footer: c.querySelector('.ldsp-bm-endnote')?.textContent,
@@ -301,7 +338,7 @@ test('bookmark folders: migration, CRUD, search API and the shelf flow', async t
             await h._loadMoreBookmarks(c);
             const partial = {
                 requests: requests.slice(),
-                cards: c.querySelectorAll('.ldsp-bm-card').length,
+                cards: c.querySelectorAll('.ldsp-bm-item').length,
                 pending: !!c.querySelector('.ldsp-bm-pending'),
                 footer: c.querySelector('.ldsp-bm-endnote')?.textContent,
                 loadmore: !!c.querySelector('.ldsp-bm-loadmore')
@@ -310,7 +347,7 @@ test('bookmark folders: migration, CRUD, search API and the shelf flow', async t
             const state = h.activityMgr.getPageState('bookmarks');
             const complete = {
                 requests: requests.slice(),
-                cards: c.querySelectorAll('.ldsp-bm-card').length,
+                cards: c.querySelectorAll('.ldsp-bm-item').length,
                 footer: c.querySelector('.ldsp-bm-endnote')?.textContent,
                 loadmore: !!c.querySelector('.ldsp-bm-loadmore'),
                 derivedHasMore: h._hasMoreBookmarkItems(state, h._getBookmarkFolders(), 3),
@@ -366,8 +403,8 @@ test('bookmark folders: migration, CRUD, search API and the shelf flow', async t
             await h._loadBookmarks(c);
             const first = {
                 requests: requests.slice(),
-                cards: c.querySelectorAll('.ldsp-bm-card').length,
-                count: c.querySelector('.ldsp-bm-countpill')?.textContent,
+                cards: c.querySelectorAll('.ldsp-bm-item').length,
+                count: c.querySelector('.ldsp-bm-searchbanner-meta span')?.textContent,
                 banner: c.querySelector('.ldsp-bm-searchbanner')?.textContent.replace(/\s+/g, ' ').trim()
             };
             await h._loadMoreBookmarks(c);
@@ -375,8 +412,8 @@ test('bookmark folders: migration, CRUD, search API and the shelf flow', async t
                 first,
                 after: {
                     requests: requests.slice(),
-                    cards: c.querySelectorAll('.ldsp-bm-card').length,
-                    count: c.querySelector('.ldsp-bm-countpill')?.textContent,
+                    cards: c.querySelectorAll('.ldsp-bm-item').length,
+                    count: c.querySelector('.ldsp-bm-searchbanner-meta span')?.textContent,
                     loadmore: !!c.querySelector('.ldsp-bm-loadmore')
                 }
             };
@@ -384,7 +421,7 @@ test('bookmark folders: migration, CRUD, search API and the shelf flow', async t
         assert.deepEqual(report.first.requests, [{ pageNo: 0, query: 'nginx' }]);
         assert.equal(report.first.cards, 20);
         assert.equal(report.first.count, '20+ 条');
-        assert.match(report.first.banner, /已显示 20 条/);
+        assert.match(report.first.banner, /20\+ 条/);
         assert.deepEqual(report.after.requests, [
             { pageNo: 0, query: 'nginx' },
             { pageNo: 1, query: 'nginx' }
@@ -419,7 +456,7 @@ test('bookmark folders: migration, CRUD, search API and the shelf flow', async t
             h.activityMgr.setPageState('bookmarks', h._normalizeBookmarkState({ view: 'list', folderId: 'all' }));
             const c = h._getBookmarkContentContainer();
             await h._loadBookmarks(c);
-            const before = { requests: requests.slice(), cards: c.querySelectorAll('.ldsp-bm-card').length };
+            const before = { requests: requests.slice(), cards: c.querySelectorAll('.ldsp-bm-item').length };
             let exported = null;
             h._exportBookmarks = (items, format) => {
                 exported = { count: items.length, format };
@@ -433,7 +470,7 @@ test('bookmark folders: migration, CRUD, search API and the shelf flow', async t
         assert.deepEqual(report.exported, { count: 45, format: 'json' });
     });
 
-    await t.test('shelf overview: open folder, move to another folder, undo, create-and-move in the sheet', async () => {
+    await t.test('bookmark workspace: rail switch, move to another folder, undo, create-and-move in the sheet', async () => {
         const report = await page.evaluate(async () => {
             window.__bookmarkStore.clear();
             const h = window.createBookmarkHarness('zh-CN');
@@ -450,35 +487,37 @@ test('bookmark folders: migration, CRUD, search API and the shelf flow', async t
             ];
             h.activityMgr.getBookmarkCount = async () => items.length;
             h.activityMgr.getBookmarks = async page => ({ bookmarks: items, hasMore: false, page });
-            h.activityMgr.setPageState('bookmarks', h._normalizeBookmarkState({ view: 'folders' }));
+            h.activityMgr.setPageState('bookmarks', h._normalizeBookmarkState({}));
             const container = h._getBookmarkContentContainer();
             await h._loadBookmarks(container);
-            const overview = {
-                folderRows: container.querySelectorAll('.ldsp-bm-folder-row').length,
-                total: container.querySelector('.ldsp-bm-quick-all .ldsp-bm-quickcount')?.textContent,
+            const workspace = {
+                folderRows: container.querySelectorAll('.ldsp-bm-rail-folder').length,
+                total: container.querySelector('.ldsp-bm-rail-all .ldsp-bm-rail-count')?.textContent,
+                cards: container.querySelectorAll('.ldsp-bm-item').length,
                 text: container.textContent.includes('Alpha')
             };
-            await h._handleBookmarkAction(container.querySelector('.ldsp-bm-folder-row[data-bm-folder="f1"]'));
+            await h._handleBookmarkAction(container.querySelector('.ldsp-bm-rail-folder[data-bm-folder="f1"]'));
             const list = {
-                cards: container.querySelectorAll('.ldsp-bm-card').length,
-                title: container.querySelector('.ldsp-bm-detailname')?.textContent.trim()
+                cards: container.querySelectorAll('.ldsp-bm-item').length,
+                title: container.querySelector('.ldsp-bm-sr-only')?.textContent.trim(),
+                active: container.querySelector('.ldsp-bm-rail-folder.is-active')?.dataset.bmFolder
             };
-            await h._handleBookmarkAction(container.querySelector('.ldsp-bm-card [data-bm-act="move-one"]'));
+            await h._handleBookmarkAction(container.querySelector('.ldsp-bm-item [data-bm-act="move-one"]'));
             const sheetOpened = !!document.querySelector('.ldsp-bm-overlay .ldsp-bm-sheet');
             await h._handleBookmarkAction(document.querySelector('.ldsp-bm-overlay [data-bm-folder="f2"]'));
             const afterMove = {
                 target: h._getBookmarkFolders('alice').items.b1,
-                cards: container.querySelectorAll('.ldsp-bm-card').length,
+                cards: container.querySelectorAll('.ldsp-bm-item').length,
                 undo: !!document.querySelector('.ldsp-bm-toast-undo')
             };
             document.querySelector('.ldsp-bm-toast-undo').click();
             await new Promise(resolve => setTimeout(resolve, 20));
             const afterUndo = {
                 source: h._getBookmarkFolders('alice').items.b1,
-                cards: container.querySelectorAll('.ldsp-bm-card').length
+                cards: container.querySelectorAll('.ldsp-bm-item').length
             };
 
-            await h._handleBookmarkAction(container.querySelector('.ldsp-bm-card [data-bm-act="move-one"]'));
+            await h._handleBookmarkAction(container.querySelector('.ldsp-bm-item [data-bm-act="move-one"]'));
             await h._handleBookmarkAction(document.querySelector('[data-bm-act="sheet-new-folder"]'));
             const input = document.querySelector('.ldsp-bm-newfolder-input');
             input.value = 'Gamma';
@@ -486,11 +525,12 @@ test('bookmark folders: migration, CRUD, search API and the shelf flow', async t
             const foldersAfterCreate = h._getBookmarkFolders('alice');
             const gamma = foldersAfterCreate.folders.find(f => f.name === 'Gamma');
             const createdAndMoved = { gamma: !!gamma, placed: gamma ? foldersAfterCreate.items.b1 === gamma.id : false };
-            return { overview, list, sheetOpened, afterMove, afterUndo, createdAndMoved };
+            return { workspace, list, sheetOpened, afterMove, afterUndo, createdAndMoved };
         });
-        assert.deepEqual(report.overview, { folderRows: 2, total: '4', text: true });
+        assert.deepEqual(report.workspace, { folderRows: 2, total: '4', cards: 4, text: true });
         assert.equal(report.list.cards, 3);
         assert.match(report.list.title, /Alpha/);
+        assert.equal(report.list.active, 'f1');
         assert.equal(report.sheetOpened, true);
         assert.equal(report.afterMove.target, 'f2');
         assert.equal(report.afterMove.cards, 2);
@@ -527,16 +567,16 @@ test('bookmark folders: migration, CRUD, search API and the shelf flow', async t
                 items: data.items,
                 view: state.view,
                 folderId: state.folderId,
-                htmlHasOverview: h._getBookmarkContentContainer().querySelector('.ldsp-bm-overview') !== null
+                htmlHasWorkspace: h._getBookmarkContentContainer().querySelector('.ldsp-bm-workspace') !== null
             };
         });
         assert.equal(report.confirms, 1);
         assert.equal(report.deletedOnForum, 0);
         assert.deepEqual(report.folders, []);
         assert.deepEqual(report.items, {});
-        assert.equal(report.view, 'folders');
+        assert.equal(report.view, 'list');
         assert.equal(report.folderId, 'all');
-        assert.equal(report.htmlHasOverview, true);
+        assert.equal(report.htmlHasWorkspace, true);
     });
 
     await t.test('English overview and list leave no CJK copy and the select bar follows state', async () => {
@@ -554,11 +594,11 @@ test('bookmark folders: migration, CRUD, search API and the shelf flow', async t
                 { id: 'b2', title: 'Two', created_at: '2026-12-01T00:00:00Z', bumped_at: '2026-12-02T00:00:00Z', excerpt: '', tags: [] }
             ];
             h.activityMgr.getBookmarks = async page => ({ bookmarks: items, hasMore: false, page });
-            h.activityMgr.setPageState('bookmarks', h._normalizeBookmarkState({ view: 'folders' }));
+            h.activityMgr.setPageState('bookmarks', h._normalizeBookmarkState({}));
             const container = h._getBookmarkContentContainer();
             await h._loadBookmarks(container);
             const overviewHtml = container.innerHTML;
-            await h._handleBookmarkAction(container.querySelector('.ldsp-bm-folder-row[data-bm-folder="f1"]'));
+            await h._handleBookmarkAction(container.querySelector('.ldsp-bm-rail-folder[data-bm-folder="f1"]'));
             await h._handleBookmarkAction(container.querySelector('[data-bm-act="toggle-select"]'));
             await h._handleBookmarkAction(container.querySelector('[data-bm-act="toggle-item"]'));
             const listHtml = container.innerHTML;
@@ -576,5 +616,215 @@ test('bookmark folders: migration, CRUD, search API and the shelf flow', async t
         assert.equal(report.selectBar, true);
         assert.match(report.selectedText, /Selected 1/);
         assert.equal(report.hasMove, true);
+    });
+
+    await t.test('bookmark folder sync uploads local structure and tombstones deletions across devices', async () => {
+        const report = await page.evaluate(async () => {
+            window.__bookmarkStore.clear();
+            const h = window.createBookmarkHarness('zh-CN');
+            const mock = window.__makeBookmarkSyncOauth();
+            h.oauth = mock.oauth;
+            window.__bookmarkStore.set(h._getBookmarkFoldersKey('alice'), {
+                version: 2,
+                folders: [{ id: 'f1', name: 'Alpha', createdAt: 1 }],
+                items: { b1: 'f1' }
+            });
+
+            const firstOk = await h._syncBookmarkFolders({ force: true });
+            const afterFirst = {
+                revision: mock.server.revision,
+                folders: mock.server.state?.folders.map(folder => folder.name),
+                items: mock.server.state?.items,
+                syncState: h._getBookmarkSyncState(),
+                meta: h._getBookmarkSyncMeta('alice')
+            };
+
+            window.__bookmarkStore.clear();
+            const h2 = window.createBookmarkHarness('zh-CN');
+            h2.oauth = mock.oauth;
+            const secondOk = await h2._syncBookmarkFolders({ force: true });
+            const h2data = h2._getBookmarkFolders('alice');
+            const afterSecond = {
+                folders: h2data.folders.map(folder => folder.name),
+                items: h2data.items,
+                version: h2data.version
+            };
+
+            await new Promise(resolve => setTimeout(resolve, 5));
+            const renamed = h2._renameBookmarkFolder('f1', 'Alpha 2');
+            clearTimeout(h2._bookmarkSyncTimer);
+            const renameOk = await h2._syncBookmarkFolders({ force: true });
+            const serverAfterRename = JSON.parse(JSON.stringify(mock.server.state));
+            const staleLocal = JSON.parse(JSON.stringify(window.__bookmarkStore.get(h2._getBookmarkFoldersKey('alice'))));
+
+            await new Promise(resolve => setTimeout(resolve, 5));
+            const removed = h2._deleteBookmarkFolder('f1');
+            clearTimeout(h2._bookmarkSyncTimer);
+            const deleteOk = await h2._syncBookmarkFolders({ force: true });
+            const serverAfterDelete = JSON.parse(JSON.stringify(mock.server.state));
+
+            window.__bookmarkStore.clear();
+            const h3 = window.createBookmarkHarness('zh-CN');
+            h3.oauth = mock.oauth;
+            window.__bookmarkStore.set(h3._getBookmarkFoldersKey('alice'), staleLocal);
+            const staleOk = await h3._syncBookmarkFolders({ force: true });
+            const staleData = h3._getBookmarkFolders('alice');
+            return {
+                firstOk, afterFirst, secondOk, afterSecond,
+                renamed, renameOk, removed, deleteOk,
+                serverAfterRename, serverAfterDelete,
+                staleOk, staleFolders: staleData.folders.length, staleItems: staleData.items,
+                serverFolders: mock.server.state.folders.length
+            };
+        });
+        assert.equal(report.firstOk, true);
+        assert.equal(report.afterFirst.revision, 1);
+        assert.deepEqual(report.afterFirst.folders, ['Alpha']);
+        assert.deepEqual(report.afterFirst.items, { b1: 'f1' });
+        assert.equal(report.afterFirst.syncState, 'synced');
+        assert.equal(report.afterFirst.meta.revision, 1);
+        assert.equal(report.secondOk, true);
+        assert.deepEqual(report.afterSecond.folders, ['Alpha']);
+        assert.deepEqual(report.afterSecond.items, { b1: 'f1' });
+        assert.equal(report.afterSecond.version, 3);
+        assert.equal(report.renamed.ok, true);
+        assert.equal(report.renameOk, true);
+        assert.equal(report.serverAfterRename.folders[0].name, 'Alpha 2');
+        assert.equal(report.removed, 1);
+        assert.equal(report.deleteOk, true);
+        assert.equal(report.serverAfterDelete.folders.length, 0);
+        assert.deepEqual(report.serverAfterDelete.items, {});
+        assert.ok(report.serverAfterDelete.deletedFolders.f1 > 0);
+        assert.ok(report.serverAfterDelete.deletedItems.b1 > 0);
+        assert.equal(report.staleOk, true);
+        assert.equal(report.staleFolders, 0);
+        assert.deepEqual(report.staleItems, {});
+        assert.equal(report.serverFolders, 0);
+    });
+
+    await t.test('bookmark folder sync retries a revision conflict and merges the newer remote state', async () => {
+        const report = await page.evaluate(async () => {
+            window.__bookmarkStore.clear();
+            const h = window.createBookmarkHarness('zh-CN');
+            const clone = value => JSON.parse(JSON.stringify(value));
+            const remote1 = {
+                version: 3,
+                folders: [
+                    { id: 'f1', name: 'Alpha', createdAt: 1, updatedAt: 10 },
+                    { id: 'f2', name: 'Remote', createdAt: 2, updatedAt: 10 }
+                ],
+                items: { b1: 'f1', b2: 'f2' },
+                deletedFolders: {},
+                itemUpdatedAt: { b1: 10, b2: 20 },
+                deletedItems: {},
+                updatedAt: 20
+            };
+            const remote2 = {
+                version: 3,
+                folders: [
+                    { id: 'f1', name: 'Remote Rename', createdAt: 1, updatedAt: 25 },
+                    { id: 'f2', name: 'Remote', createdAt: 2, updatedAt: 10 },
+                    { id: 'f4', name: 'New Remote', createdAt: 4, updatedAt: 25 }
+                ],
+                items: { b1: 'f1', b2: 'f2', b4: 'f4' },
+                deletedFolders: {},
+                itemUpdatedAt: { b1: 25, b2: 20, b4: 25 },
+                deletedItems: {},
+                updatedAt: 25
+            };
+            const local = {
+                version: 3,
+                folders: [
+                    { id: 'f1', name: 'Alpha', createdAt: 1, updatedAt: 10 },
+                    { id: 'f3', name: 'Local', createdAt: 3, updatedAt: 30 }
+                ],
+                items: { b1: 'f1', b3: 'f3' },
+                deletedFolders: {},
+                itemUpdatedAt: { b1: 10, b3: 30 },
+                deletedItems: {},
+                updatedAt: 30
+            };
+            window.__bookmarkStore.set(h._getBookmarkFoldersKey('alice'), local);
+            let server = { revision: 1, state: remote1, updatedAt: 20 };
+            const calls = [];
+            h.oauth = {
+                isLoggedIn: () => true,
+                api: async (endpoint, options = {}) => {
+                    const method = (options.method || 'GET').toUpperCase();
+                    calls.push(method + ':' + String(options.body?.expectedRevision));
+                    if (method === 'GET') {
+                        return { success: true, data: { revision: server.revision, state: clone(server.state), updatedAt: server.updatedAt } };
+                    }
+                    if (method === 'PUT' && options.body?.expectedRevision === 1) {
+                        server = { revision: 2, state: remote2, updatedAt: 25 };
+                        const err = new Error('BOOKMARK_SYNC_CONFLICT');
+                        err.status = 409;
+                        err.code = 'BOOKMARK_SYNC_CONFLICT';
+                        err.details = { revision: 2, state: clone(remote2), updatedAt: 25 };
+                        throw err;
+                    }
+                    if (method === 'PUT' && options.body?.expectedRevision === 2) {
+                        server = { revision: 3, state: clone(options.body.state), updatedAt: 30 };
+                        return { success: true, data: { revision: 3, updatedAt: 30 } };
+                    }
+                    throw new Error('unexpected sync call');
+                }
+            };
+            const ok = await h._syncBookmarkFolders({ force: true });
+            const data = h._getBookmarkFolders('alice');
+            return {
+                ok,
+                calls,
+                revision: h._getBookmarkSyncMeta('alice')?.revision,
+                folders: data.folders.map(folder => folder.name),
+                items: data.items,
+                serverRevision: server.revision,
+                serverFolders: server.state.folders.map(folder => folder.name),
+                error: h._bookmarkSyncError
+            };
+        });
+        assert.equal(report.ok, true);
+        assert.deepEqual(report.calls, ['GET:undefined', 'PUT:1', 'PUT:2']);
+        assert.equal(report.revision, 3);
+        assert.deepEqual(report.folders, ['Remote Rename', 'Remote', 'Local', 'New Remote']);
+        assert.deepEqual(report.items, { b1: 'f1', b2: 'f2', b3: 'f3', b4: 'f4' });
+        assert.equal(report.serverRevision, 3);
+        assert.deepEqual(report.serverFolders, ['Remote Rename', 'Remote', 'Local', 'New Remote']);
+        assert.equal(report.error, false);
+    });
+
+    await t.test('search input stays vertically centered when forum input styles add margin and padding', async () => {
+        const report = await page.evaluate(async () => {
+            window.__bookmarkStore.clear();
+            Styles.inject();
+            const h = window.createBookmarkHarness('zh-CN');
+            const style = document.createElement('style');
+            style.id = 'qa-forum-input-style';
+            style.textContent = 'input[type="search"]{margin:0 0 9px;padding:6.25px 8.125px;appearance:none;}';
+            document.head.appendChild(style);
+            h.activityMgr.getBookmarkCount = async () => 1;
+            h.activityMgr.getBookmarks = async page => ({
+                bookmarks: [{ id: 'b1', title: 'One', created_at: '2026-12-01T00:00:00Z', bumped_at: '2026-12-02T00:00:00Z', excerpt: '', tags: [] }],
+                hasMore: false,
+                page
+            });
+            h.activityMgr.setPageState('bookmarks', h._normalizeBookmarkState({}));
+            const container = h._getBookmarkContentContainer();
+            await h._loadBookmarks(container);
+            const box = container.querySelector('.ldsp-bm-search').getBoundingClientRect();
+            const input = container.querySelector('.ldsp-bm-search-input').getBoundingClientRect();
+            const computed = getComputedStyle(container.querySelector('.ldsp-bm-search-input'));
+            style.remove();
+            return {
+                topGap: input.top - box.top,
+                bottomGap: box.bottom - input.bottom,
+                marginBottom: computed.marginBottom,
+                paddingTop: computed.paddingTop
+            };
+        });
+        assert.ok(Math.abs(report.topGap - report.bottomGap) < 0.5);
+        assert.ok(report.topGap > 0 && report.topGap < 2);
+        assert.equal(report.marginBottom, '0px');
+        assert.equal(report.paddingTop, '0px');
     });
 });

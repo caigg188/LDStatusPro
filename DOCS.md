@@ -237,6 +237,15 @@ function getLevel(todayMinutes) {
 2. 再将本地数据上传到云端
 3. 同步完成后显示提示
 
+### 收藏夹结构同步
+
+收藏夹不另设账号：登录云同步后，文件夹列表和 `bookmarkId → folderId` 归属会随同一 OAuth 账户同步到其他设备，**不保存帖子正文**。数据按 `site + user` 隔离。
+
+- `GET /api/bookmarks/sync` 返回 `{ revision, state, updatedAt }`。
+- `PUT /api/bookmarks/sync` 提交 `{ expectedRevision, state }`；revision 冲突返回 409 和服务器状态，客户端合并后重试。
+- 合并按文件夹 / 条目的更新时间取较新值；删除的文件夹与归属用墓碑记录，旧设备不会把已删收藏夹复活。
+- 登录后打开收藏夹、手动云同步或收藏夹改动后（防抖）会同步；侧栏底部显示「已同步 / 仅本机 / 同步中… / 同步失败」。未登录或请求失败时继续使用本地收藏夹。
+
 ---
 
 ## 排行榜系统
