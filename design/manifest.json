@@ -181,38 +181,38 @@
     {
       "file": "assets/product/plugin/capture.json",
       "source": "website/public/product-preview/capture.json",
-      "bytes": 1858,
-      "sha256": "b68ed0e92525d1a74c000327ecb889023fbcd6851bde868c2ccf599ff57d14f7"
+      "bytes": 1850,
+      "sha256": "1884080875590d7d8a5324b9c92d52257273f6087397b23bfa697c19d03a199c"
     },
     {
       "file": "assets/product/plugin/plugin-dark-reqs.webp",
       "source": "website/public/product-preview/plugin-dark-reqs.webp",
-      "bytes": 70014,
-      "sha256": "6e55f23eeec31a89df2dca79a92ffa25aa856282cd184c8846f70b22963f5d0c"
+      "bytes": 65886,
+      "sha256": "1b9735fada9bb812b49675b77510a5557ad3c0b4719e6602fa31d2bbc8cdb89d"
     },
     {
       "file": "assets/product/plugin/plugin-dark-trends.webp",
       "source": "website/public/product-preview/plugin-dark-trends.webp",
-      "bytes": 70636,
-      "sha256": "0243958e7b5b1ef618a93941080ebd62910c67b57e9799c9be4ff00ddbe1a9f2"
+      "bytes": 66640,
+      "sha256": "1631cd7240da72637c4a21ffc52e764b53d875b3aa7bc47b8cc5f2ab7509cf61"
     },
     {
       "file": "assets/product/plugin/plugin-light-reqs.webp",
       "source": "website/public/product-preview/plugin-light-reqs.webp",
-      "bytes": 70428,
-      "sha256": "58b960e049df18b897a355aeef163cd232b14e7cf9534a0c8990c7e02032df97"
+      "bytes": 68968,
+      "sha256": "3f93f816d66a74e30adaf45be5949952d643adb463017db709299d2538995dac"
     },
     {
       "file": "assets/product/plugin/plugin-light-trends.webp",
       "source": "website/public/product-preview/plugin-light-trends.webp",
-      "bytes": 73880,
-      "sha256": "7c28a4ec28b0d7012ab467c5a80fd0ed3b1c7f95ade6bae859901c8d784802a9"
+      "bytes": 69736,
+      "sha256": "78db7790783e1056a83b6b5c14cc3611e3ed90dc790fa317c7890c78f9198d05"
     },
     {
       "file": "assets/product/plugin/source.json",
       "source": "website/public/product-preview/source.json",
       "bytes": 817,
-      "sha256": "fdd2af4264b4a4916673e2aec91e6a9f33cf0b2ad5ed07abe4611ebab7b5815d"
+      "sha256": "b07189f287621beed7e16b6ece4044dfd74e76048aeac507a3bfe8baaddeab59"
     },
     {
       "file": "assets/product/store/source.json",

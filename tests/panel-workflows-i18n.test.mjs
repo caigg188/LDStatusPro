@@ -156,7 +156,7 @@ test('follow, tickets, activity and LDC/CDK structural labels render in both loc
             const cdkTitle = h.cdk.overlay.querySelector('.ldsp-cdk-title').textContent.trim();
             const cdkTabs = [...h.cdk.overlay.querySelectorAll('.ldsp-cdk-tab')].map(el => el.textContent.trim());
             const topicToolbar = h.rendererInstance.renderTopicListWithSearch([], false, '', 20, 0);
-            const bookmarkToolbar = h.rendererInstance.renderBookmarkListWithSearch([], false, '', 20, 0, {});
+            const bookmarkToolbar = h.rendererInstance.renderBookmarkList({ titleText: I18n.t('activity.folders.title'), countText: '0' });
             const residualCjk = [];
             for (const [surface, html] of Object.entries({ topicToolbar, bookmarkToolbar, ldcFilterHtml })) {
                 const tmp = document.createElement('div');

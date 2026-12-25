@@ -8,7 +8,7 @@
 
 > **Linux.do & IDCFlare 社区增强工具** - 信任级别追踪 · 阅读统计 · 云同步 · 排行榜 · LD 士多入口
 
-![Version](https://img.shields.io/badge/version-v3.9.0.15-blue)
+![Version](https://img.shields.io/badge/version-v3.9.0.16-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Tampermonkey](https://img.shields.io/badge/Tampermonkey-✓-brightgreen)
 ![Multi-Site](https://img.shields.io/badge/Multi--Site-✓-brightgreen)
@@ -18,7 +18,7 @@
 
 🌐 **[官网](https://ldspro.qzz.io/)** | 🏪 **[LD 士多](https://ldcstore.com/)** | 📖 **[脚本说明](./DOCS.md)**
 
-脚本版本以 `LDStatusPro.user.js` 头部 `@version` 为准（当前 **v3.9.0.15**）。`update_log.md` 停在 v3.5.4.10，后续变更看 git 与下方近期条目。
+脚本版本以 `LDStatusPro.user.js` 头部 `@version` 为准（当前 **v3.9.0.16**）。`update_log.md` 停在 v3.5.4.10，后续变更看 git 与下方近期条目。
 
 **简体中文** | [English](./README_EN.md) | [繁體中文](./README_TW.md)
 
@@ -111,7 +111,7 @@ LDSP 的现行品牌运营方案、设计语言、Logo、静态资源、动效�
 ### 📋 我的活动
 
 - **已读历史** - 快速回顾浏览过的话题
-- **收藏管理** - 一键查看所有收藏
+- **收藏夹** - 目录式收藏夹，支持新建、重命名、删除、移动到…、撤销与全量搜索
 - **回复记录** - 查看回复内容和时间
 - **互动查看** - 查看 Discourse Reactions 记录
 - **点赞历史** - 回顾赞过的内容
@@ -298,7 +298,15 @@ LDStatusPro/
 
 ## 📋 更新日志
 
+### v3.9.0.16
+
+- 收藏夹改版为「书架式」：先从「收藏夹」目录进入（全部收藏 / 未整理 / 我的收藏夹），可随时新建、重命名、删除；删除收藏夹不会取消论坛收藏，内容会回到「未整理」。
+- 每条收藏的收藏夹标签可直接「移动到…」：目标面板可搜索、可现场新建收藏夹；支持批量选择、全选与撤销。收藏夹只保存在本机。
+- 搜索改为全量搜索（服务端 `q=`）并显示真实总数；去掉「加载 20/50/100…」页大小选择器，改为「加载更多」。
+- 「取消论坛收藏」与「移出收藏夹」分开：前者收进 `⋯` 菜单并需要确认，不影响本机收藏夹。
+
 ### v3.9.0.15
+
 
 - 插件默认使用 ldcstore.com 下的三个 API。旧地址继续提供服务。脚本管理器若提示新增域名权限，请确认域名后允许访问。
 
