@@ -960,7 +960,7 @@
     "activity.folders.searchResults": "02c2d3220cdce552",
     "activity.folders.searchScope": "7b0b114635951204",
     "activity.folders.searchBanner": "ea4a064d82a9cc3f",
-    "activity.folders.matches": "877b2fbc45920a0a",
+    "activity.folders.matches": "96425f309d6f20e4",
     "activity.folders.clear": "1b143759427fcbb1",
     "activity.folders.select": "c0e6f808f3a34100",
     "activity.folders.done": "4aaae927bedeb694",
@@ -1029,6 +1029,11 @@
     "activity.folders.cancelling": "e2a9f571e95289cb",
     "activity.folders.cancelPartial": "5b96106bb08b49da",
     "activity.folders.cancelledToast": "ffdf468d2126d417",
-    "activity.folders.close": "239decc3713d3b85"
+    "activity.folders.close": "239decc3713d3b85",
+    "activity.folders.scrollHint": "c3b3cdc0675fd727",
+    "activity.folders.countBadgeMore": "da4d2f31fd327a23",
+    "activity.folders.scanPendingTitle": "abe377ad672ae4dd",
+    "activity.folders.scanPendingHint": "5067552681a60c35",
+    "activity.folders.exportPreparing": "0b150fd146b40cd1"
   }
 }
