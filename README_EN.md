@@ -8,7 +8,7 @@
 
 > **Linux.do & IDCFlare Community Enhancement Tool** - Trust Level Tracking · Reading Stats · Cloud Sync · Leaderboard · LD Store Shortcut
 
-![Version](https://img.shields.io/badge/version-v3.9.0.15-blue)
+![Version](https://img.shields.io/badge/version-v3.9.0.16-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Tampermonkey](https://img.shields.io/badge/Tampermonkey-✓-brightgreen)
 ![Multi-Site](https://img.shields.io/badge/Multi--Site-✓-brightgreen)
@@ -18,11 +18,11 @@
 
 🌐 **[Website](https://ldspro.qzz.io/)** | 🏪 **[LD Store](https://ldcstore.com/)** | 📖 **[Userscript Guide](./DOCS.md)**
 
-The authoritative userscript version is the `@version` field in `LDStatusPro.user.js` (currently **v3.9.0.15**). `update_log.md` stops at v3.5.4.10; see the recent entries below and git history for later changes.
+The authoritative userscript version is the `@version` field in `LDStatusPro.user.js` (currently **v3.9.0.16**). `update_log.md` stops at v3.5.4.10; see the recent entries below and git history for later changes.
 
 [简体中文](./README.md) | **English** | [繁體中文](./README_TW.md)
 
-This English README is synchronized with the [Simplified Chinese README](./README.md) through v3.9.0.15. The linked userscript guide and design documents are in Chinese.
+This English README is synchronized with the [Simplified Chinese README](./README.md) through v3.9.0.16. The linked userscript guide and design documents are in Chinese.
 
 </div>
 
@@ -121,7 +121,7 @@ Thanks to [@lulavc7221](https://github.com/lulavc7221) for contributing English 
 ### 📋 My Activity
 
 - **Reading History** - Quick review of browsed topics
-- **Bookmark Manager** - View all bookmarks at once
+- **Bookmark folders** - Folder directory, create/rename/delete, move to…, undo and full search
 - **Reply Records** - View reply content and time
 - **Interactions** - View Discourse Reactions records
 - **Like History** - Review liked content
@@ -308,7 +308,15 @@ LDStatusPro/
 
 ## 📋 Changelog
 
+### v3.9.0.16
+
+- Bookmark folders are redesigned as a shelf: open the folder directory first (All bookmarks / Unfiled / My folders), and create, rename or delete folders at any time. Deleting a folder keeps your forum bookmarks; its items return to Unfiled.
+- Each bookmark's folder tag opens “Move to folder…”: search destinations or create a folder inline, with bulk selection, select all and undo. Folders stay on this device.
+- Search now covers all bookmarks via the server `q=` parameter and shows the real total. The 20/50/100 page-size selector is replaced by Load more.
+- “Remove from forum bookmarks” is separate from “Remove from folder”: it lives in the ⋯ menu and asks for confirmation without changing local folders.
+
 ### v3.9.0.15
+
 
 - The plugin now uses the three API hosts under ldcstore.com. Existing endpoints remain available. If prompted by your script manager, review and allow the new hosts.
 

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         LDStatus Pro
 // @namespace    http://tampermonkey.net/
-// @version      3.9.0.15
+// @version      3.9.0.16
 // @description  在 Linux.do 和 IDCFlare 页面显示信任级别进度，支持历史趋势、里程碑通知、阅读时间统计、排行榜系统、我的活动查看。两站点均支持排行榜和云同步功能
 // @author       JackLiii
 // @license      MIT
@@ -67,7 +67,7 @@
 
         // @@I18N_BEGIN
         // prettier-ignore
-            var I18n=(()=>{var u=Object.defineProperty;var ee=Object.getOwnPropertyDescriptor;var te=Object.getOwnPropertyNames;var oe=Object.prototype.hasOwnProperty;var ie=(t,e)=>{for(var r in e)u(t,r,{get:e[r],enumerable:true})};var re=(t,e,r,o)=>{if(e&&typeof e==="object"||typeof e==="function"){for(let n of te(e))if(!oe.call(t,n)&&n!==r)u(t,n,{get:()=>e[n],enumerable:!(o=ee(e,n))||o.enumerable})}return t};var ae=t=>re(u({},"__esModule",{value:true}),t);var ze={};ie(ze,{CATALOGS:()=>J,DEFAULT_LOCALE:()=>s,PLURAL_CATEGORIES:()=>W,SUPPORTED_LOCALES:()=>Ne,createTranslator:()=>m,escapeHtmlText:()=>X,formatDateTime:()=>Be,formatNumber:()=>Ue,formatRelativeTime:()=>je,getLocale:()=>qe,isPluralForms:()=>p,normalizeLocale:()=>Y,setLocale:()=>Me,t:()=>Oe,tHtml:()=>He});var f={ui:{loading:"加载中...",loadingData:"加载数据中...",loadingMore:"加载更多...",empty:"暂无数据",noHistory:"暂无历史数据",selectCategory:"选择一个分类查看",error:"加载失败",unknownError:"未知错误",retry:"🔄 重试",goLogin:"去登录 →"},dialog:{successTitle:"成功",errorTitle:"错误",warningTitle:"警告",infoTitle:"提示",confirmTitle:"确认操作",ok:"确认",cancel:"取消",gotIt:"知道了"},time:{lessThanOneMin:"< 1分钟",minutes:"{m}分钟",hours:"{h}小时",hoursMinutes:"{h}小时{m}分",justNow:"刚刚",minutesAgo:"{n}分钟前",hoursAgo:"{n}小时前",daysAgo:"{n}天前",monthDay:"{m}月{d}日",yearMonth:"{y}年{m}月",weekdays:{"0":"周日","1":"周一","2":"周二","3":"周三","4":"周四","5":"周五","6":"周六"},months:{"0":"1月","1":"2月","2":"3月","3":"4月","4":"5月","5":"6月","6":"7月","7":"8月","8":"9月","9":"10月","10":"11月","11":"12月"}},errors:{possibleIpBlock:"IP 可能被封禁，请更换网络节点或联系管理员",parseResponse:"解析响应失败",uploadFailed:"上传失败",codes:{NETWORK_ERROR:"网络连接失败，请检查网络",TIMEOUT:"请求超时，请稍后重试",IP_BANNED:"IP 已被封禁，请更换网络节点",IP_PERMANENTLY_BANNED:"IP 已被永久封禁，请联系管理员",RATE_LIMITED:"请求过于频繁，请稍后重试",NOT_LOGGED_IN:"请先登录",AUTH_EXPIRED:"登录已过期，请重新登录",INVALID_TOKEN:"登录已失效，请重新登录",TOKEN_EXPIRED:"登录已过期，请重新登录",NOT_JOINED:"请先加入排行榜",REGISTRATION_PAUSED:"已暂停新用户注册",UNAUTHORIZED:"没有访问权限",NOT_FOUND:"请求的资源不存在",SERVER_ERROR:"服务器暂时不可用，请稍后重试",VALIDATION_FAILED:"数据验证失败",SYNC_FAILED:"同步失败，请稍后重试",HTTP_ERROR:"请求失败"},http401_403:"没有访问权限，请确认已登录论坛（HTTP {status}）",http404:"请求的页面不存在（HTTP 404）",http429:"请求过于频繁，请稍后重试（HTTP 429）",http5xx:"服务器暂时不可用（HTTP {status}）",http4xx:"请求失败（HTTP {status}）",rateLimitWaitSeconds:"请求过于频繁，请等待 {n} 秒后重试",rateLimitWaitMinutes:"请求过于频繁，请等待 {n} 分钟后重试",operationFailed:"操作失败，请稍后重试"}};var T={ariaLabel:"{site} 信任级别面板",header:{checkUpdate:"检查更新",updateAvailable:"新版本 v{version}",upToDate:"已是最新版本",upToDateToast:"✅ 已是最新版本",updateCheckFailed:"检查失败",updateCheckFailedToast:"❌ 检查更新失败",cloudSync:"云同步",cloudSyncing:"同步中...",refresh:"刷新数据",settings:"设置",collapsePanel:"折叠面板",expandPanel:"展开面板"},updateBubble:{closeAria:"关闭",title:"发现新版本",updateNow:"🚀 立即更新",updating:"⏳ 更新中...",confirmInTab:"✅ 请在弹出窗口确认更新"},user:{loading:"加载中...",followingTitle:"查看关注列表",followingPrefix:"关注 ",followingSuffix:"",followersTitle:"查看粉丝列表",followersPrefix:"",followersSuffix:" 粉丝",joinDaysPrefix:"来",joinDaysSuffix:"天",siteShortLinuxDo:"L站",siteShortIdc:"IF站",joinedTooltip:"于{year}年{month}月{day}日加入{site}"},actions:{loginText:"点击登录",loginTitle:"点击登录",logoutText:"注销",logoutTitle:"注销登录",ldcText:"LDC",ldcTitle:"Linux Do Credit",shopText:"士多",shopTitle:"LD士多",cdkText:"CDK",cdkTitle:"CDK 系统",melonText:"总结",melonTitle:"AI 帖子总结",exportText:"导出",exportTitle:"导出帖子为PDF/HTML/Markdown",ticketText:"工单",ticketTitle:"工单系统",expandMore:"展开更多",expandMoreTitle:"展开更多按钮",collapse:"收起",collapseTitle:"收起按钮"},tabs:{reqs:"要求",trends:"趋势",leaderboard:"排行",activity:"我的"},logoutConfirm:{title:"确认注销登录吗？",message:"退出后排行榜和云同步功能将不可用",cancel:"取消",confirm:"确认注销"},loginModal:{upgradeTitle:"升级到 v3.0",welcomeTitle:"欢迎使用 LDStatus Pro",upgradeP1Prefix:"v3.0 版本新增了 ",upgradeP1Strong:"云同步",upgradeP1Suffix:" 功能！",upgradeP2:"登录后，你的阅读数据将自动同步到云端，支持跨浏览器、跨设备访问。",welcomeLead:"登录 Linux.do 账号后可以：",welcomeItem1:"☁️ 阅读数据云端同步",welcomeItem2:"🔄 跨浏览器/设备同步",welcomeItem3:"🏆 查看/加入阅读排行榜",loginNow:"🚀 立即登录",redirecting:"⏳ 跳转中...",later:"稍后再说",note:"登录仅用于云同步，不登录也可正常使用本地功能"},toasts:{authLinkFailed:"获取授权链接失败",authExpired:"⚠️ 登录已过期，请重新登录",authInvalid:"⚠️ 登录已失效，请重新登录",authRequired:"⚠️ 登录状态异常，请重新登录",authLost:"⚠️ 登录状态已失效，请重新登录",forumLoginRequired:"⚠️ 请先登录论坛",loginRequestFailed:"登录请求失败",notLoggedIn:"ℹ️ 当前未登录",loggedOut:"✅ 已退出登录",syncComplete:"✅ 数据同步完成",loginRequiredForTickets:"⚠️ 请先登录后使用工单功能",popupBlocked:"⚠️ 浏览器拦截了新标签页，请允许弹窗后重试",loginSuccess:"✅ 登录成功",redirectingAuth:"⏳ 正在跳转到授权页面..."},notifications:{milestoneTitle:"🎉 达成里程碑！"},homeErrors:{emptyConnect:"信任等级页返回空内容",http401_403:"当前未登录论坛，或没有权限访问信任等级页（HTTP {status}）",http404:"信任等级页不存在（HTTP 404）",http429:"请求过于频繁，请稍后重试（HTTP 429）",http5xx:"信任等级页暂时不可用（HTTP {status}）",http4xx:"信任等级页请求失败（HTTP {status}）",timeout:"请求超时，无法连接信任等级页，请检查网络后重试",network:"网络连接失败，无法获取升级数据，请检查网络后重试",loadFailedTitle:"升级数据加载失败",fetchingSummary:"正在获取统计数据...",summaryEmpty:"用户统计接口未返回有效数据",summaryPrefix:"用户统计：{reason}",userUnidentified:"未能识别当前用户",fetchingCloud:"正在获取云端数据...",cloudEmpty:"云端没有已同步的升级数据",cloudPrefix:"云端：{reason}",currentTrustLevel:"当前信任等级：{level}",noProgressData:"暂无升级进度数据",viewTrustGuide:"📖 查看完整信任等级说明",connectAuthFailed:"信任等级页认证失败，返回了论坛首页",connectTableMissing:"信任等级页未找到升级要求表格",connectNoReqs:"信任等级页没有可解析的升级要求",noSummaryPermission:"没有权限查看用户统计数据",summaryReturnedHtml:"用户统计接口返回了网页而不是数据",summaryPageEmpty:"用户统计页返回空内容"}};var b={title:"设置",backAria:"返回",nav:{theme:"🎨 外观设置",readingGoal:"🎯 阅读目标",fontSize:"🔤 字体调节",actions:"🔘 功能按钮",requirements:"📋 要求展示",language:"🌐 界面语言"},theme:{title:"外观设置",auto:"跟随系统",autoDesc:"根据系统外观自动切换",light:"浅色",lightDesc:"高亮清爽，适合白天阅读",dark:"深色",darkDesc:"夜间护眼，减少眩光干扰"},readingGoal:{title:"阅读目标设置",label:"目标时长",unit:"小时",summary:{other:"{hours}小时"},hint:"范围 0.5 - 20 小时，步进 0.5 小时"},fontSize:{title:"字体调节",currentLevel:"当前档位",levels:{compact:"紧凑",small:"偏小",standard:"标准",comfortable:"舒适",large:"宽大"},hint:"五档梯度重新拉开：更适合小屏压缩阅读，也能在大屏下获得更明显放大效果"},actions:{title:"功能按钮",summary:"{enabled}/{total} 开启",orderNav:"↕️ 按钮排序",toggleNav:"✅ 功能启用",toggleTitle:"功能启用",orderTitle:"按钮排序",orderTip:"可拖动调整：士多、LDC、CDK、总结、导出、工单。登录和注销顺序固定。",buttons:{login:"登录按钮",logout:"注销按钮",ticket:"工单按钮",melon:"总结按钮",export:"导出按钮",ldc:"LDC 按钮",shop:"士多按钮",cdk:"CDK 按钮"},resetOrder:"恢复默认顺序",resetOrderToast:"✅ 已恢复默认顺序"},requirements:{title:"要求展示",summaryAll:"展示全部",summaryIncomplete:"只显示未完成",allLabel:"展示所有升级数据",allDesc:"默认展示已完成和未完成的升级要求",incompleteLabel:"只显示未完成",incompleteDesc:"要求板块仅保留尚未达成的项目"},language:{title:"界面语言",zhCN:"简体中文",zhCNSummary:"简体中文",zhCNDesc:"默认中文界面",enUS:"English (US)",enUSSummary:"English (US)",enUSDesc:"英文界面，刷新页面后生效",hint:"语言偏好会立即保存在当前站点本地；存在进行中的总结或导出任务时不会强制刷新。",reloadNow:"刷新页面以应用语言",savedPendingReload:"✅ 语言已保存，刷新页面后生效",persistFailed:"⚠️ 无法保存语言偏好，刷新后将恢复之前的设置",busyCannotReload:"⏳ 当前有正在运行的任务，请等待完成后再刷新页面"}};var k={ring:{met:"已达标",completion:"完成度",remaining:"待完成",maxAdminLevel:"🏆 已达最高等级",maxUserLevel:"🎖️ 已达普通用户最高等级",remainingTip:{other:"⏳ 距升级还需完成 {count} 项要求"},readyTip:"🎉 已满足升级条件",allMetEmpty:"所有升级要求都已完成",learnTrust:"了解论坛信任等级 →"},reading:{todayLabel:"今日阅读",visitWebsiteTitle:"点击访问 LDStatus Pro 官网",pausedStatus:"未活动 已停止记录",trackingStatus:"阅读时间记录中...",levels:{starter:"刚起步",warmup:"热身中",steady:"渐入佳境",focused:"沉浸阅读",deep:"深度学习",master:"LD达人",super:"超级水怪",diamond:"钻石级",legend:"传奇级",mythic:"神话级",fallback:"等级{level}"}},trends:{topicsEntered:"浏览话题",postsRead:"已读帖子",likesGiven:"点赞",replies:"回复",likesReceived:"获赞"},names:{daysVisited:"访问天数",visits:"访问次数",topicsEntered:"浏览话题",topicsEnteredAllTime:"浏览话题(所有时间)",postsRead:"已读帖子",postsReadAllTime:"已读帖子(所有时间)",replies:"回复",topicsReplied:"回复话题",postsCreated:"发帖",topicsCreated:"创建话题",likesGiven:"点赞",likesSent:"送出赞",likesReceived:"获赞",likesReceivedDays:"获赞天数",likesReceivedUsers:"点赞用户",likedUsersAlt:"获赞用户",flaggedPosts:"被举报帖子",flaggingUsers:"发起举报",silenced6m:"被禁言(近6个月)",suspended6m:"被封禁(近6个月)",silenced:"被禁言",suspended:"被封禁",readingTime:"阅读时间",readingTimeMin:"阅读时间(分钟)",solutions:"解决方案"}};var S={tabs:{today:"今日",week:"本周",month:"本月",year:"本年",all:"全部"},prevDay:"前一日",weekNum:"第{num}周",today:{firstVisitLine1:"今日首次访问",firstVisitLine2:"数据将从现在开始统计",timeRange:"今日 00:00 ~ {now} (首次记录于 {start})",totalReading:"今日累计阅读",goalTitle:"📖 阅读目标 ({goal}小时)",upItems:"📈 增长项",downItems:"📉 下降项",changesTitle:"📊 今日变化明细",comparedTo:"较{label}",noChanges:"相比{label}暂无数据变化"},week:{readingTitle:"⏱️ 7天阅读时间",readingSub:"共 {total} · 日均 {avg}",metricsTitle:"📈 本周每日数据",metricsSub:"对应日期阅读数据"},month:{readingTitle:"⏱️ 本月阅读时间",readingSub:"共 {total} · 日均 {avg}",dayFutureTip:"{day}日: 0分钟 (未到)",dayTip:"{day}日: {time}",metricsTitle:"📈 本月每周数据",metricsSub:"对应周阅读数据"},year:{readingTitle:"⏱️ 本年阅读时间",readingSub:"共 {total}",legendMin:"<1分",legendMax:">5小时",metricsTitle:"📊 本年每月数据",metricsSub:"对应月份阅读数据"},all:{recordedReadingDays:"共记录 {days} 天阅读数据",recordedDataDays:"共记录 {rec} 天数据",recordedDataSpan:"共记录 {rec} 天数据 · 跨度 {span} 天",totalAndDailyAvg:"累计阅读时间 · 日均 {avg}",cumulativeChanges:"📊 累计变化",daysSuffix:"({rec}天)",dailyAvgIncrement:"📈 日均增量"}};var v={tabs:{daily:"日榜",weekly:"周榜",monthly:"月榜"},loading:"加载排行榜...",login:{title:"需要登录",descLine1:"登录后可以：",descLine2:"☁️ 阅读数据云端同步",descLine3:"🏆 查看/加入排行榜",btn:"🚀 立即登录",redirecting:"⏳ 跳转中...",privacy:"仅获取基本信息，用于数据同步"},join:{title:"加入阅读排行榜",descLine1:"加入后可以查看排行榜，你的阅读时间将与其他用户一起展示",descLine2:"这是完全可选的，随时可以退出",btn:"✨ 加入排行榜",joining:"⏳ 加入中...",joinedToast:"✅ 已成功加入排行榜",privacy:"仅展示用户名和阅读时间"},paused:{title:"已暂停新用户注册",desc:"由于后端服务压力，暂不开放新用户注册。已注册用户可正常登录使用。"},data:{emptyLine1:"暂无排行数据",emptyLine2:"成为第一个上榜的人吧！",updateMinutes:"每 {m} 分钟更新",updateHours:"每 {h} 小时更新",refreshTitle:"手动刷新",period:"📅 统计周期: ",myRank:"我的排名",notInTop:"（未入榜）",meTag:"(我)",quitBtn:"退出排行榜",quittingBtn:"退出中...",quitConfirmTitle:"退出排行榜",quitConfirmMsg:"确定要退出排行榜吗？",quitToast:"✅ 已退出排行榜",cooldownToast:"⏳ 请等待 {seconds} 秒后再刷新",fromCacheToast:"📦 获取缓存数据",refreshedToast:"✅ 已刷新排行榜"},errors:{fetchFailed:"获取排行榜失败",cooldown:"刷新冷却中",authExpired:"登录已失效，请重新登录",joinFailed:"加入失败",quitFailed:"退出失败"}};var w={title:"关注与粉丝",tabFollowing:"关注",tabFollowers:"粉丝",emptyFollowing:"还没有关注任何人",emptyFollowers:"还没有粉丝"};var L={title:"📪 工单系统",tabList:"我的工单",tabCreate:"提交工单",empty:"暂无工单记录",emptyHint:'点击"提交工单"反馈建议或问题',statusOpen:"处理中",statusClosed:"已关闭",types:{featureRequest:"功能建议",bugReport:"BUG反馈"},create:{typeLabel:"工单类型",titleLabel:"标题",titleRange:"(4-50字)",titlePlaceholder:"简要描述您的问题或建议",contentLabel:"详细描述",contentRange:"(8-500字)",contentPlaceholderFeature:"请详细描述您的功能建议...",contentPlaceholderBug:"请详细描述您遇到的问题，建议包含以下信息：\n\n• 浏览器及版本（如 Chrome 120）\n• 操作系统（如 Windows 11）\n• 问题复现步骤\n• 预期行为与实际行为",submit:"提交工单",submitting:"提交中..."},detail:{back:"← 返回",me:"👤 我",adminFallback:"管理员",replyPlaceholder:"输入回复...",send:"发送",closedHint:"此工单已关闭"},errors:{titleTooShort:"标题至少需要4个字符",titleTooLong:"标题最多50个字符",contentTooShort:"描述至少需要8个字符",contentTooLong:"描述最多500个字符",sessionExpired:"登录已失效，请重新登录后再试",submitFailed:"提交失败",submitFailedWithReason:"提交失败: {reason}",networkError:"网络错误",loadFailed:"工单加载失败",sendFailed:"发送失败"}};var x={tabs:{read:"已读",bookmarks:"收藏",replies:"回复",reactions:"互动",likes:"赞过",topics:"我的话题"},loginRequired:{title:"需要登录",desc:"请先登录论坛后再查看您的活动数据"},toolbar:{searchTopics:"搜索标题或标签...",searchBookmarks:"搜索标题、标签或内容...",loadLabel:"加载",groupsLabel:"分组",allGroups:"全部分组",ungrouped:"未分组",select:"选择",exitSelect:"退出",selectModeTitle:"进入选择模式",exitSelectModeTitle:"退出选择模式",selectAll:"全选",selectAllTitle:"全选当前筛选结果",groupSet:"分组",groupSetTitle:"给已选收藏设置本地分组",groupClear:"移出",groupClearTitle:"移出已选收藏的本地分组",delete:"删除",deleteTitle:"从论坛收藏中批量取消收藏",export:"导出",exportRunTitle:"导出已选收藏；未选择时导出当前筛选结果"},stats:{loaded:"已加载 <strong>{count}</strong> 条",matched:"匹配 <strong>{count}</strong> 条",group:"分组 <strong>{name}</strong>",selected:"已选 <strong>{count}</strong> 条"},empty:{noTopics:"暂无已读话题",noMatchTopics:"未找到匹配的话题",noBookmarks:"暂无收藏",noMatchBookmarks:"未找到匹配的收藏",noReplies:"暂无回复",noLikes:"暂无赞过内容",noReactions:"暂无互动记录",noMyTopics:"暂无发布的话题",pickCategory:"请选择一个分类",loginFirst:"请先登录论坛"},titles:{untitled:"无标题",anonymous:"匿名",reply:"回复",read:"阅读",like:"点赞",bookmarkTime:"收藏时间",lastActivity:"最后活动",selectBookmark:"选择收藏",replyTime:"回复时间",replyFloor:"回复楼层",likeTime:"点赞时间",author:"作者：@{username}",createdTime:"创建时间",replyCount:"回复数",viewCount:"浏览量",likeCount:"点赞数",pinned:"已置顶",closed:"已关闭",localGroup:"本地分组",reactionTime:"互动时间",reactionCount:"共{count}人"},loading:{batchOverlay:"正在加载 {count} 条数据...",loadMoreFailed:"加载失败，向下滚动重试"},bookmarks:{noExportable:"⚠️ 没有可导出的收藏",exportTitle:"# LDStatus Pro 收藏导出",exportTime:"导出时间：{time}",exportCount:"数量：{count}",exportGroup:"分组：{group}",exportCategory:"分类：{category}",exportTags:"标签：{tags}",exportCreated:"收藏时间：{time}",exportBumped:"最后活动：{time}",exportLink:"链接：{url}",exportedToast:"✅ 已导出 {count} 条收藏",selectFirst:"⚠️ 请先选择收藏",deleteConfirm:"确定要从论坛收藏中取消这 {count} 条收藏吗？<br>这个操作会影响论坛收藏列表。",deleteTitle:"批量删除收藏",deleteOk:"删除",deleting:"⏳ 正在删除 {count} 条收藏...",deletedPartial:"⚠️ 已删除 {ok} 条，{failed} 条失败",deletedAll:"✅ 已删除 {count} 条收藏",groupPrompt:"输入分组名称{existing}",groupExisting:"\n已有：{existing}",groupEmpty:"⚠️ 分组名称不能为空",groupAdded:"✅ 已加入分组：{name}",groupRemoved:"✅ 已移出分组"},errors:{readFailed:"获取已读话题失败",bookmarksFailed:"获取收藏列表失败",deleteFailed:"删除收藏失败",repliesFailed:"获取回复列表失败",likesFailed:"获取赞过列表失败",topicsFailed:"获取我的话题失败",reactionsFailed:"获取互动记录失败",invalidResponse:"无效的响应数据",notLoggedIn:"未登录",invalidBookmarkId:"收藏 ID 无效",loadMoreFailed:"⚠️ 加载更多失败: {reason}"}};var C={title:"🍟 LDC 积分",refreshTitle:"刷新",tabs:{overview:"📊 概览",transactions:"📜 记录",support:"❤️ 支持"},filter:{time:"时间",type:"类型"},timeRanges:{today:"今日","7days":"近7天","30days":"近30天",all:"所有"},transTypes:{all:"全部",receive:"收益",payment:"支出",transfer:"转移",community:"社区划转",online:"在线流转",distribute:"商户分发"},loginGuide:{titleTimeout:"请求超时",titleNetwork:"网络错误",titleAuth:"需要登录",descTimeout:"获取数据超时，可能是网络问题或未登录 LDC 站点。请先访问 LDC 官网确认已登录，然后返回重试。",descNetwork:"网络连接失败，请检查网络后重试。如果问题持续，请尝试先访问 LDC 官网登录。",descAuth:"请先登录 LDC 官网，登录后返回此页面刷新即可获取数据。",solutionTitle:"✅ 解决方案",solutionDesc:"访问 LDC 官网完成登录",openSite:"打开 LDC 官网登录 ↗",retry:"🔄 重试",tip:"💡 登录后返回此页面点击重试即可"},bridge:{connecting:"正在连接 LDC…",openTitle:"需要打开 LDC 页面",openDesc:"查看交易记录需要 LINUX DO CREDIT 页面保持打开。若刚才的标签被关闭或被浏览器拦截，请再打开一次。",openButton:"打开 LDC 通道",openedRetry:"🔄 我已打开，重试"},overview:{estimateTooltip:"预估分数仅供参考，每日凌晨失效",estimateChange:"预估变化",chartIncome:"收入: +{amount}",chartExpense:"支出: -{amount}",legendIncome:"收入",legendExpense:"支出",balanceLabel:"🍟可用余额：",dailyLimitPrefix:"今日剩余额度",updatedAt:"数据更新于：{time}",totalIncome:"总收入",totalExpense:"总支出",weeklyChartTitle:"📊 近7天收支",noData:"暂无数据",faqTitle:"Credit FAQ & 积分规则",faqDesc:"了解 LDC 积分的获取方式、使用规则和常见问题"},transactions:{refreshFailed:"获取交易记录失败，请刷新 credit.linux.do 标签页后重试",loginRequired:"请先登录 credit.linux.do",rejected:"请求被拒绝，请稍后重试",fetchFailed:"获取数据失败",empty:"暂无交易记录",filterConditions:"筛选条件：{time}{type}{more}",filterMore:" · 继续下滑加载更多",unknownOrder:"未知",filteredCount:"当前筛选显示 {count} 条",totalCount:"共 {total} 条记录",loadedCount:"，已加载 {count} 条",continueScroll:"，继续下滑加载更多",status:{success:"✓ 成功",refund:"↩ 已退回",expired:"⏱ 已过期",disputing:"⚠ 争议中",unknown:"未知"}},support:{title:"支持 LDStatus Pro",desc:"感谢您使用 LDStatus Pro！<br>您的支持是我持续开发的动力",starTitle:"在 GitHub 上 Star 一下",starDesc:"您的 Star 是对作者最好的鼓励",footer:"🙏 每一份支持都将用于<em>服务器维护</em>和<em>功能开发</em><br>感谢社区每一位用户的信任与陪伴",tiers:{tier1:"做的不错",tier2:"大力支持",tier3:"深得我心",tier4:"社区贡献者",badgeHot:"热门",badgeFire:"火爆",badgeVip:"尊享"}},detail:{back:"← 返回",title:"交易详情",status:"交易状态",type:"交易类型",orderName:"订单名称",appName:"应用名称",tradeTime:"交易时间",orderNo:"订单号",payee:"收款方",payer:"付款方",remark:"备注",appLink:"应用链接"},errors:{fetchUserInfo:"获取用户信息失败",networkRetry:"网络错误，请稍后重试",csrfFailed:"CSRF 验证失败",notLoggedIn:"未登录",rejected:"请求被拒绝",badRequest:"请求参数错误",requestFailed:"请求失败 ({status})",invalidRequest:"非法请求",fetchFailed:"获取数据失败",openAndLogin:"请打开并登录 credit.linux.do 后重试",timeout:"请求超时",bridgeClosed:"LDC 数据通道已关闭",parseFailed:"解析失败",network:"网络错误"}};var R={title:"🎁 CDK 系统",refreshTitle:"刷新",tabs:{home:"🏠 首页",received:"📋 领取记录"},home:{scoreLabel:"CDK 分数",aboutTitle:"关于 CDK 分数",aboutDesc:"CDK 分数用于参与社区项目的抽奖和领取活动，很多项目会设置CDK分数要求。",aboutTip:"🥇 通过获取徽章来提高CDK分数",openFull:"访问 CDK 系统完整功能"},received:{loading:"加载中...",searchPlaceholder:"搜索项目名称或创建者...",statsTotal:"📦 共 <strong>{total}</strong> 条记录",statsLoaded:"已加载 {loaded} 条",emptySearch:"未找到匹配的记录",empty:"暂无领取记录",loadMore:"⬇️ 滚动加载更多",loadedAll:"✅ 已全部加载",copyTitle:"复制内容",loadingDetail:"加载详情..."},detail:{statusOngoing:"进行中",statusEnded:"已结束",back:"← 返回",creator:"创建者: {name}",distribution:"🎁 分发内容",remaining:"剩余数量",total:"总数量",requirements:"📋 领取要求",timeInfo:"📅 时间信息",reqTrustLevel:"🏅 最低信任等级",reqRiskScore:"⭐ 最低用户分数",reqSameIp:"🌐 IP限制",sameIpRestricted:"限制同一IP",noRequirements:"无特殊要求",claimed:" · ✅ 已领取",startTime:"开始时间",endTime:"结束时间",createdTime:"创建时间"},errors:{loginRequired:"请先登录 cdk.linux.do 后刷新",timeoutLogin:"请求超时，请确认已登录 cdk.linux.do 后重试",networkRetry:"网络错误，请稍后重试",loginShort:"请先登录 cdk.linux.do",network:"网络错误",detailFailed:"获取详情失败",invalidRequest:"非法请求",bridgeNotReady:"桥接未就绪",timeout:"请求超时",requestFailed:"请求失败 ({status})",sendFailed:"发送请求失败"}};var P={title:"🍉 吃瓜助手",refreshTitle:"刷新数据",closeAria:"关闭总结",tabs:{home:"首页",history:"历史",settings:"设置"},notTopic:"请先进入一个话题帖子<br>才能使用吃瓜助手哦~",notTopicHint:"进入话题后会自动刷新",fetchingInfo:"正在获取话题信息...",retry:"重试",infoFailed:"❌ 获取话题信息失败，请刷新页面后重试",rangeHintSegmented:"站点计数 {count} 条，长帖将分段汇总",rangeHintPlain:"站点计数 {count} 条",info:{maxFloor:"最大楼层",floor:"{count} 楼",views:"浏览量",likes:"点赞数"},needConfig:"⚠️ 请先在「设置」中配置 API 信息",rangeLabel:"楼层范围",startAria:"总结起始楼层",endAria:"总结结束楼层",modeLabel:"总结模式",modes:{brief:"简略模式",briefDesc:"快速概要（约150汉字／100词）",briefShort:"简略",detailed:"详细模式",detailedDesc:"完整结构化分析",detailedShort:"详细"},summarize:"立即吃瓜",sourceDisclosure:"所选帖子正文及作者姓名／用户名将发送到您配置的 AI 服务。追问发送保存的总结、所附摘要及最近对话；开启原帖查阅时还会发送选中的原文摘录。",outputTitle:"📝 总结结果",expandTitle:"在新窗口中展开查看",expand:"展开",copyTitle:"复制到剪贴板",copy:"复制",copied:"✅ 已复制",invalidRange:"请输入有效的整数楼层范围",stop:"停止",sources:{label:"总结来源",all:"范围内全部帖子",popular:"热门回复",hint:"使用论坛从整个话题选出的热门回复，并限制在指定范围。热度不代表相关性或共识，可能遗漏纠正和少数意见。",unavailable:"此话题没有热门回复。",prompt:"来源仅为指定范围内论坛筛选的热门回复，并非完整讨论；请说明此范围。热度不代表正确性或共识，可能缺少纠正和异议。"},outputPlaceholder:"生成总结后将在此显示。",fetchingPosts:"正在获取帖子内容…",noVisiblePosts:"所选范围没有当前账户可见的帖子",partialPrefix:"> 分段摘要，尚未完成最终汇总",digestsPrefix:"> 已完成的分段摘要，尚未完成最终汇总",doneProgress:"总结完成 · 第{start}—{end}楼，实际读取 {count} 条；可展开继续追问",doneToast:"总结完成",stopped:"已停止",keepPartialSuffix:"；已保留部分结果，可复制或重试",retrySuffix:"；可重试",retryButton:"重新生成",resumeButton:"继续未完成的总结",truncated:"输出达到长度上限，已保留收到的内容；请提高输出上限后重试",settings:{security:"<strong>数据安全</strong> · 所选帖子、作者身份和追问上下文将发送至配置的 AI 服务。密钥保存在脚本管理器中，仅用于该服务。历史按站点／账户隔离，但未加密，无法防止同一浏览器配置使用者访问。远程服务请使用 HTTPS；HTTP 传输会暴露内容与密钥。",apiTitle:"🔑 API 配置",apiUrlLabel:"API 地址",urlHintPrefix:"兼容 OpenAI Chat Completions：支持根地址、/v1 基础路径或完整的 /v1/chat/completions 接口。保留反向代理路径及本地服务的 HTTP。",apiKeyLabel:"API Key（可选）",modelLabel:"模型名称",modelPlaceholder:"输入准确的模型 ID",modelHint:"填写服务支持的模型 ID，不会自动选择模型。仅在服务不需要密钥时留空。",budgetLabel:"每段输入预算（字符）",limitHint:"输入预算按字符计数，而非 tokens；模型上下文还须容纳输出上限及接口开销。Chat Completions 请求使用 max_tokens。思考模型可能将部分输出额度用于推理；请确认服务与模型限制。",maxTokensLabel:"输出上限（tokens）",continuationsLabel:"每次回答的额外续写次数（0为关闭）",continuationsHint:"答案达到输出上限时，最多请求此次数的续写并拼接。适用于每段摘要、最终总结和追问；每次都是付费请求，上下文与部分答案须容纳于预算。空答案及网络错误不会重试。",bufferedLabel:"兼容模式：一次性显示结果（不使用流式响应）",localHint:"无法连接局域网服务时，检查服务绑定地址、防火墙、脚本目标主机授权和浏览器本地网络权限。HTTP 不会自动升级为 HTTPS。不支持流式响应时启用兼容模式。测试连接会发送真实提示词，可能产生费用；所有格式均使用配置的输出额度，以便思考模型返回答案。输出被截断时请提高额度；不会自动重复付费请求。",testConnection:"测试连接",save:"💾 保存配置",edit:"✏️ 修改配置",promptsTitle:"📝 自定义提示词",promptsSubtitle:"（可选，留空用默认）",resetPromptTitle:"清空并恢复默认",customStatus:"✅ 已自定义",defaultStatus:"默认",savePrompts:"💾 保存提示词",resetSectionTitle:"🗑️ 重置配置",resetSectionDesc:"清空 API 配置和自定义提示词",resetButton:"重置",urlPreviewPrefix:"请求地址：",testing:"正在发送固定短文本，不包含帖子内容…",testOk:"连接成功，服务返回了有效内容",testStopped:"连接检查已停止"},toasts:{needApi:"⚠️ 请输入 API 地址",invalidBudget:"输入预算须为2000—48000，输出上限须为256—8192的整数",invalidUrl:"⚠️ API 地址格式不正确",settingsSaved:"✅ 设置已保存",promptsSaved:"✅ 提示词已保存",promptCustom:"✅ 已自定义",promptDefault:"💡 使用默认提示词",promptReset:"✅ 已恢复默认提示词",configReset:"✅ 配置已重置"},confirmReset:"确定要重置配置吗？<br>将清空 API 配置和自定义提示词，历史记录不受影响。",history:{empty:"暂无历史记录",emptyHint:"使用吃瓜助手总结话题后会自动保存到这里",storageHint:"💾 历史仅保存在本地，按站点／账户隔离。旧版未分账户的历史保留在脚本存储中，因无法确认归属而不显示。",view:"👁️ 查看",viewTitle:"查看完整内容",expand:"🔍 展开",expandTitle:"展开大窗口查看",copy:"📋 复制",goto:"🔗 话题",gotoTitle:"跳转到话题",deleteTitle:"删除此记录",count:"共 {count} 条记录",localBadge:"💾 本地存储",clearAll:"🗑️ 清空全部",confirmClear:"确定要清空所有历史记录吗？<br>此操作不可撤销。",cleared:"✅ 历史记录已清空",deleted:"✅ 已删除",back:"← 返回列表",copyAll:"📋 复制",detailMeta:"{mode} · {date} · 第{start}—{end}楼 · {model} · {status}",detailStatusComplete:"完成",detailStatusPartial:"部分结果",legacyRecord:"旧记录（未记录站点及范围）"},viewer:{title:"吃瓜详情",fontTitle:"调整字体大小",fontSizes:{xs:"小",sm:"较小",md:"标准",lg:"较大",xl:"大"},copyAllTitle:"复制全部内容",gotoTitle:"跳转到话题",closeTitle:"关闭",modeSuffix:"{mode}模式",aiLabel:"📝 AI 总结",chatPlaceholder:"输入问题继续追问...",chatSendTitle:"发送",consultReplies:"本次追问查阅原始回复",retrievalHint:"读取已保存范围内最多200楼，向 AI 发送最多6段关键词匹配的摘录及作者名。可用 [第N楼] 指定楼层。",retrievalUnavailable:"需要已保存的范围及本站话题。",retrieving:"正在读取可访问的第{start}—{end}楼…",retrieved:"已读取第{start}—{end}楼，发送{count}段摘录：{floors}。其他回复也可能相关。",retrievalBudget:"原始回复的输入预算不足，请在设置中提高预算。",noReplyEvidence:"未找到可访问的摘录，未发送请求。请指定楼层或关闭原帖查阅。",unverifiedCitations:"引用超出所提供的依据：{floors}。未经核实。",chatHintWithDigest:"回答基于总结及已附分段摘要，而非原帖。仅发送预算内最近的完整对话。保存在本机。",chatHintPlain:"回答基于总结，而非原帖。仅发送预算内最近的完整对话。保存在本机。",needApi:"请先配置 API 地址",budgetExceeded:"总结与问题超过输入预算，请在设置中提高预算或缩短问题",thinking:"思考中…",partialReplyKept:"（部分回复已保留）",copyTopicPrefix:"话题：",copySummaryHeader:"【AI 总结】",copyQuestionPrefix:"【问】",clearChat:"清空对话",chatCleared:"对话已清空"},confirm:{cancel:"取消",ok:"确认"}};var D={title:"📥 导出帖子",refreshTitle:"刷新信息",closeAria:"关闭导出",eta:{plain:"{prefix}，已完成 {current}/{total}",withEta:"{prefix}，已完成 {current}/{total}，预计还需约 {seconds} 秒",prefixDefault:"正在处理"},notTopic:"请先进入一个话题帖子<br>才能使用导出功能哦~",fetching:"正在获取话题信息...",retry:"重试",infoFailed:"获取话题信息失败",hint:"最大楼层 #{total}，站点计数 {count} 条",info:{topicId:"话题ID",maxFloor:"最大楼层",floor:"{count} 楼",views:"浏览量"},rangeLabel:"楼层范围",startAria:"导出起始楼层",endAria:"导出结束楼层",formatTitle:"导出格式",optionsTitle:"导出选项",embedImages:"嵌入图片（文件更大但可离线查看）",embedImagesHint:"Markdown 导出默认保留原图链接，避免文件体积过大",startButton:"开始导出",stopButton:"停止导出",retryButton:"重新导出",processing:"正在处理…",invalidRange:"请输入有效的整数楼层范围",popupBlocked:"无法打开打印窗口，请允许本次弹窗后重试",printPreparingTitle:"LDStatusPro · 正在准备打印",printPreparingBody:"正在读取内容并准备打印，可在原面板停止…",noVisiblePosts:"所选范围没有当前账户可见的帖子",donePdf:"打印预览已就绪，请在浏览器中保存为 PDF",doneFile:"文件已生成，已交给浏览器下载",doneSuffix:"；共 {count} 条帖子。",warningsSuffix:"\n有 {count} 项未能完整离线保存，文件内已列出：\n{list}",toastPdf:"打印预览已就绪",toastFile:"导出文件已生成",stopped:"导出已停止",printWindowClosed:"打印窗口已关闭，请重新导出",printWindowClosedShort:"打印窗口已关闭",document:{integrityTitle:"保存完整性说明",untitled:"未命名话题",topicId:"话题ID",exportedAt:"导出时间",floorRange:"楼层范围",floorRangeValue:"{start}-{end}（共 {count} 楼）",views:"浏览量",category:"分类",tags:"标签",sourceLink:"原文链接",unknownAuthor:"未知作者",time:"时间",replyTo:"回复",likes:"点赞",link:"链接",noContent:"_（无内容）_",integritySection:"## 保存完整性说明",htmlTitle:"LDStatusPro 导出 - {title} - 话题#{id} - {ts}",metaTopic:"📋 话题 #{id}",metaFloors:"📝 {count} 楼 ({start}-{end})",metaViews:"👁️ {views} 浏览",footerExportedBy:"由",footerExportedSuffix:"导出 | 来源:",lang:"zh-CN"}};var A={errors:{modelRequired:"保存或测试前，请选择模型或输入准确的模型 ID。",aborted:"已停止",urlScheme:"地址须以 http:// 或 https:// 开头，例如 http://192.168.1.10:1234/v1",urlInvalid:"API 地址无效，请检查 IP、端口和路径",urlCredentials:"地址不能包含用户名、密码或 # 片段",api401:"鉴权失败，请检查 API Key",api403:"服务拒绝访问，请检查密钥及访问权限",api404:"接口不存在，请检查端口和完整路径",api429:"AI 服务限流，请稍后手动重试",apiGeneric:"AI 请求失败（HTTP {status}）",apiDetailSeparator:"：",apiReturnedError:"AI 返回错误",finishReason:"AI 输出未正常结束（{reason}）",sseMalformed:"AI 流式响应格式异常，已保留收到的内容",sseInterrupted:"AI 流式连接在结束前中断，已保留收到的内容，可手动重试",notSseOrJson:"AI 未返回有效的 SSE 或 JSON，请检查是否填入了网页地址",emptyContent:"AI 返回了空内容，请检查模型名称及服务日志",popularUnavailable:"此话题无法使用热门回复筛选。请选择范围内全部帖子后重试。",emptyAtLimit:"AI 达到输出上限但未返回答案。思考模型可能已将额度用于推理；请提高输出上限或在服务端关闭思考后重试。",continuationBudget:"上下文与部分答案超出输入预算。已保留部分内容；请提高输入预算后重试。",gmMissing:"脚本管理器未提供 GM_xmlhttpRequest，请检查脚本是否获得运行权限",idleTimeout:"AI 服务两分钟未返回数据，已停止；可检查模型加载状态后重试",totalTimeout:"AI 请求超过十分钟，已停止",discontinuousResponse:"脚本管理器返回了不连续的响应，请启用“兼容模式”后重试",connectFailed:"无法连接 AI 服务。请检查服务是否启动、地址与端口，以及脚本管理器的域名授权（ScriptCat 会逐个确认域名）；具体原因无法仅凭此错误判断。",requestTimeout:"AI 请求超时，请检查服务与模型是否已就绪",promptTooLong:"自定义提示词过长，请缩短提示词或提高输入预算",noContent:"没有可总结的内容",truncatedOutput:"AI 输出达到长度上限，已保留部分内容；请提高输出上限后重试",packTooLong:"帖子作者信息超过输入预算，请提高预算",digestNotCompressed:"分段摘要未能压缩到输入预算，请增大输入预算或缩短自定义提示词；已保留完成的摘要",tooManyLayers:"汇总层级过多，已停止并保留分段结果，请缩小楼层范围",foreignTopicPosts:"站点返回了不属于当前话题的帖子",topicInfoMalformed:"话题信息格式异常",invalidRange:"请输入有效的整数楼层范围",postStreamMalformed:"帖子正文格式异常",noProgress:"站点未返回后续楼层，请刷新后重试",rateLimited:"站点限流，请约 {seconds} 秒后重试",accessDenied:"当前登录或访问权限不可用，请先在站点完成登录或验证",readFailed:"读取帖子失败（HTTP {status}）",nonJson:"站点返回了非 JSON 内容，请在网页检查登录或访问验证",httpStatus:"HTTP {status}"},progress:{continuation:"正在续写 {current}/{total}（付费请求）…",segment:"分段汇总 {current}/{total}{layer}；初始预计至少 {calls} 次调用",segmentLayer:"（第{layer}层）",finalMulti:"正在生成最终总结…",finalSingle:"正在总结（预计 1 次调用）…",rateLimited:"站点限流，等待后继续…",waiting:"正在按间隔读取…",waitDetail:"等待约 {seconds} 秒，可随时停止",retrying:"读取暂时失败，稍后重试…",readingFloors:"正在读取第 {start}—{end} 楼…",readingDetail:"楼层空缺保留原编号，只读取当前账户可见的内容",savingImages:"正在保存图片 {current}/{total}…",imagesDetail:"已读取 {size} MiB；未嵌入 {count} 项"},topic:{untitled:"未命名话题"},warnings:{imageTooLarge:"图片超过单图 20 MiB 限制",imagesTooLargeTotal:"资源总量超过 100 MiB 限制",imageBudgetTotal:"资源总量达到 100 MiB 限制",crossOriginNeedsGrant:"跨域图片需要脚本管理器授权",notAnImage:"响应不是图片",imageDownloadTimeout:"图片下载超时",imageDownloadFailed:"图片连接失败或目标主机未授权",imageEncodeFailed:"图片编码失败",resourceNotEmbedded:"资源未能嵌入",noVisiblePosts:"所选范围没有当前账户可见的帖子"},media:{imageAlt:"图片",coverAlt:"媒体封面",audioNote:"音频内容需联网查看：",mediaNote:"媒体内容需联网查看：",visitOriginal:"请访问原帖",imageUnavailable:"[图片地址不可用]",mathSource:"公式源码",spoilerLabel:"〔剧透内容〕"}};var I={ui:{loading:"Loading...",loadingData:"Loading data...",loadingMore:"Load more...",empty:"No data",noHistory:"No history yet",selectCategory:"Select a category to view",error:"Failed to load",unknownError:"Unknown error",retry:"🔄 Retry",goLogin:"Sign in →"},dialog:{successTitle:"Success",errorTitle:"Error",warningTitle:"Warning",infoTitle:"Notice",confirmTitle:"Confirm Action",ok:"Confirm",cancel:"Cancel",gotIt:"Got it"},time:{lessThanOneMin:"< 1m",minutes:"{m}m",hours:"{h}h",hoursMinutes:"{h}h {m}m",justNow:"Just now",minutesAgo:"{n}m ago",hoursAgo:"{n}h ago",daysAgo:"{n}d ago",monthDay:"{m}/{d}",yearMonth:"{y}-{m}",weekdays:{"0":"Sun","1":"Mon","2":"Tue","3":"Wed","4":"Thu","5":"Fri","6":"Sat"},months:{"0":"Jan","1":"Feb","2":"Mar","3":"Apr","4":"May","5":"Jun","6":"Jul","7":"Aug","8":"Sep","9":"Oct","10":"Nov","11":"Dec"}},errors:{possibleIpBlock:"Your IP address may be blocked. Try switching networks or contact an administrator.",parseResponse:"Failed to parse the response",uploadFailed:"Upload failed",codes:{NETWORK_ERROR:"Network connection failed. Check your connection.",TIMEOUT:"Request timed out. Please try again later.",IP_BANNED:"IP address blocked. Try switching networks.",IP_PERMANENTLY_BANNED:"IP address permanently blocked. Contact support.",RATE_LIMITED:"Too many requests. Please try again shortly.",NOT_LOGGED_IN:"Please sign in first",AUTH_EXPIRED:"Session expired. Please sign in again.",INVALID_TOKEN:"Invalid session. Please sign in again.",TOKEN_EXPIRED:"Session expired. Please sign in again.",NOT_JOINED:"Join the leaderboard first",REGISTRATION_PAUSED:"New user registration is temporarily paused",UNAUTHORIZED:"Access denied",NOT_FOUND:"Requested resource not found",SERVER_ERROR:"Server temporarily unavailable. Try again later.",VALIDATION_FAILED:"Data validation failed",SYNC_FAILED:"Sync failed. Please try again later.",HTTP_ERROR:"Request failed"},http401_403:"Access denied. Confirm you are signed into the forum (HTTP {status})",http404:"Requested page not found (HTTP 404)",http429:"Too many requests. Please try again later (HTTP 429)",http5xx:"Server temporarily unavailable (HTTP {status})",http4xx:"Request failed (HTTP {status})",rateLimitWaitSeconds:"Too many requests. Wait {n}s and try again.",rateLimitWaitMinutes:"Too many requests. Wait {n}m and try again.",operationFailed:"Action failed. Please try again later."}};var F={ariaLabel:"{site} Trust Level Panel",header:{checkUpdate:"Check for updates",updateAvailable:"New version v{version}",upToDate:"Up to date",upToDateToast:"✅ Already on the latest version",updateCheckFailed:"Update check failed",updateCheckFailedToast:"❌ Failed to check for updates",cloudSync:"Cloud sync",cloudSyncing:"Syncing...",refresh:"Refresh data",settings:"Settings",collapsePanel:"Collapse panel",expandPanel:"Expand panel"},updateBubble:{closeAria:"Close",title:"New version available",updateNow:"🚀 Update now",updating:"⏳ Updating...",confirmInTab:"✅ Confirm update in the opened tab"},user:{loading:"Loading...",followingTitle:"View following list",followingPrefix:"Following ",followingSuffix:"",followersTitle:"View followers list",followersPrefix:"",followersSuffix:" Followers",joinDaysPrefix:"",joinDaysSuffix:"d",siteShortLinuxDo:"Joined ",siteShortIdc:"Joined ",joinedTooltip:"Joined {site} on {year}-{month}-{day}"},actions:{loginText:"Sign in",loginTitle:"Sign in to cloud sync",logoutText:"Sign out",logoutTitle:"Sign out of cloud sync",ldcText:"LDC",ldcTitle:"Linux Do Credit",shopText:"Store",shopTitle:"LD Store",cdkText:"CDK",cdkTitle:"CDK Center",melonText:"Summary",melonTitle:"AI Topic Summary",exportText:"Export",exportTitle:"Export topic as PDF / HTML / Markdown",ticketText:"Tickets",ticketTitle:"Support Tickets",expandMore:"More",expandMoreTitle:"Show more action buttons",collapse:"Less",collapseTitle:"Collapse action buttons"},tabs:{reqs:"Reqs",trends:"Trends",leaderboard:"Ranks",activity:"Profile"},logoutConfirm:{title:"Sign out now?",message:"Leaderboards and cloud sync will be unavailable after signing out.",cancel:"Cancel",confirm:"Sign out"},loginModal:{upgradeTitle:"Upgraded to v3.0",welcomeTitle:"Welcome to LDStatus Pro",upgradeP1Prefix:"v3.0 introduces ",upgradeP1Strong:"Cloud Sync",upgradeP1Suffix:"!",upgradeP2:"Sign in to sync your reading stats across browsers and devices automatically.",welcomeLead:"Sign in with your Linux.do account to:",welcomeItem1:"☁️ Sync reading data to the cloud",welcomeItem2:"🔄 Access stats across browsers & devices",welcomeItem3:"🏆 View and join reading leaderboards",loginNow:"🚀 Sign in now",redirecting:"⏳ Redirecting...",later:"Maybe later",note:"Sign-in is only used for cloud sync; local tracking works without signing in"},toasts:{authLinkFailed:"Failed to get the authorization link",authExpired:"⚠️ Session expired. Sign in again.",authInvalid:"⚠️ Invalid session. Sign in again.",authRequired:"⚠️ There is a problem with your session. Sign in again.",authLost:"⚠️ You are no longer signed in. Sign in again.",forumLoginRequired:"⚠️ Sign in to the forum first",loginRequestFailed:"Sign-in request failed",notLoggedIn:"ℹ️ Not signed in",loggedOut:"✅ Signed out",syncComplete:"✅ Cloud sync complete",loginRequiredForTickets:"⚠️ Sign in first to use support tickets",popupBlocked:"⚠️ Pop-up blocked by browser — allow pop-ups and try again",loginSuccess:"✅ Signed in successfully",redirectingAuth:"⏳ Redirecting to authorization..."},notifications:{milestoneTitle:"🎉 Milestone Reached!"},homeErrors:{emptyConnect:"Trust level page returned empty content",http401_403:"Not signed into the forum or no access to trust level page (HTTP {status})",http404:"Trust level page not found (HTTP 404)",http429:"Too many requests. Please try again later (HTTP 429)",http5xx:"Trust level page temporarily unavailable (HTTP {status})",http4xx:"Trust level request failed (HTTP {status})",timeout:"Request timed out while loading trust level data. Check your network and retry.",network:"Network error while loading upgrade requirements. Check your connection and retry.",loadFailedTitle:"Failed to load upgrade data",fetchingSummary:"Fetching profile stats...",summaryEmpty:"User summary endpoint returned no valid stats",summaryPrefix:"Profile stats: {reason}",userUnidentified:"Could not identify current forum user",fetchingCloud:"Fetching synced cloud data...",cloudEmpty:"No synced upgrade data found in cloud",cloudPrefix:"Cloud: {reason}",currentTrustLevel:"Current Trust Level: {level}",noProgressData:"No upgrade progress data available",viewTrustGuide:"📖 View full trust level guide",connectAuthFailed:"Connect page authentication failed and returned the forum home page",connectTableMissing:"Upgrade requirements table not found on Connect page",connectNoReqs:"No parseable upgrade requirements found on Connect page",noSummaryPermission:"No permission to view user summary stats",summaryReturnedHtml:"User summary endpoint returned HTML instead of JSON",summaryPageEmpty:"User summary page returned empty content"}};var E={title:"Settings",backAria:"Back",nav:{theme:"🎨 Appearance",readingGoal:"🎯 Reading Goal",fontSize:"🔤 Font Size",actions:"🔘 Actions",requirements:"📋 Requirements",language:"🌐 Language"},theme:{title:"Appearance",auto:"System",autoDesc:"Match system light or dark mode",light:"Light",lightDesc:"Bright and crisp for daytime reading",dark:"Dark",darkDesc:"Easy on the eyes in low light"},readingGoal:{title:"Reading Goal",label:"Target",unit:"hrs",summary:{one:"{hours} hr",other:"{hours} hrs"},hint:"Range: 0.5–20 hours, in 0.5-hour steps"},fontSize:{title:"Font Size",currentLevel:"Current",levels:{compact:"Compact",small:"Small",standard:"Default",comfortable:"Large",large:"Extra"},hint:"Five scale steps for compact mobile panels or larger desktop reading"},actions:{title:"Action Buttons",summary:"{enabled}/{total} on",orderNav:"↕️ Button Order",toggleNav:"✅ Visible Buttons",toggleTitle:"Visible Buttons",orderTitle:"Button Order",orderTip:"Drag to reorder Store, LDC, CDK, Summary, Export, and Tickets. Sign-in and sign-out stay fixed.",buttons:{login:"Sign-in button",logout:"Sign-out button",ticket:"Tickets button",melon:"AI Summary button",export:"Export button",ldc:"LDC button",shop:"LD Store button",cdk:"CDK button"},resetOrder:"Reset default order",resetOrderToast:"✅ Restored default button order"},requirements:{title:"Requirements",summaryAll:"All",summaryIncomplete:"Unmet",allLabel:"Show all requirements",allDesc:"Display both completed and incomplete requirements",incompleteLabel:"Incomplete only",incompleteDesc:"Only display requirements not yet met"},language:{title:"Language",zhCN:"简体中文",zhCNSummary:"简体中文",zhCNDesc:"Default Simplified Chinese interface",enUS:"English (US)",enUSSummary:"English",enUSDesc:"English interface, applied after reload",hint:"Saved locally per site. Active summaries or exports are never interrupted automatically.",reloadNow:"Reload page to apply",savedPendingReload:"✅ Language saved — reload the page to apply",persistFailed:"⚠️ Could not save language preference; previous setting will remain after reload",busyCannotReload:"⏳ Finish or stop the active task before reloading"}};var N={ring:{met:"Met",completion:"Progress",remaining:"Left",maxAdminLevel:"🏆 Maximum trust level reached",maxUserLevel:"🎖️ Maximum regular trust level reached",remainingTip:{one:"⏳ {count} requirement left to advance",other:"⏳ {count} requirements left to advance"},readyTip:"🎉 All upgrade requirements met",allMetEmpty:"All upgrade requirements are met",learnTrust:"About forum trust levels →"},reading:{todayLabel:"Today",visitWebsiteTitle:"Visit LDStatus Pro website",pausedStatus:"Idle · Paused",trackingStatus:"Tracking reading...",levels:{starter:"Starter",warmup:"Warming Up",steady:"In the Zone",focused:"Deep Focus",deep:"Deep Study",master:"LD Master",super:"Super Reader",diamond:"Diamond",legend:"Legendary",mythic:"Mythic",fallback:"Lv.{level}"}},trends:{topicsEntered:"Topics",postsRead:"Read",likesGiven:"Likes",replies:"Replies",likesReceived:"Liked"},names:{daysVisited:"Days visited",visits:"Days visited",topicsEntered:"Topics entered",topicsEnteredAllTime:"Topics entered (all time)",postsRead:"Posts read",postsReadAllTime:"Posts read (all time)",replies:"Replies",topicsReplied:"Topics replied",postsCreated:"Posts created",topicsCreated:"Topics created",likesGiven:"Likes given",likesSent:"Likes given",likesReceived:"Likes received",likesReceivedDays:"Days with likes",likesReceivedUsers:"Users who liked",likedUsersAlt:"Users who liked",flaggedPosts:"Flagged posts",flaggingUsers:"Users who flagged",silenced6m:"Silenced (last 6m)",suspended6m:"Suspended (last 6m)",silenced:"Silenced",suspended:"Suspended",readingTime:"Read time (min)",readingTimeMin:"Read time (min)",solutions:"Solutions"}};var q={tabs:{today:"Today",week:"Week",month:"Month",year:"Year",all:"All"},prevDay:"prev. day",weekNum:"Wk {num}",today:{firstVisitLine1:"First visit today",firstVisitLine2:"Tracking starts from now",timeRange:"Today 00:00–{now} (first recorded at {start})",totalReading:"Read today",goalTitle:"📖 Daily Goal ({goal}h)",upItems:"📈 Gains",downItems:"📉 Drops",changesTitle:"📊 Today's Changes",comparedTo:"vs {label}",noChanges:"No metric changes vs {label}"},week:{readingTitle:"⏱️ 7-Day Reading",readingSub:"Total {total} · Avg {avg}/d",metricsTitle:"📈 Daily Progress",metricsSub:"Recorded metrics by day"},month:{readingTitle:"⏱️ Monthly Reading",readingSub:"Total {total} · Avg {avg}/d",dayFutureTip:"Day {day}: 0m (upcoming)",dayTip:"Day {day}: {time}",metricsTitle:"📈 Weekly Progress",metricsSub:"Recorded metrics by week"},year:{readingTitle:"⏱️ Yearly Reading",readingSub:"Total {total}",legendMin:"<1m",legendMax:">5h",metricsTitle:"📊 Monthly Progress",metricsSub:"Recorded metrics by month"},all:{recordedReadingDays:"Recorded {days} days of reading",recordedDataDays:"Recorded {rec} days of stats",recordedDataSpan:"Recorded {rec} days · Span {span}d",totalAndDailyAvg:"Total reading · Avg {avg}/d",cumulativeChanges:"📊 Overall Change",daysSuffix:"({rec}d)",dailyAvgIncrement:"📈 Avg Daily Gain"}};var M={tabs:{daily:"Daily",weekly:"Weekly",monthly:"Monthly"},loading:"Loading leaderboard...",login:{title:"Sign In Required",descLine1:"Sign in to unlock:",descLine2:"☁️ Cloud reading sync",descLine3:"🏆 Reading leaderboards",btn:"🚀 Sign in now",redirecting:"⏳ Redirecting...",privacy:"Only basic profile info is used for sync"},join:{title:"Join Reading Leaderboard",descLine1:"Compare your reading time with the community",descLine2:"Completely optional — you can leave anytime",btn:"✨ Join leaderboard",joining:"⏳ Joining...",joinedToast:"✅ Joined the leaderboard",privacy:"Only your username and reading time are shown"},paused:{title:"Registrations Paused",desc:"New leaderboard registrations are temporarily paused due to server load. Existing members can sign in as usual."},data:{emptyLine1:"No rankings yet",emptyLine2:"Be the first on the board!",updateMinutes:"Updates every {m}m",updateHours:"Updates every {h}h",refreshTitle:"Refresh now",period:"📅 Period: ",myRank:"My Rank",notInTop:" (Unranked)",meTag:"(You)",quitBtn:"Leave leaderboard",quittingBtn:"Leaving...",quitConfirmTitle:"Leave Leaderboard",quitConfirmMsg:"Are you sure you want to leave the leaderboard?",quitToast:"✅ Left the leaderboard",cooldownToast:"⏳ Wait {seconds}s before refreshing again",fromCacheToast:"📦 Loaded cached rankings",refreshedToast:"✅ Leaderboard refreshed"},errors:{fetchFailed:"Failed to fetch leaderboard",cooldown:"Refresh on cooldown",authExpired:"Session expired. Please sign in again.",joinFailed:"Failed to join leaderboard",quitFailed:"Failed to leave leaderboard"}};var O={title:"Following & Followers",tabFollowing:"Following",tabFollowers:"Followers",emptyFollowing:"Not following anyone yet",emptyFollowers:"No followers yet"};var H={title:"📪 Support Tickets",tabList:"My Tickets",tabCreate:"New Ticket",empty:"No tickets yet",emptyHint:'Use "New Ticket" to share feedback or report a problem',statusOpen:"Open",statusClosed:"Closed",types:{featureRequest:"Feature Request",bugReport:"Bug Report"},create:{typeLabel:"Ticket type",titleLabel:"Title",titleRange:"(4–50 chars)",titlePlaceholder:"Briefly describe your issue or suggestion",contentLabel:"Description",contentRange:"(8–500 chars)",contentPlaceholderFeature:"Describe your feature suggestion in detail...",contentPlaceholderBug:"Describe the problem in detail. Useful information:\n\n• Browser and version (e.g. Chrome 120)\n• Operating system (e.g. Windows 11)\n• Steps to reproduce\n• Expected vs. actual behavior",submit:"Submit ticket",submitting:"Submitting..."},detail:{back:"← Back",me:"👤 Me",adminFallback:"Admin",replyPlaceholder:"Type a reply...",send:"Send",closedHint:"This ticket is closed"},errors:{titleTooShort:"Title must be at least 4 characters",titleTooLong:"Title must be at most 50 characters",contentTooShort:"Description must be at least 8 characters",contentTooLong:"Description must be at most 500 characters",sessionExpired:"Session expired. Please sign in again.",submitFailed:"Submission failed",submitFailedWithReason:"Submission failed: {reason}",networkError:"Network error",loadFailed:"Failed to load ticket",sendFailed:"Failed to send reply"}};var U={tabs:{read:"Read",bookmarks:"Bookmarks",replies:"Replies",reactions:"Reactions",likes:"Liked",topics:"My Topics"},loginRequired:{title:"Sign In Required",desc:"Sign in to the forum to view your activity"},toolbar:{searchTopics:"Search titles or tags...",searchBookmarks:"Search titles, tags or content...",loadLabel:"Load",groupsLabel:"Group",allGroups:"All groups",ungrouped:"Ungrouped",select:"Select",exitSelect:"Exit",selectModeTitle:"Enter selection mode",exitSelectModeTitle:"Exit selection mode",selectAll:"All",selectAllTitle:"Select all filtered results",groupSet:"Group",groupSetTitle:"Assign a local group to selected bookmarks",groupClear:"Remove",groupClearTitle:"Remove local group from selected bookmarks",delete:"Delete",deleteTitle:"Remove selected bookmarks from the forum",export:"Export",exportRunTitle:"Export selected bookmarks; exports the current filtered list when nothing is selected"},stats:{loaded:"Loaded <strong>{count}</strong>",matched:"Matched <strong>{count}</strong>",group:"Group <strong>{name}</strong>",selected:"Selected <strong>{count}</strong>"},empty:{noTopics:"No read topics yet",noMatchTopics:"No matching topics",noBookmarks:"No bookmarks yet",noMatchBookmarks:"No matching bookmarks",noReplies:"No replies yet",noLikes:"Nothing liked yet",noReactions:"No reactions yet",noMyTopics:"No topics created yet",pickCategory:"Select a category to view",loginFirst:"Sign in to the forum first"},titles:{untitled:"Untitled",anonymous:"Anonymous",reply:"Replies",read:"Views",like:"Likes",bookmarkTime:"Bookmarked",lastActivity:"Last activity",selectBookmark:"Select bookmark",replyTime:"Replied",replyFloor:"Reply floor",likeTime:"Liked",author:"By @{username}",createdTime:"Created",replyCount:"Replies",viewCount:"Views",likeCount:"Likes",pinned:"Pinned",closed:"Closed",localGroup:"Local group",reactionTime:"Reacted",reactionCount:"{count} users"},loading:{batchOverlay:"Loading {count} items...",loadMoreFailed:"Load failed — scroll down to retry"},bookmarks:{noExportable:"⚠️ No bookmarks to export",exportTitle:"# LDStatus Pro Bookmark Export",exportTime:"Exported at: {time}",exportCount:"Count: {count}",exportGroup:"Group: {group}",exportCategory:"Category: {category}",exportTags:"Tags: {tags}",exportCreated:"Bookmarked: {time}",exportBumped:"Last activity: {time}",exportLink:"Link: {url}",exportedToast:"✅ Exported {count} bookmarks",selectFirst:"⚠️ Select bookmarks first",deleteConfirm:"Remove these {count} bookmarks from your forum bookmarks?<br>This affects your forum bookmark list.",deleteTitle:"Delete Bookmarks",deleteOk:"Delete",deleting:"⏳ Deleting {count} bookmarks...",deletedPartial:"⚠️ Deleted {ok}, failed {failed}",deletedAll:"✅ Deleted {count} bookmarks",groupPrompt:"Enter a group name{existing}",groupExisting:"\nExisting: {existing}",groupEmpty:"⚠️ Group name cannot be empty",groupAdded:"✅ Added to group: {name}",groupRemoved:"✅ Removed from group"},errors:{readFailed:"Failed to load read topics",bookmarksFailed:"Failed to load bookmarks",deleteFailed:"Failed to delete bookmark",repliesFailed:"Failed to load replies",likesFailed:"Failed to load liked posts",topicsFailed:"Failed to load your topics",reactionsFailed:"Failed to load reactions",invalidResponse:"Invalid response data",notLoggedIn:"Not signed in",invalidBookmarkId:"Invalid bookmark ID",loadMoreFailed:"⚠️ Failed to load more: {reason}"}};var B={title:"🍟 LDC Credits",refreshTitle:"Refresh",tabs:{overview:"📊 Overview",transactions:"📜 History",support:"❤️ Support"},filter:{time:"Time",type:"Type"},timeRanges:{today:"Today","7days":"7 days","30days":"30 days",all:"All"},transTypes:{all:"All",receive:"Income",payment:"Spending",transfer:"Transfer",community:"Community",online:"Online",distribute:"Merchant"},loginGuide:{titleTimeout:"Request timed out",titleNetwork:"Network error",titleAuth:"Sign-in required",descTimeout:"Loading timed out, possibly due to a network issue or being signed out of the LDC site. Open the LDC site, confirm you are signed in, then retry here.",descNetwork:"Network connection failed. Check your connection and retry. If it persists, sign in on the LDC site first.",descAuth:"Sign in on the LDC site first, then come back to this page and refresh.",solutionTitle:"✅ How to fix",solutionDesc:"Sign in on the LDC site",openSite:"Open LDC site ↗",retry:"🔄 Retry",tip:"💡 After signing in, come back here and retry"},bridge:{connecting:"Connecting to LDC…",openTitle:"LDC page must stay open",openDesc:"Viewing transaction history requires the LINUX DO CREDIT page to stay open. If the tab was closed or blocked by the browser, open it again.",openButton:"Open LDC channel",openedRetry:"🔄 I opened it, retry"},overview:{estimateTooltip:"Estimated score is approximate and resets daily at midnight",estimateChange:"Estimated change",chartIncome:"Income: +{amount}",chartExpense:"Spending: -{amount}",legendIncome:"Income",legendExpense:"Spending",balanceLabel:"🍟 Available balance:",dailyLimitPrefix:"Remaining today",updatedAt:"Updated at: {time}",totalIncome:"Total income",totalExpense:"Total spending",weeklyChartTitle:"📊 Last 7 days",noData:"No data",faqTitle:"Credit FAQ & rules",faqDesc:"Learn how LDC credits are earned, used and common questions"},transactions:{refreshFailed:"Failed to load transactions. Refresh the credit.linux.do tab and retry.",loginRequired:"Sign in to credit.linux.do first",rejected:"Request rejected. Please try again later.",fetchFailed:"Failed to load data",empty:"No transactions yet",filterConditions:"Filters: {time}{type}{more}",filterMore:" · scroll down to load more",unknownOrder:"Unknown",filteredCount:"Showing {count} filtered",totalCount:"{total} records",loadedCount:", {count} loaded",continueScroll:", scroll down to load more",status:{success:"✓ Success",refund:"↩ Refunded",expired:"⏱ Expired",disputing:"⚠ Disputed",unknown:"Unknown"}},support:{title:"Support LDStatus Pro",desc:"Thanks for using LDStatus Pro!<br>Your support keeps development going",starTitle:"Star on GitHub",starDesc:"A Star is the best encouragement for the author",footer:"🙏 Every contribution goes to <em>server costs</em> and <em>feature development</em><br>Thanks to everyone in the community",tiers:{tier1:"Nice work",tier2:"Big support",tier3:"Truly appreciated",tier4:"Community contributor",badgeHot:"Popular",badgeFire:"Trending",badgeVip:"Premium"}},detail:{back:"← Back",title:"Transaction Detail",status:"Status",type:"Type",orderName:"Order name",appName:"App name",tradeTime:"Time",orderNo:"Order no.",payee:"Payee",payer:"Payer",remark:"Note",appLink:"App link"},errors:{fetchUserInfo:"Failed to load user info",networkRetry:"Network error. Please try again later.",csrfFailed:"CSRF validation failed",notLoggedIn:"Not signed in",rejected:"Request rejected",badRequest:"Invalid request parameters",requestFailed:"Request failed ({status})",invalidRequest:"Invalid request",fetchFailed:"Failed to load data",openAndLogin:"Open and sign in to credit.linux.do, then retry",timeout:"Request timed out",bridgeClosed:"LDC data channel closed",parseFailed:"Parse failed",network:"Network error"}};var j={title:"🎁 CDK Center",refreshTitle:"Refresh",tabs:{home:"🏠 Home",received:"📋 Claimed"},home:{scoreLabel:"CDK Score",aboutTitle:"About CDK Score",aboutDesc:"CDK Score is used for community project giveaways and claims; many projects set a minimum score requirement.",aboutTip:"🥇 Earn badges to raise your CDK Score",openFull:"Open the full CDK site"},received:{loading:"Loading...",searchPlaceholder:"Search project or creator...",statsTotal:"📦 <strong>{total}</strong> records",statsLoaded:"Loaded {loaded}",emptySearch:"No matching records",empty:"No claims yet",loadMore:"⬇️ Scroll to load more",loadedAll:"✅ All loaded",copyTitle:"Copy content",loadingDetail:"Loading detail..."},detail:{statusOngoing:"Ongoing",statusEnded:"Ended",back:"← Back",creator:"By {name}",distribution:"🎁 Content",remaining:"Remaining",total:"Total",requirements:"📋 Requirements",timeInfo:"📅 Schedule",reqTrustLevel:"🏅 Min trust level",reqRiskScore:"⭐ Min user score",reqSameIp:"🌐 IP limit",sameIpRestricted:"Same IP restricted",noRequirements:"No special requirements",claimed:" · ✅ Claimed",startTime:"Start",endTime:"End",createdTime:"Created"},errors:{loginRequired:"Sign in to cdk.linux.do and refresh",timeoutLogin:"Request timed out. Confirm you are signed into cdk.linux.do and retry.",networkRetry:"Network error. Please try again later.",loginShort:"Sign in to cdk.linux.do first",network:"Network error",detailFailed:"Failed to load detail",invalidRequest:"Invalid request",bridgeNotReady:"Bridge not ready",timeout:"Request timed out",requestFailed:"Request failed ({status})",sendFailed:"Failed to send request"}};var z={title:"🍉 AI Topic Summary",refreshTitle:"Refresh data",closeAria:"Close summary",tabs:{home:"Home",history:"History",settings:"Settings"},notTopic:"Open a topic first<br>to use the AI summary",notTopicHint:"Refreshes automatically once you open a topic",fetchingInfo:"Loading topic info...",retry:"Retry",infoFailed:"❌ Failed to load topic info. Refresh the page and retry.",rangeHintSegmented:"{count} posts on the site; long topics are summarized in segments",rangeHintPlain:"{count} posts on the site",info:{maxFloor:"Highest floor",floor:"Floor {count}",views:"Views",likes:"Likes"},needConfig:"⚠️ Configure the API in Settings first",rangeLabel:"Floor range",startAria:"Summary start floor",endAria:"Summary end floor",modeLabel:"Summary mode",modes:{brief:"Brief",briefDesc:"Quick overview (~100 words / 150 Chinese characters)",briefShort:"Brief",detailed:"Detailed",detailedDesc:"Full structured analysis",detailedShort:"Detailed"},summarize:"Summarize now",sourceDisclosure:"Selected post content and author names/usernames are sent to your configured AI service. Follow-ups send the saved summary, included digests and recent conversation, plus selected original excerpts when enabled.",outputTitle:"📝 Summary",expandTitle:"Expand into a new window",expand:"Expand",copyTitle:"Copy to clipboard",copy:"Copy",copied:"✅ Copied",invalidRange:"Enter a valid integer floor range",stop:"Stop",sources:{label:"Replies to summarize",all:"All posts in range",popular:"Popular replies",hint:"Uses the forum's Popular replies across the topic, limited to your range. Popularity is not relevance or consensus; corrections and minority views may be omitted.",unavailable:"Popular replies are unavailable for this topic.",prompt:"Sources are only forum-selected popular replies in the requested range, not the whole discussion; state this scope. Popularity is not correctness or consensus; corrections and dissent may be missing."},outputPlaceholder:"Generate a summary to see it here.",fetchingPosts:"Loading post content…",noVisiblePosts:"No posts in the selected range are visible to this account",partialPrefix:"> Partial summary — final pass not completed",digestsPrefix:"> Completed segment digests — final pass not completed",doneProgress:"Summary complete · floors {start}–{end}, {count} posts read; expand to ask follow-ups",doneToast:"Summary complete",stopped:"Stopped",keepPartialSuffix:"; partial results kept — copy or retry",retrySuffix:"; you can retry",retryButton:"Generate again",resumeButton:"Resume incomplete summary",truncated:"Output hit the length limit; received content was kept. Raise the output limit and retry.",settings:{security:"<strong>Data safety</strong> · Selected posts, author identities and follow-up context are sent to your configured AI service. The key stays in script-manager storage and is used for that service. History is local and separated by site/account; this is not encryption or protection from someone using the same browser profile. Use HTTPS for remote services; HTTP exposes content and keys in transit.",apiTitle:"🔑 API Configuration",apiUrlLabel:"API URL",urlHintPrefix:"OpenAI-compatible Chat Completions: use the root, /v1 base, or full /v1/chat/completions endpoint. Reverse-proxy paths and HTTP for local services are preserved. ",apiKeyLabel:"API Key (optional)",modelLabel:"Model name",modelPlaceholder:"Enter the exact model ID",modelHint:"Enter a model ID supported by your service. No model is selected automatically. Leave the key empty only if the service needs none.",budgetLabel:"Input budget per segment (chars)",limitHint:"Input budgets count characters, not tokens; model context must also fit the output limit and API overhead. Chat Completions requests use max_tokens. Thinking models may spend part of this allowance on reasoning. Check your service/model limits.",maxTokensLabel:"Output limit (tokens)",continuationsLabel:"Extra responses per answer (0 = off)",continuationsHint:"If an answer hits its output limit, request up to this many continuations and join them. Applies to each segment, final answer and chat. Each is a paid request; context plus partial text must fit the budget. Empty answers and network errors are not retried.",bufferedLabel:"Compatibility mode: show the result at once (no streaming)",localHint:"If a LAN service cannot be reached, check its bind address, firewall, userscript target-host permissions and browser local-network permission. HTTP is never upgraded to HTTPS. Enable buffered mode if streaming is unsupported. Test connection sends a real prompt and may incur charges; it uses the configured output allowance for all formats so reasoning models can return an answer. Increase the allowance if output is truncated; no paid request is automatically repeated.",testConnection:"Test connection",save:"💾 Save configuration",edit:"✏️ Edit configuration",promptsTitle:"📝 Custom prompts",promptsSubtitle:"(optional; leave empty for defaults)",resetPromptTitle:"Clear and restore default",customStatus:"✅ Customized",defaultStatus:"Default",savePrompts:"💾 Save prompts",resetSectionTitle:"🗑️ Reset configuration",resetSectionDesc:"Clear API configuration and custom prompts",resetButton:"Reset",urlPreviewPrefix:"Request URL: ",testing:"Sending a fixed short text; post content is not included…",testOk:"Connected — the service returned valid content",testStopped:"Connection check stopped"},toasts:{needApi:"⚠️ Enter the API URL",invalidBudget:"Input budget must be an integer 2000–48000 and output limit 256–8192",invalidUrl:"⚠️ Invalid API URL format",settingsSaved:"✅ Settings saved",promptsSaved:"✅ Prompts saved",promptCustom:"✅ Customized",promptDefault:"💡 Using default prompt",promptReset:"✅ Default prompt restored",configReset:"✅ Configuration reset"},confirmReset:"Reset the configuration?<br>This clears the API configuration and custom prompts. History is kept.",history:{empty:"No history yet",emptyHint:"Summaries are saved here automatically",storageHint:"💾 Stored locally for this site/account. Older unscoped history is preserved in script storage but hidden because its owner cannot be verified.",view:"👁️ View",viewTitle:"View full content",expand:"🔍 Expand",expandTitle:"Open in a larger window",copy:"📋 Copy",goto:"🔗 Topic",gotoTitle:"Jump to topic",deleteTitle:"Delete this record",count:{one:"{count} record",other:"{count} records"},localBadge:"💾 Local storage",clearAll:"🗑️ Clear all",confirmClear:"Clear all history?<br>This cannot be undone.",cleared:"✅ History cleared",deleted:"✅ Deleted",back:"← Back to list",copyAll:"📋 Copy",detailMeta:"{mode} · {date} · floors {start}–{end} · {model} · {status}",detailStatusComplete:"Complete",detailStatusPartial:"Partial",legacyRecord:"Legacy record (site and range not stored)"},viewer:{title:"Summary detail",fontTitle:"Adjust font size",fontSizes:{xs:"XS",sm:"S",md:"M",lg:"L",xl:"XL"},copyAllTitle:"Copy everything",gotoTitle:"Jump to topic",closeTitle:"Close",modeSuffix:"{mode} mode",aiLabel:"📝 AI Summary",chatPlaceholder:"Ask a follow-up question...",chatSendTitle:"Send",consultReplies:"Consult original replies for this question",retrievalHint:"Reads up to 200 saved floors; sends up to 6 keyword-matched excerpts and author names to your AI. Mention [第N楼] to target a floor.",retrievalUnavailable:"Requires a saved range and a topic on this site.",retrieving:"Reading accessible floors {start}–{end}…",retrieved:"Read floors {start}–{end}; sent {count} excerpts: {floors}. Other replies may matter.",retrievalBudget:"Not enough input budget for replies. Raise it in Settings.",noReplyEvidence:"No accessible excerpts found; nothing was sent. Try a specific floor or disable retrieval.",unverifiedCitations:"Citations outside the supplied evidence: {floors}. Unverified.",chatHintWithDigest:"Answers use the summary and attached digests, not the original posts. Only recent complete exchanges that fit the budget are sent. Saved on this device.",chatHintPlain:"Answers use the summary, not the original posts. Only recent complete exchanges that fit the budget are sent. Saved on this device.",needApi:"Configure the API URL first",budgetExceeded:"Summary plus question exceeds the input budget. Raise the budget in settings or shorten the question.",thinking:"Thinking…",partialReplyKept:" (partial reply kept)",copyTopicPrefix:"Topic: ",copySummaryHeader:"[AI Summary]",copyQuestionPrefix:"[Q]",clearChat:"Clear chat",chatCleared:"Chat cleared"},confirm:{cancel:"Cancel",ok:"Confirm"}};var _={title:"📥 Export Topic",refreshTitle:"Refresh info",closeAria:"Close export",eta:{plain:"{prefix}, {current}/{total} done",withEta:"{prefix}, {current}/{total} done, about {seconds}s left",prefixDefault:"Working"},notTopic:"Open a topic first<br>to use export",fetching:"Loading topic info...",retry:"Retry",infoFailed:"Failed to load topic info",hint:"Highest floor #{total}, {count} posts on the site",info:{topicId:"Topic ID",maxFloor:"Highest floor",floor:"Floor {count}",views:"Views"},rangeLabel:"Floor range",startAria:"Export start floor",endAria:"Export end floor",formatTitle:"Format",optionsTitle:"Options",embedImages:"Embed images (larger file, works offline)",embedImagesHint:"Markdown exports keep original image links to avoid huge files",startButton:"Start export",stopButton:"Stop export",retryButton:"Export again",processing:"Working…",invalidRange:"Enter a valid integer floor range",popupBlocked:"Could not open the print window. Allow pop-ups for this site and retry.",printPreparingTitle:"LDStatusPro · Preparing print",printPreparingBody:"Reading content and preparing print — you can stop from the panel…",noVisiblePosts:"No posts in the selected range are visible to this account",donePdf:"Print preview is ready — save as PDF in the browser",doneFile:"File generated and handed to the browser for download",doneSuffix:"; {count} posts in total.",warningsSuffix:"\n{count} items could not be saved fully offline; they are listed in the file:\n{list}",toastPdf:"Print preview is ready",toastFile:"Export file generated",stopped:"Export stopped",printWindowClosed:"The print window was closed. Export again.",printWindowClosedShort:"The print window was closed",document:{integrityTitle:"Save integrity notes",untitled:"Untitled topic",topicId:"Topic ID",exportedAt:"Exported at",floorRange:"Floor range",floorRangeValue:"{start}-{end} ({count} floors)",views:"Views",category:"Category",tags:"Tags",sourceLink:"Source link",unknownAuthor:"Unknown author",time:"Time",replyTo:"Reply to",likes:"Likes",link:"Link",noContent:"_(no content)_",integritySection:"## Save integrity notes",htmlTitle:"LDStatusPro export - {title} - topic #{id} - {ts}",metaTopic:"📋 Topic #{id}",metaFloors:"📝 {count} floors ({start}-{end})",metaViews:"👁️ {views} views",footerExportedBy:"Exported by",footerExportedSuffix:"| Source:",lang:"en-US"}};var G={errors:{modelRequired:"Choose a model or enter its exact ID before saving or testing.",aborted:"Operation stopped",urlScheme:"URL must start with http:// or https://, e.g. http://192.168.1.10:1234/v1",urlInvalid:"Invalid API URL. Check the IP, port and path.",urlCredentials:"URL must not contain a username, password or # fragment",api401:"Authentication failed. Check the API key.",api403:"Service denied access. Check the key and permissions.",api404:"Endpoint not found. Check the port and full path.",api429:"AI service rate limited. Try again manually later.",apiGeneric:"AI request failed (HTTP {status})",apiDetailSeparator:": ",apiReturnedError:"AI returned an error",finishReason:"AI output did not finish normally ({reason})",sseMalformed:"Malformed AI streaming response; received content was kept",sseInterrupted:"AI stream ended early; received content was kept and you can retry",notSseOrJson:"AI did not return valid SSE or JSON. Check whether a web page URL was entered.",emptyContent:"AI returned empty content. Check the model name and service logs.",popularUnavailable:"Popular replies are unavailable here. Select all posts in range and retry.",emptyAtLimit:"AI hit the output limit without an answer. A thinking model may have spent the allowance on reasoning. Raise the output limit or disable thinking, then retry.",continuationBudget:"Original context plus the partial answer exceeds the input budget. Partial text was kept; raise the input budget and retry.",gmMissing:"The script manager did not provide GM_xmlhttpRequest. Check the script's run permissions.",idleTimeout:"No data from the AI service for two minutes; stopped. Check whether the model is still loading.",totalTimeout:"AI request exceeded ten minutes; stopped",discontinuousResponse:"The script manager returned a discontinuous response. Enable compatibility mode and retry.",connectFailed:"Cannot reach the AI service. Check that it is running, the address and port, and the userscript manager's host permission (ScriptCat confirms each domain); the cause is otherwise unknown.",requestTimeout:"AI request timed out. Check that the service and model are ready.",promptTooLong:"Custom prompt is too long. Shorten it or raise the input budget.",noContent:"No content to summarize",truncatedOutput:"AI output hit the length limit; partial content was kept. Raise the output limit and retry.",packTooLong:"Post author info exceeds the input budget. Raise the budget.",digestNotCompressed:"Segment digests could not be compressed into the input budget. Raise the budget or shorten the custom prompt; completed digests were kept.",tooManyLayers:"Too many summary layers; stopped with segment results kept. Narrow the floor range.",foreignTopicPosts:"The site returned posts from a different topic",topicInfoMalformed:"Malformed topic info",invalidRange:"Enter a valid integer floor range",postStreamMalformed:"Malformed post content",noProgress:"The site returned no further floors. Refresh and retry.",rateLimited:"The site is rate limited. Try again in about {seconds}s.",accessDenied:"The current login or access permission is unavailable. Log in or complete the site's verification first.",readFailed:"Failed to read posts (HTTP {status})",nonJson:"The site returned non-JSON content. Check the page for login or access verification.",httpStatus:"HTTP {status}"},progress:{continuation:"Continuing {current}/{total} (paid request)…",segment:"Segment {current}/{total}{layer}; at least {calls} calls expected",segmentLayer:" (layer {layer})",finalMulti:"Generating the final summary…",finalSingle:"Summarizing (about 1 call)…",rateLimited:"Site rate limited; waiting to continue…",waiting:"Reading at the configured interval…",waitDetail:"Waiting about {seconds}s; you can stop anytime",retrying:"Read failed temporarily; retrying shortly…",readingFloors:"Reading floors {start}–{end}…",readingDetail:"Missing floors keep their original numbers; only content visible to this account is read",savingImages:"Saving images {current}/{total}…",imagesDetail:"Read {size} MiB; {count} not embedded"},topic:{untitled:"Untitled topic"},warnings:{imageTooLarge:"Image exceeds the 20 MiB per-image limit",imagesTooLargeTotal:"Total resources exceed the 100 MiB limit",imageBudgetTotal:"Total resources reached the 100 MiB limit",crossOriginNeedsGrant:"Cross-origin images need script-manager authorization",notAnImage:"Response is not an image",imageDownloadTimeout:"Image download timed out",imageDownloadFailed:"Image connection failed or the target host is not authorized",imageEncodeFailed:"Image encoding failed",resourceNotEmbedded:"Resource could not be embedded",noVisiblePosts:"No posts in the selected range are visible to this account"},media:{imageAlt:"Image",coverAlt:"Media cover",audioNote:"Audio content requires an internet connection: ",mediaNote:"Media content requires an internet connection: ",visitOriginal:"Open the original post",imageUnavailable:"[Image URL unavailable]",mathSource:"Formula source",spoilerLabel:"[Spoiler content]"}};var s="zh-CN";var Ne=Object.freeze(["zh-CN","en-US"]);var W=Object.freeze(["zero","one","two","few","many","other"]);var J=Object.freeze({"zh-CN":Object.freeze({common:f,panel:T,settings:b,metrics:k,trends:S,leaderboard:v,follow:w,tickets:L,activity:x,ldc:C,cdk:R,melon:P,export:D,core:A}),"en-US":Object.freeze({common:I,panel:F,settings:E,metrics:N,trends:q,leaderboard:M,follow:O,tickets:H,activity:U,ldc:B,cdk:j,melon:z,export:_,core:G})});function Y(t){if(typeof t!=="string")return s;const e=t.trim().toLowerCase();if(e==="en-us"||e==="en")return"en-US";if(e==="zh-cn"||e==="zh")return"zh-CN";return s}function X(t){return String(t??"").replace(/[&<>"']/g,e=>e==="&"?"&amp;":e==="<"?"&lt;":e===">"?"&gt;":e==='"'?"&quot;":"&#39;")}function p(t){if(!t||typeof t!=="object"||Array.isArray(t))return false;const e=Object.keys(t);return e.length>0&&Object.prototype.hasOwnProperty.call(t,"other")&&e.every(r=>W.includes(r)&&typeof t[r]==="string")}function V(t,e){if(typeof e!=="string"||!e)return void 0;const r=e.split(".");let o=t;for(const n of r){if(!o||typeof o!=="object"||!Object.prototype.hasOwnProperty.call(o,n)){return void 0}o=o[n]}return typeof o==="string"||p(o)?o:void 0}function K(t,e){if(!e||typeof e!=="object")return t;return t.replace(/\{([a-zA-Z0-9_]+)\}/g,(r,o)=>Object.prototype.hasOwnProperty.call(e,o)&&e[o]!==void 0&&e[o]!==null?String(e[o]):r)}function m(t=s,{catalogs:e=J,onFallback:r}={}){const o=Y(t);const n=new Map;const Q=i=>{if(!n.has(i))n.set(i,new globalThis.Intl.PluralRules(i));return n.get(i)};function g(i,a={}){const c=V(e[o],i);let l=c;let h=o;if(l===void 0&&o!==s){l=V(e[s],i);h=s;if(l!==void 0)r?.({key:i,locale:o,fallbackLocale:s,missing:false})}if(l===void 0){r?.({key:i,locale:o,fallbackLocale:null,missing:true});return String(i??"")}if(p(l)){const y=Number(a?.count??0);const Z=Number.isFinite(y)?Q(h).select(y):"other";const $=l[Z]??l.other;return K($,a)}return K(l,a)}return Object.freeze({locale:o,t:(i,a)=>g(i,a),tHtml:(i,a)=>X(g(i,a)),formatNumber:(i,a)=>new globalThis.Intl.NumberFormat(o,a).format(i),formatDateTime:(i,a)=>new globalThis.Intl.DateTimeFormat(o,a).format(i),formatRelativeTime:(i,a,c)=>new globalThis.Intl.RelativeTimeFormat(o,{numeric:"auto",...c}).format(i,a)})}var d=m(s);function qe(){return d.locale}function Me(t){d=m(t);return d.locale}function Oe(t,e){return d.t(t,e)}function He(t,e){return d.tHtml(t,e)}function Ue(t,e){return d.formatNumber(t,e)}function Be(t,e){return d.formatDateTime(t,e)}function je(t,e,r){return d.formatRelativeTime(t,e,r)}return ae(ze);})();
+            var I18n=(()=>{var u=Object.defineProperty;var ee=Object.getOwnPropertyDescriptor;var te=Object.getOwnPropertyNames;var oe=Object.prototype.hasOwnProperty;var ie=(t,e)=>{for(var r in e)u(t,r,{get:e[r],enumerable:true})};var re=(t,e,r,o)=>{if(e&&typeof e==="object"||typeof e==="function"){for(let n of te(e))if(!oe.call(t,n)&&n!==r)u(t,n,{get:()=>e[n],enumerable:!(o=ee(e,n))||o.enumerable})}return t};var ae=t=>re(u({},"__esModule",{value:true}),t);var ze={};ie(ze,{CATALOGS:()=>J,DEFAULT_LOCALE:()=>s,PLURAL_CATEGORIES:()=>W,SUPPORTED_LOCALES:()=>Ee,createTranslator:()=>p,escapeHtmlText:()=>Q,formatDateTime:()=>Be,formatNumber:()=>Ue,formatRelativeTime:()=>je,getLocale:()=>Me,isPluralForms:()=>m,normalizeLocale:()=>Y,setLocale:()=>qe,t:()=>Oe,tHtml:()=>He});var y={ui:{loading:"加载中...",loadingData:"加载数据中...",loadingMore:"加载更多...",empty:"暂无数据",noHistory:"暂无历史数据",selectCategory:"选择一个分类查看",error:"加载失败",unknownError:"未知错误",retry:"🔄 重试",goLogin:"去登录 →"},dialog:{successTitle:"成功",errorTitle:"错误",warningTitle:"警告",infoTitle:"提示",confirmTitle:"确认操作",ok:"确认",cancel:"取消",gotIt:"知道了"},time:{lessThanOneMin:"< 1分钟",minutes:"{m}分钟",hours:"{h}小时",hoursMinutes:"{h}小时{m}分",justNow:"刚刚",minutesAgo:"{n}分钟前",hoursAgo:"{n}小时前",daysAgo:"{n}天前",monthDay:"{m}月{d}日",yearMonth:"{y}年{m}月",weekdays:{"0":"周日","1":"周一","2":"周二","3":"周三","4":"周四","5":"周五","6":"周六"},months:{"0":"1月","1":"2月","2":"3月","3":"4月","4":"5月","5":"6月","6":"7月","7":"8月","8":"9月","9":"10月","10":"11月","11":"12月"}},errors:{possibleIpBlock:"IP 可能被封禁，请更换网络节点或联系管理员",parseResponse:"解析响应失败",uploadFailed:"上传失败",codes:{NETWORK_ERROR:"网络连接失败，请检查网络",TIMEOUT:"请求超时，请稍后重试",IP_BANNED:"IP 已被封禁，请更换网络节点",IP_PERMANENTLY_BANNED:"IP 已被永久封禁，请联系管理员",RATE_LIMITED:"请求过于频繁，请稍后重试",NOT_LOGGED_IN:"请先登录",AUTH_EXPIRED:"登录已过期，请重新登录",INVALID_TOKEN:"登录已失效，请重新登录",TOKEN_EXPIRED:"登录已过期，请重新登录",NOT_JOINED:"请先加入排行榜",REGISTRATION_PAUSED:"已暂停新用户注册",UNAUTHORIZED:"没有访问权限",NOT_FOUND:"请求的资源不存在",SERVER_ERROR:"服务器暂时不可用，请稍后重试",VALIDATION_FAILED:"数据验证失败",SYNC_FAILED:"同步失败，请稍后重试",HTTP_ERROR:"请求失败"},http401_403:"没有访问权限，请确认已登录论坛（HTTP {status}）",http404:"请求的页面不存在（HTTP 404）",http429:"请求过于频繁，请稍后重试（HTTP 429）",http5xx:"服务器暂时不可用（HTTP {status}）",http4xx:"请求失败（HTTP {status}）",rateLimitWaitSeconds:"请求过于频繁，请等待 {n} 秒后重试",rateLimitWaitMinutes:"请求过于频繁，请等待 {n} 分钟后重试",operationFailed:"操作失败，请稍后重试"}};var T={ariaLabel:"{site} 信任级别面板",header:{checkUpdate:"检查更新",updateAvailable:"新版本 v{version}",upToDate:"已是最新版本",upToDateToast:"✅ 已是最新版本",updateCheckFailed:"检查失败",updateCheckFailedToast:"❌ 检查更新失败",cloudSync:"云同步",cloudSyncing:"同步中...",refresh:"刷新数据",settings:"设置",collapsePanel:"折叠面板",expandPanel:"展开面板"},updateBubble:{closeAria:"关闭",title:"发现新版本",updateNow:"🚀 立即更新",updating:"⏳ 更新中...",confirmInTab:"✅ 请在弹出窗口确认更新"},user:{loading:"加载中...",followingTitle:"查看关注列表",followingPrefix:"关注 ",followingSuffix:"",followersTitle:"查看粉丝列表",followersPrefix:"",followersSuffix:" 粉丝",joinDaysPrefix:"来",joinDaysSuffix:"天",siteShortLinuxDo:"L站",siteShortIdc:"IF站",joinedTooltip:"于{year}年{month}月{day}日加入{site}"},actions:{loginText:"点击登录",loginTitle:"点击登录",logoutText:"注销",logoutTitle:"注销登录",ldcText:"LDC",ldcTitle:"Linux Do Credit",shopText:"士多",shopTitle:"LD士多",cdkText:"CDK",cdkTitle:"CDK 系统",melonText:"总结",melonTitle:"AI 帖子总结",exportText:"导出",exportTitle:"导出帖子为PDF/HTML/Markdown",ticketText:"工单",ticketTitle:"工单系统",expandMore:"展开更多",expandMoreTitle:"展开更多按钮",collapse:"收起",collapseTitle:"收起按钮"},tabs:{reqs:"要求",trends:"趋势",leaderboard:"排行",activity:"我的"},logoutConfirm:{title:"确认注销登录吗？",message:"退出后排行榜和云同步功能将不可用",cancel:"取消",confirm:"确认注销"},loginModal:{upgradeTitle:"升级到 v3.0",welcomeTitle:"欢迎使用 LDStatus Pro",upgradeP1Prefix:"v3.0 版本新增了 ",upgradeP1Strong:"云同步",upgradeP1Suffix:" 功能！",upgradeP2:"登录后，你的阅读数据将自动同步到云端，支持跨浏览器、跨设备访问。",welcomeLead:"登录 Linux.do 账号后可以：",welcomeItem1:"☁️ 阅读数据云端同步",welcomeItem2:"🔄 跨浏览器/设备同步",welcomeItem3:"🏆 查看/加入阅读排行榜",loginNow:"🚀 立即登录",redirecting:"⏳ 跳转中...",later:"稍后再说",note:"登录仅用于云同步，不登录也可正常使用本地功能"},toasts:{authLinkFailed:"获取授权链接失败",authExpired:"⚠️ 登录已过期，请重新登录",authInvalid:"⚠️ 登录已失效，请重新登录",authRequired:"⚠️ 登录状态异常，请重新登录",authLost:"⚠️ 登录状态已失效，请重新登录",forumLoginRequired:"⚠️ 请先登录论坛",loginRequestFailed:"登录请求失败",notLoggedIn:"ℹ️ 当前未登录",loggedOut:"✅ 已退出登录",syncComplete:"✅ 数据同步完成",loginRequiredForTickets:"⚠️ 请先登录后使用工单功能",popupBlocked:"⚠️ 浏览器拦截了新标签页，请允许弹窗后重试",loginSuccess:"✅ 登录成功",redirectingAuth:"⏳ 正在跳转到授权页面..."},notifications:{milestoneTitle:"🎉 达成里程碑！"},homeErrors:{emptyConnect:"信任等级页返回空内容",http401_403:"当前未登录论坛，或没有权限访问信任等级页（HTTP {status}）",http404:"信任等级页不存在（HTTP 404）",http429:"请求过于频繁，请稍后重试（HTTP 429）",http5xx:"信任等级页暂时不可用（HTTP {status}）",http4xx:"信任等级页请求失败（HTTP {status}）",timeout:"请求超时，无法连接信任等级页，请检查网络后重试",network:"网络连接失败，无法获取升级数据，请检查网络后重试",loadFailedTitle:"升级数据加载失败",fetchingSummary:"正在获取统计数据...",summaryEmpty:"用户统计接口未返回有效数据",summaryPrefix:"用户统计：{reason}",userUnidentified:"未能识别当前用户",fetchingCloud:"正在获取云端数据...",cloudEmpty:"云端没有已同步的升级数据",cloudPrefix:"云端：{reason}",currentTrustLevel:"当前信任等级：{level}",noProgressData:"暂无升级进度数据",viewTrustGuide:"📖 查看完整信任等级说明",connectAuthFailed:"信任等级页认证失败，返回了论坛首页",connectTableMissing:"信任等级页未找到升级要求表格",connectNoReqs:"信任等级页没有可解析的升级要求",noSummaryPermission:"没有权限查看用户统计数据",summaryReturnedHtml:"用户统计接口返回了网页而不是数据",summaryPageEmpty:"用户统计页返回空内容"}};var b={title:"设置",backAria:"返回",nav:{theme:"🎨 外观设置",readingGoal:"🎯 阅读目标",fontSize:"🔤 字体调节",actions:"🔘 功能按钮",requirements:"📋 要求展示",language:"🌐 界面语言"},theme:{title:"外观设置",auto:"跟随系统",autoDesc:"根据系统外观自动切换",light:"浅色",lightDesc:"高亮清爽，适合白天阅读",dark:"深色",darkDesc:"夜间护眼，减少眩光干扰"},readingGoal:{title:"阅读目标设置",label:"目标时长",unit:"小时",summary:{other:"{hours}小时"},hint:"范围 0.5 - 20 小时，步进 0.5 小时"},fontSize:{title:"字体调节",currentLevel:"当前档位",levels:{compact:"紧凑",small:"偏小",standard:"标准",comfortable:"舒适",large:"宽大"},hint:"五档梯度重新拉开：更适合小屏压缩阅读，也能在大屏下获得更明显放大效果"},actions:{title:"功能按钮",summary:"{enabled}/{total} 开启",orderNav:"↕️ 按钮排序",toggleNav:"✅ 功能启用",toggleTitle:"功能启用",orderTitle:"按钮排序",orderTip:"可拖动调整：士多、LDC、CDK、总结、导出、工单。登录和注销顺序固定。",buttons:{login:"登录按钮",logout:"注销按钮",ticket:"工单按钮",melon:"总结按钮",export:"导出按钮",ldc:"LDC 按钮",shop:"士多按钮",cdk:"CDK 按钮"},resetOrder:"恢复默认顺序",resetOrderToast:"✅ 已恢复默认顺序"},requirements:{title:"要求展示",summaryAll:"展示全部",summaryIncomplete:"只显示未完成",allLabel:"展示所有升级数据",allDesc:"默认展示已完成和未完成的升级要求",incompleteLabel:"只显示未完成",incompleteDesc:"要求板块仅保留尚未达成的项目"},language:{title:"界面语言",zhCN:"简体中文",zhCNSummary:"简体中文",zhCNDesc:"默认中文界面",enUS:"English (US)",enUSSummary:"English (US)",enUSDesc:"英文界面，刷新页面后生效",hint:"语言偏好会立即保存在当前站点本地；存在进行中的总结或导出任务时不会强制刷新。",reloadNow:"刷新页面以应用语言",savedPendingReload:"✅ 语言已保存，刷新页面后生效",persistFailed:"⚠️ 无法保存语言偏好，刷新后将恢复之前的设置",busyCannotReload:"⏳ 当前有正在运行的任务，请等待完成后再刷新页面"}};var k={ring:{met:"已达标",completion:"完成度",remaining:"待完成",maxAdminLevel:"🏆 已达最高等级",maxUserLevel:"🎖️ 已达普通用户最高等级",remainingTip:{other:"⏳ 距升级还需完成 {count} 项要求"},readyTip:"🎉 已满足升级条件",allMetEmpty:"所有升级要求都已完成",learnTrust:"了解论坛信任等级 →"},reading:{todayLabel:"今日阅读",visitWebsiteTitle:"点击访问 LDStatus Pro 官网",pausedStatus:"未活动 已停止记录",trackingStatus:"阅读时间记录中...",levels:{starter:"刚起步",warmup:"热身中",steady:"渐入佳境",focused:"沉浸阅读",deep:"深度学习",master:"LD达人",super:"超级水怪",diamond:"钻石级",legend:"传奇级",mythic:"神话级",fallback:"等级{level}"}},trends:{topicsEntered:"浏览话题",postsRead:"已读帖子",likesGiven:"点赞",replies:"回复",likesReceived:"获赞"},names:{daysVisited:"访问天数",visits:"访问次数",topicsEntered:"浏览话题",topicsEnteredAllTime:"浏览话题(所有时间)",postsRead:"已读帖子",postsReadAllTime:"已读帖子(所有时间)",replies:"回复",topicsReplied:"回复话题",postsCreated:"发帖",topicsCreated:"创建话题",likesGiven:"点赞",likesSent:"送出赞",likesReceived:"获赞",likesReceivedDays:"获赞天数",likesReceivedUsers:"点赞用户",likedUsersAlt:"获赞用户",flaggedPosts:"被举报帖子",flaggingUsers:"发起举报",silenced6m:"被禁言(近6个月)",suspended6m:"被封禁(近6个月)",silenced:"被禁言",suspended:"被封禁",readingTime:"阅读时间",readingTimeMin:"阅读时间(分钟)",solutions:"解决方案"}};var v={tabs:{today:"今日",week:"本周",month:"本月",year:"本年",all:"全部"},prevDay:"前一日",weekNum:"第{num}周",today:{firstVisitLine1:"今日首次访问",firstVisitLine2:"数据将从现在开始统计",timeRange:"今日 00:00 ~ {now} (首次记录于 {start})",totalReading:"今日累计阅读",goalTitle:"📖 阅读目标 ({goal}小时)",upItems:"📈 增长项",downItems:"📉 下降项",changesTitle:"📊 今日变化明细",comparedTo:"较{label}",noChanges:"相比{label}暂无数据变化"},week:{readingTitle:"⏱️ 7天阅读时间",readingSub:"共 {total} · 日均 {avg}",metricsTitle:"📈 本周每日数据",metricsSub:"对应日期阅读数据"},month:{readingTitle:"⏱️ 本月阅读时间",readingSub:"共 {total} · 日均 {avg}",dayFutureTip:"{day}日: 0分钟 (未到)",dayTip:"{day}日: {time}",metricsTitle:"📈 本月每周数据",metricsSub:"对应周阅读数据"},year:{readingTitle:"⏱️ 本年阅读时间",readingSub:"共 {total}",legendMin:"<1分",legendMax:">5小时",metricsTitle:"📊 本年每月数据",metricsSub:"对应月份阅读数据"},all:{recordedReadingDays:"共记录 {days} 天阅读数据",recordedDataDays:"共记录 {rec} 天数据",recordedDataSpan:"共记录 {rec} 天数据 · 跨度 {span} 天",totalAndDailyAvg:"累计阅读时间 · 日均 {avg}",cumulativeChanges:"📊 累计变化",daysSuffix:"({rec}天)",dailyAvgIncrement:"📈 日均增量"}};var S={tabs:{daily:"日榜",weekly:"周榜",monthly:"月榜"},loading:"加载排行榜...",login:{title:"需要登录",descLine1:"登录后可以：",descLine2:"☁️ 阅读数据云端同步",descLine3:"🏆 查看/加入排行榜",btn:"🚀 立即登录",redirecting:"⏳ 跳转中...",privacy:"仅获取基本信息，用于数据同步"},join:{title:"加入阅读排行榜",descLine1:"加入后可以查看排行榜，你的阅读时间将与其他用户一起展示",descLine2:"这是完全可选的，随时可以退出",btn:"✨ 加入排行榜",joining:"⏳ 加入中...",joinedToast:"✅ 已成功加入排行榜",privacy:"仅展示用户名和阅读时间"},paused:{title:"已暂停新用户注册",desc:"由于后端服务压力，暂不开放新用户注册。已注册用户可正常登录使用。"},data:{emptyLine1:"暂无排行数据",emptyLine2:"成为第一个上榜的人吧！",updateMinutes:"每 {m} 分钟更新",updateHours:"每 {h} 小时更新",refreshTitle:"手动刷新",period:"📅 统计周期: ",myRank:"我的排名",notInTop:"（未入榜）",meTag:"(我)",quitBtn:"退出排行榜",quittingBtn:"退出中...",quitConfirmTitle:"退出排行榜",quitConfirmMsg:"确定要退出排行榜吗？",quitToast:"✅ 已退出排行榜",cooldownToast:"⏳ 请等待 {seconds} 秒后再刷新",fromCacheToast:"📦 获取缓存数据",refreshedToast:"✅ 已刷新排行榜"},errors:{fetchFailed:"获取排行榜失败",cooldown:"刷新冷却中",authExpired:"登录已失效，请重新登录",joinFailed:"加入失败",quitFailed:"退出失败"}};var w={title:"关注与粉丝",tabFollowing:"关注",tabFollowers:"粉丝",emptyFollowing:"还没有关注任何人",emptyFollowers:"还没有粉丝"};var C={title:"📪 工单系统",tabList:"我的工单",tabCreate:"提交工单",empty:"暂无工单记录",emptyHint:'点击"提交工单"反馈建议或问题',statusOpen:"处理中",statusClosed:"已关闭",types:{featureRequest:"功能建议",bugReport:"BUG反馈"},create:{typeLabel:"工单类型",titleLabel:"标题",titleRange:"(4-50字)",titlePlaceholder:"简要描述您的问题或建议",contentLabel:"详细描述",contentRange:"(8-500字)",contentPlaceholderFeature:"请详细描述您的功能建议...",contentPlaceholderBug:"请详细描述您遇到的问题，建议包含以下信息：\n\n• 浏览器及版本（如 Chrome 120）\n• 操作系统（如 Windows 11）\n• 问题复现步骤\n• 预期行为与实际行为",submit:"提交工单",submitting:"提交中..."},detail:{back:"← 返回",me:"👤 我",adminFallback:"管理员",replyPlaceholder:"输入回复...",send:"发送",closedHint:"此工单已关闭"},errors:{titleTooShort:"标题至少需要4个字符",titleTooLong:"标题最多50个字符",contentTooShort:"描述至少需要8个字符",contentTooLong:"描述最多500个字符",sessionExpired:"登录已失效，请重新登录后再试",submitFailed:"提交失败",submitFailedWithReason:"提交失败: {reason}",networkError:"网络错误",loadFailed:"工单加载失败",sendFailed:"发送失败"}};var L={tabs:{read:"已读",bookmarks:"收藏",replies:"回复",reactions:"互动",likes:"赞过",topics:"我的话题"},loginRequired:{title:"需要登录",desc:"请先登录论坛后再查看您的活动数据"},toolbar:{searchTopics:"搜索标题或标签...",loadLabel:"加载"},stats:{loaded:"已加载 <strong>{count}</strong> 条",matched:"匹配 <strong>{count}</strong> 条"},empty:{noTopics:"暂无已读话题",noMatchTopics:"未找到匹配的话题",noBookmarks:"暂无收藏",noReplies:"暂无回复",noLikes:"暂无赞过内容",noReactions:"暂无互动记录",noMyTopics:"暂无发布的话题",pickCategory:"请选择一个分类",loginFirst:"请先登录论坛"},titles:{untitled:"无标题",anonymous:"匿名",reply:"回复",read:"阅读",like:"点赞",lastActivity:"最后活动",selectBookmark:"选择收藏",replyTime:"回复时间",replyFloor:"回复楼层",likeTime:"点赞时间",author:"作者：@{username}",createdTime:"创建时间",replyCount:"回复数",viewCount:"浏览量",likeCount:"点赞数",pinned:"已置顶",closed:"已关闭",reactionTime:"互动时间",reactionCount:"共{count}人"},loading:{batchOverlay:"正在加载 {count} 条数据...",loadMoreFailed:"加载失败，向下滚动重试"},bookmarks:{noExportable:"⚠️ 没有可导出的收藏",exportTitle:"# LDStatus Pro 收藏导出",exportTime:"导出时间：{time}",exportCount:"数量：{count}",exportGroup:"收藏夹：{group}",exportCategory:"分类：{category}",exportTags:"标签：{tags}",exportCreated:"收藏时间：{time}",exportBumped:"最后活动：{time}",exportLink:"链接：{url}",exportedToast:"✅ 已导出 {count} 条收藏"},errors:{readFailed:"获取已读话题失败",bookmarksFailed:"获取收藏列表失败",deleteFailed:"删除收藏失败",repliesFailed:"获取回复列表失败",likesFailed:"获取赞过列表失败",topicsFailed:"获取我的话题失败",reactionsFailed:"获取互动记录失败",invalidResponse:"无效的响应数据",notLoggedIn:"未登录",invalidBookmarkId:"收藏 ID 无效",loadMoreFailed:"⚠️ 加载更多失败: {reason}"},folders:{title:"收藏夹",subtitle:"把想再看的帖子，收进一个夹子。",new:"新建收藏夹",searchPlaceholder:"搜索全部收藏",all:"全部收藏",unassigned:"未整理",myFolders:"我的收藏夹",folderCount:"{count} 个",localNote:"收藏夹只保存在这台设备，换设备不会同步；论坛原有的收藏不受影响。",noFolders:"还没有收藏夹",noFoldersHint:"创建一个，把想再看的帖子放进去。",emptyFolder:"这个收藏夹还是空的",emptyFolderHint:"到「全部收藏」里点收藏的收藏夹标签，把想再看的帖子移进来。",goAll:"去全部收藏",noMatch:"没有找到匹配的收藏",noMatchHint:"试试更短的关键词，或者清除搜索后按收藏夹浏览。",clearSearch:"清除搜索",searchResults:"搜索结果",searchScope:"全部收藏 · 搜索",searchBanner:"在全部收藏中搜索「{query}」",matches:"{count} 条匹配",clear:"清除",select:"选择",done:"完成",selected:"已选 {count} 条",selectAll:"全选",deselectAll:"取消全选",selectAllTitle:"全选当前显示的结果",selectToolbar:"批量操作",moveTo:"移动到…",cancelBookmark:"取消论坛收藏",exitSelect:"退出选择",loadMore:"加载更多",loaded:"已加载 {count} 条",shownOf:"已显示 {shown} / {total} 条",countBadge:"{count} 条",bookmarked:"收藏于 {time}",active:"活动 {time}",back:"返回收藏夹",crumb:"收藏夹",folderMenuLabel:"收藏夹菜单",itemMenuLabel:"收藏操作",itemMenuTitle:"收藏操作",folderChipLabel:"收藏夹：{name}，点击移动",moveSheetTitle:"移动到收藏夹",moveSheetMulti:"移动 {count} 条收藏",moveSheetSub:"选一个收藏夹，或者新建一个",moveSheetSubMulti:"给这些收藏选一个收藏夹",searchFolders:"搜索收藏夹",destCurrent:"当前",newFolderPlaceholder:"给收藏夹起个名字…",createAndMove:"创建并移入",createAndMoveHint:"创建后，选中的收藏会直接移入新收藏夹。",moveNoMatch:"没有匹配的收藏夹",moveNewFromQuery:"用「{query}」新建收藏夹",itemMove:"移动到收藏夹…",itemRemove:"移出收藏夹（回到未整理）",itemOpen:"在新标签页打开",itemCancel:"取消论坛收藏…",renameFolder:"重命名收藏夹",exportFolder:"导出此收藏夹…",deleteFolder:"删除收藏夹…",deleteFolderHint:"删除收藏夹不会取消论坛收藏，里面的收藏会回到「未整理」。",folderMenuMeta:" · {count} 条收藏 · 仅保存在本机",exportSheetTitle:"导出收藏夹",exportSheetHint:"选择文件格式",newFolderTitle:"新建收藏夹",newFolderHint:"给收藏夹起个名字。收藏夹只保存在本机。",renameFolderTitle:"重命名收藏夹",save:"保存",createFolder:"创建收藏夹",nameEmpty:"收藏夹名称不能为空",nameExists:"已有同名收藏夹",movedToast:"已移动到「{name}」",undo:"撤销",moveUndone:"已撤销移动",alreadyInFolder:"已经位于「{name}」",createdToast:"已新建收藏夹「{name}」",renamedToast:"已重命名收藏夹",deletedFolderToast:"已删除收藏夹「{name}」，{count} 条收藏回到未整理",deleteFolderConfirm:"删除「{name}」？<br>收藏本身不会取消。里面的 {count} 条收藏会回到「未整理」。",deleteFolderTitle:"删除收藏夹",deleteFolderOk:"删除收藏夹",cancelConfirm:"取消这 {count} 条论坛收藏？<br>这会从你的论坛收藏列表中移除它们，不会影响本机的收藏夹。此操作不能从本插件撤销。",cancelTitle:"取消论坛收藏",cancelOk:"取消收藏",cancelling:"⏳ 正在取消 {count} 条收藏...",cancelPartial:"⚠️ 已取消 {ok} 条，{failed} 条失败",cancelledToast:"✅ 已取消 {count} 条论坛收藏",close:"关闭"}};var R={title:"🍟 LDC 积分",refreshTitle:"刷新",tabs:{overview:"📊 概览",transactions:"📜 记录",support:"❤️ 支持"},filter:{time:"时间",type:"类型"},timeRanges:{today:"今日","7days":"近7天","30days":"近30天",all:"所有"},transTypes:{all:"全部",receive:"收益",payment:"支出",transfer:"转移",community:"社区划转",online:"在线流转",distribute:"商户分发"},loginGuide:{titleTimeout:"请求超时",titleNetwork:"网络错误",titleAuth:"需要登录",descTimeout:"获取数据超时，可能是网络问题或未登录 LDC 站点。请先访问 LDC 官网确认已登录，然后返回重试。",descNetwork:"网络连接失败，请检查网络后重试。如果问题持续，请尝试先访问 LDC 官网登录。",descAuth:"请先登录 LDC 官网，登录后返回此页面刷新即可获取数据。",solutionTitle:"✅ 解决方案",solutionDesc:"访问 LDC 官网完成登录",openSite:"打开 LDC 官网登录 ↗",retry:"🔄 重试",tip:"💡 登录后返回此页面点击重试即可"},bridge:{connecting:"正在连接 LDC…",openTitle:"需要打开 LDC 页面",openDesc:"查看交易记录需要 LINUX DO CREDIT 页面保持打开。若刚才的标签被关闭或被浏览器拦截，请再打开一次。",openButton:"打开 LDC 通道",openedRetry:"🔄 我已打开，重试"},overview:{estimateTooltip:"预估分数仅供参考，每日凌晨失效",estimateChange:"预估变化",chartIncome:"收入: +{amount}",chartExpense:"支出: -{amount}",legendIncome:"收入",legendExpense:"支出",balanceLabel:"🍟可用余额：",dailyLimitPrefix:"今日剩余额度",updatedAt:"数据更新于：{time}",totalIncome:"总收入",totalExpense:"总支出",weeklyChartTitle:"📊 近7天收支",noData:"暂无数据",faqTitle:"Credit FAQ & 积分规则",faqDesc:"了解 LDC 积分的获取方式、使用规则和常见问题"},transactions:{refreshFailed:"获取交易记录失败，请刷新 credit.linux.do 标签页后重试",loginRequired:"请先登录 credit.linux.do",rejected:"请求被拒绝，请稍后重试",fetchFailed:"获取数据失败",empty:"暂无交易记录",filterConditions:"筛选条件：{time}{type}{more}",filterMore:" · 继续下滑加载更多",unknownOrder:"未知",filteredCount:"当前筛选显示 {count} 条",totalCount:"共 {total} 条记录",loadedCount:"，已加载 {count} 条",continueScroll:"，继续下滑加载更多",status:{success:"✓ 成功",refund:"↩ 已退回",expired:"⏱ 已过期",disputing:"⚠ 争议中",unknown:"未知"}},support:{title:"支持 LDStatus Pro",desc:"感谢您使用 LDStatus Pro！<br>您的支持是我持续开发的动力",starTitle:"在 GitHub 上 Star 一下",starDesc:"您的 Star 是对作者最好的鼓励",footer:"🙏 每一份支持都将用于<em>服务器维护</em>和<em>功能开发</em><br>感谢社区每一位用户的信任与陪伴",tiers:{tier1:"做的不错",tier2:"大力支持",tier3:"深得我心",tier4:"社区贡献者",badgeHot:"热门",badgeFire:"火爆",badgeVip:"尊享"}},detail:{back:"← 返回",title:"交易详情",status:"交易状态",type:"交易类型",orderName:"订单名称",appName:"应用名称",tradeTime:"交易时间",orderNo:"订单号",payee:"收款方",payer:"付款方",remark:"备注",appLink:"应用链接"},errors:{fetchUserInfo:"获取用户信息失败",networkRetry:"网络错误，请稍后重试",csrfFailed:"CSRF 验证失败",notLoggedIn:"未登录",rejected:"请求被拒绝",badRequest:"请求参数错误",requestFailed:"请求失败 ({status})",invalidRequest:"非法请求",fetchFailed:"获取数据失败",openAndLogin:"请打开并登录 credit.linux.do 后重试",timeout:"请求超时",bridgeClosed:"LDC 数据通道已关闭",parseFailed:"解析失败",network:"网络错误"}};var x={title:"🎁 CDK 系统",refreshTitle:"刷新",tabs:{home:"🏠 首页",received:"📋 领取记录"},home:{scoreLabel:"CDK 分数",aboutTitle:"关于 CDK 分数",aboutDesc:"CDK 分数用于参与社区项目的抽奖和领取活动，很多项目会设置CDK分数要求。",aboutTip:"🥇 通过获取徽章来提高CDK分数",openFull:"访问 CDK 系统完整功能"},received:{loading:"加载中...",searchPlaceholder:"搜索项目名称或创建者...",statsTotal:"📦 共 <strong>{total}</strong> 条记录",statsLoaded:"已加载 {loaded} 条",emptySearch:"未找到匹配的记录",empty:"暂无领取记录",loadMore:"⬇️ 滚动加载更多",loadedAll:"✅ 已全部加载",copyTitle:"复制内容",loadingDetail:"加载详情..."},detail:{statusOngoing:"进行中",statusEnded:"已结束",back:"← 返回",creator:"创建者: {name}",distribution:"🎁 分发内容",remaining:"剩余数量",total:"总数量",requirements:"📋 领取要求",timeInfo:"📅 时间信息",reqTrustLevel:"🏅 最低信任等级",reqRiskScore:"⭐ 最低用户分数",reqSameIp:"🌐 IP限制",sameIpRestricted:"限制同一IP",noRequirements:"无特殊要求",claimed:" · ✅ 已领取",startTime:"开始时间",endTime:"结束时间",createdTime:"创建时间"},errors:{loginRequired:"请先登录 cdk.linux.do 后刷新",timeoutLogin:"请求超时，请确认已登录 cdk.linux.do 后重试",networkRetry:"网络错误，请稍后重试",loginShort:"请先登录 cdk.linux.do",network:"网络错误",detailFailed:"获取详情失败",invalidRequest:"非法请求",bridgeNotReady:"桥接未就绪",timeout:"请求超时",requestFailed:"请求失败 ({status})",sendFailed:"发送请求失败"}};var P={title:"🍉 吃瓜助手",refreshTitle:"刷新数据",closeAria:"关闭总结",tabs:{home:"首页",history:"历史",settings:"设置"},notTopic:"请先进入一个话题帖子<br>才能使用吃瓜助手哦~",notTopicHint:"进入话题后会自动刷新",fetchingInfo:"正在获取话题信息...",retry:"重试",infoFailed:"❌ 获取话题信息失败，请刷新页面后重试",rangeHintSegmented:"站点计数 {count} 条，长帖将分段汇总",rangeHintPlain:"站点计数 {count} 条",info:{maxFloor:"最大楼层",floor:"{count} 楼",views:"浏览量",likes:"点赞数"},needConfig:"⚠️ 请先在「设置」中配置 API 信息",rangeLabel:"楼层范围",startAria:"总结起始楼层",endAria:"总结结束楼层",modeLabel:"总结模式",modes:{brief:"简略模式",briefDesc:"快速概要（约150汉字／100词）",briefShort:"简略",detailed:"详细模式",detailedDesc:"完整结构化分析",detailedShort:"详细"},summarize:"立即吃瓜",sourceDisclosure:"所选帖子正文及作者姓名／用户名将发送到您配置的 AI 服务。追问发送保存的总结、所附摘要及最近对话；开启原帖查阅时还会发送选中的原文摘录。",outputTitle:"📝 总结结果",expandTitle:"在新窗口中展开查看",expand:"展开",copyTitle:"复制到剪贴板",copy:"复制",copied:"✅ 已复制",invalidRange:"请输入有效的整数楼层范围",stop:"停止",sources:{label:"总结来源",all:"范围内全部帖子",popular:"热门回复",hint:"使用论坛从整个话题选出的热门回复，并限制在指定范围。热度不代表相关性或共识，可能遗漏纠正和少数意见。",unavailable:"此话题没有热门回复。",prompt:"来源仅为指定范围内论坛筛选的热门回复，并非完整讨论；请说明此范围。热度不代表正确性或共识，可能缺少纠正和异议。"},outputPlaceholder:"生成总结后将在此显示。",fetchingPosts:"正在获取帖子内容…",noVisiblePosts:"所选范围没有当前账户可见的帖子",partialPrefix:"> 分段摘要，尚未完成最终汇总",digestsPrefix:"> 已完成的分段摘要，尚未完成最终汇总",doneProgress:"总结完成 · 第{start}—{end}楼，实际读取 {count} 条；可展开继续追问",doneToast:"总结完成",stopped:"已停止",keepPartialSuffix:"；已保留部分结果，可复制或重试",retrySuffix:"；可重试",retryButton:"重新生成",resumeButton:"继续未完成的总结",truncated:"输出达到长度上限，已保留收到的内容；请提高输出上限后重试",settings:{security:"<strong>数据安全</strong> · 所选帖子、作者身份和追问上下文将发送至配置的 AI 服务。密钥保存在脚本管理器中，仅用于该服务。历史按站点／账户隔离，但未加密，无法防止同一浏览器配置使用者访问。远程服务请使用 HTTPS；HTTP 传输会暴露内容与密钥。",apiTitle:"🔑 API 配置",apiUrlLabel:"API 地址",urlHintPrefix:"兼容 OpenAI Chat Completions：支持根地址、/v1 基础路径或完整的 /v1/chat/completions 接口。保留反向代理路径及本地服务的 HTTP。",apiKeyLabel:"API Key（可选）",modelLabel:"模型名称",modelPlaceholder:"输入准确的模型 ID",modelHint:"填写服务支持的模型 ID，不会自动选择模型。仅在服务不需要密钥时留空。",budgetLabel:"每段输入预算（字符）",limitHint:"输入预算按字符计数，而非 tokens；模型上下文还须容纳输出上限及接口开销。Chat Completions 请求使用 max_tokens。思考模型可能将部分输出额度用于推理；请确认服务与模型限制。",maxTokensLabel:"输出上限（tokens）",continuationsLabel:"每次回答的额外续写次数（0为关闭）",continuationsHint:"答案达到输出上限时，最多请求此次数的续写并拼接。适用于每段摘要、最终总结和追问；每次都是付费请求，上下文与部分答案须容纳于预算。空答案及网络错误不会重试。",bufferedLabel:"兼容模式：一次性显示结果（不使用流式响应）",localHint:"无法连接局域网服务时，检查服务绑定地址、防火墙、脚本目标主机授权和浏览器本地网络权限。HTTP 不会自动升级为 HTTPS。不支持流式响应时启用兼容模式。测试连接会发送真实提示词，可能产生费用；所有格式均使用配置的输出额度，以便思考模型返回答案。输出被截断时请提高额度；不会自动重复付费请求。",testConnection:"测试连接",save:"💾 保存配置",edit:"✏️ 修改配置",promptsTitle:"📝 自定义提示词",promptsSubtitle:"（可选，留空用默认）",resetPromptTitle:"清空并恢复默认",customStatus:"✅ 已自定义",defaultStatus:"默认",savePrompts:"💾 保存提示词",resetSectionTitle:"🗑️ 重置配置",resetSectionDesc:"清空 API 配置和自定义提示词",resetButton:"重置",urlPreviewPrefix:"请求地址：",testing:"正在发送固定短文本，不包含帖子内容…",testOk:"连接成功，服务返回了有效内容",testStopped:"连接检查已停止"},toasts:{needApi:"⚠️ 请输入 API 地址",invalidBudget:"输入预算须为2000—48000，输出上限须为256—8192的整数",invalidUrl:"⚠️ API 地址格式不正确",settingsSaved:"✅ 设置已保存",promptsSaved:"✅ 提示词已保存",promptCustom:"✅ 已自定义",promptDefault:"💡 使用默认提示词",promptReset:"✅ 已恢复默认提示词",configReset:"✅ 配置已重置"},confirmReset:"确定要重置配置吗？<br>将清空 API 配置和自定义提示词，历史记录不受影响。",history:{empty:"暂无历史记录",emptyHint:"使用吃瓜助手总结话题后会自动保存到这里",storageHint:"💾 历史仅保存在本地，按站点／账户隔离。旧版未分账户的历史保留在脚本存储中，因无法确认归属而不显示。",view:"👁️ 查看",viewTitle:"查看完整内容",expand:"🔍 展开",expandTitle:"展开大窗口查看",copy:"📋 复制",goto:"🔗 话题",gotoTitle:"跳转到话题",deleteTitle:"删除此记录",count:"共 {count} 条记录",localBadge:"💾 本地存储",clearAll:"🗑️ 清空全部",confirmClear:"确定要清空所有历史记录吗？<br>此操作不可撤销。",cleared:"✅ 历史记录已清空",deleted:"✅ 已删除",back:"← 返回列表",copyAll:"📋 复制",detailMeta:"{mode} · {date} · 第{start}—{end}楼 · {model} · {status}",detailStatusComplete:"完成",detailStatusPartial:"部分结果",legacyRecord:"旧记录（未记录站点及范围）"},viewer:{title:"吃瓜详情",fontTitle:"调整字体大小",fontSizes:{xs:"小",sm:"较小",md:"标准",lg:"较大",xl:"大"},copyAllTitle:"复制全部内容",gotoTitle:"跳转到话题",closeTitle:"关闭",modeSuffix:"{mode}模式",aiLabel:"📝 AI 总结",chatPlaceholder:"输入问题继续追问...",chatSendTitle:"发送",consultReplies:"本次追问查阅原始回复",retrievalHint:"读取已保存范围内最多200楼，向 AI 发送最多6段关键词匹配的摘录及作者名。可用 [第N楼] 指定楼层。",retrievalUnavailable:"需要已保存的范围及本站话题。",retrieving:"正在读取可访问的第{start}—{end}楼…",retrieved:"已读取第{start}—{end}楼，发送{count}段摘录：{floors}。其他回复也可能相关。",retrievalBudget:"原始回复的输入预算不足，请在设置中提高预算。",noReplyEvidence:"未找到可访问的摘录，未发送请求。请指定楼层或关闭原帖查阅。",unverifiedCitations:"引用超出所提供的依据：{floors}。未经核实。",chatHintWithDigest:"回答基于总结及已附分段摘要，而非原帖。仅发送预算内最近的完整对话。保存在本机。",chatHintPlain:"回答基于总结，而非原帖。仅发送预算内最近的完整对话。保存在本机。",needApi:"请先配置 API 地址",budgetExceeded:"总结与问题超过输入预算，请在设置中提高预算或缩短问题",thinking:"思考中…",partialReplyKept:"（部分回复已保留）",copyTopicPrefix:"话题：",copySummaryHeader:"【AI 总结】",copyQuestionPrefix:"【问】",clearChat:"清空对话",chatCleared:"对话已清空"},confirm:{cancel:"取消",ok:"确认"}};var D={title:"📥 导出帖子",refreshTitle:"刷新信息",closeAria:"关闭导出",eta:{plain:"{prefix}，已完成 {current}/{total}",withEta:"{prefix}，已完成 {current}/{total}，预计还需约 {seconds} 秒",prefixDefault:"正在处理"},notTopic:"请先进入一个话题帖子<br>才能使用导出功能哦~",fetching:"正在获取话题信息...",retry:"重试",infoFailed:"获取话题信息失败",hint:"最大楼层 #{total}，站点计数 {count} 条",info:{topicId:"话题ID",maxFloor:"最大楼层",floor:"{count} 楼",views:"浏览量"},rangeLabel:"楼层范围",startAria:"导出起始楼层",endAria:"导出结束楼层",formatTitle:"导出格式",optionsTitle:"导出选项",embedImages:"嵌入图片（文件更大但可离线查看）",embedImagesHint:"Markdown 导出默认保留原图链接，避免文件体积过大",startButton:"开始导出",stopButton:"停止导出",retryButton:"重新导出",processing:"正在处理…",invalidRange:"请输入有效的整数楼层范围",popupBlocked:"无法打开打印窗口，请允许本次弹窗后重试",printPreparingTitle:"LDStatusPro · 正在准备打印",printPreparingBody:"正在读取内容并准备打印，可在原面板停止…",noVisiblePosts:"所选范围没有当前账户可见的帖子",donePdf:"打印预览已就绪，请在浏览器中保存为 PDF",doneFile:"文件已生成，已交给浏览器下载",doneSuffix:"；共 {count} 条帖子。",warningsSuffix:"\n有 {count} 项未能完整离线保存，文件内已列出：\n{list}",toastPdf:"打印预览已就绪",toastFile:"导出文件已生成",stopped:"导出已停止",printWindowClosed:"打印窗口已关闭，请重新导出",printWindowClosedShort:"打印窗口已关闭",document:{integrityTitle:"保存完整性说明",untitled:"未命名话题",topicId:"话题ID",exportedAt:"导出时间",floorRange:"楼层范围",floorRangeValue:"{start}-{end}（共 {count} 楼）",views:"浏览量",category:"分类",tags:"标签",sourceLink:"原文链接",unknownAuthor:"未知作者",time:"时间",replyTo:"回复",likes:"点赞",link:"链接",noContent:"_（无内容）_",integritySection:"## 保存完整性说明",htmlTitle:"LDStatusPro 导出 - {title} - 话题#{id} - {ts}",metaTopic:"📋 话题 #{id}",metaFloors:"📝 {count} 楼 ({start}-{end})",metaViews:"👁️ {views} 浏览",footerExportedBy:"由",footerExportedSuffix:"导出 | 来源:",lang:"zh-CN"}};var A={errors:{modelRequired:"保存或测试前，请选择模型或输入准确的模型 ID。",aborted:"已停止",urlScheme:"地址须以 http:// 或 https:// 开头，例如 http://192.168.1.10:1234/v1",urlInvalid:"API 地址无效，请检查 IP、端口和路径",urlCredentials:"地址不能包含用户名、密码或 # 片段",api401:"鉴权失败，请检查 API Key",api403:"服务拒绝访问，请检查密钥及访问权限",api404:"接口不存在，请检查端口和完整路径",api429:"AI 服务限流，请稍后手动重试",apiGeneric:"AI 请求失败（HTTP {status}）",apiDetailSeparator:"：",apiReturnedError:"AI 返回错误",finishReason:"AI 输出未正常结束（{reason}）",sseMalformed:"AI 流式响应格式异常，已保留收到的内容",sseInterrupted:"AI 流式连接在结束前中断，已保留收到的内容，可手动重试",notSseOrJson:"AI 未返回有效的 SSE 或 JSON，请检查是否填入了网页地址",emptyContent:"AI 返回了空内容，请检查模型名称及服务日志",popularUnavailable:"此话题无法使用热门回复筛选。请选择范围内全部帖子后重试。",emptyAtLimit:"AI 达到输出上限但未返回答案。思考模型可能已将额度用于推理；请提高输出上限或在服务端关闭思考后重试。",continuationBudget:"上下文与部分答案超出输入预算。已保留部分内容；请提高输入预算后重试。",gmMissing:"脚本管理器未提供 GM_xmlhttpRequest，请检查脚本是否获得运行权限",idleTimeout:"AI 服务两分钟未返回数据，已停止；可检查模型加载状态后重试",totalTimeout:"AI 请求超过十分钟，已停止",discontinuousResponse:"脚本管理器返回了不连续的响应，请启用“兼容模式”后重试",connectFailed:"无法连接 AI 服务。请检查服务是否启动、地址与端口，以及脚本管理器的域名授权（ScriptCat 会逐个确认域名）；具体原因无法仅凭此错误判断。",requestTimeout:"AI 请求超时，请检查服务与模型是否已就绪",promptTooLong:"自定义提示词过长，请缩短提示词或提高输入预算",noContent:"没有可总结的内容",truncatedOutput:"AI 输出达到长度上限，已保留部分内容；请提高输出上限后重试",packTooLong:"帖子作者信息超过输入预算，请提高预算",digestNotCompressed:"分段摘要未能压缩到输入预算，请增大输入预算或缩短自定义提示词；已保留完成的摘要",tooManyLayers:"汇总层级过多，已停止并保留分段结果，请缩小楼层范围",foreignTopicPosts:"站点返回了不属于当前话题的帖子",topicInfoMalformed:"话题信息格式异常",invalidRange:"请输入有效的整数楼层范围",postStreamMalformed:"帖子正文格式异常",noProgress:"站点未返回后续楼层，请刷新后重试",rateLimited:"站点限流，请约 {seconds} 秒后重试",accessDenied:"当前登录或访问权限不可用，请先在站点完成登录或验证",readFailed:"读取帖子失败（HTTP {status}）",nonJson:"站点返回了非 JSON 内容，请在网页检查登录或访问验证",httpStatus:"HTTP {status}"},progress:{continuation:"正在续写 {current}/{total}（付费请求）…",segment:"分段汇总 {current}/{total}{layer}；初始预计至少 {calls} 次调用",segmentLayer:"（第{layer}层）",finalMulti:"正在生成最终总结…",finalSingle:"正在总结（预计 1 次调用）…",rateLimited:"站点限流，等待后继续…",waiting:"正在按间隔读取…",waitDetail:"等待约 {seconds} 秒，可随时停止",retrying:"读取暂时失败，稍后重试…",readingFloors:"正在读取第 {start}—{end} 楼…",readingDetail:"楼层空缺保留原编号，只读取当前账户可见的内容",savingImages:"正在保存图片 {current}/{total}…",imagesDetail:"已读取 {size} MiB；未嵌入 {count} 项"},topic:{untitled:"未命名话题"},warnings:{imageTooLarge:"图片超过单图 20 MiB 限制",imagesTooLargeTotal:"资源总量超过 100 MiB 限制",imageBudgetTotal:"资源总量达到 100 MiB 限制",crossOriginNeedsGrant:"跨域图片需要脚本管理器授权",notAnImage:"响应不是图片",imageDownloadTimeout:"图片下载超时",imageDownloadFailed:"图片连接失败或目标主机未授权",imageEncodeFailed:"图片编码失败",resourceNotEmbedded:"资源未能嵌入",noVisiblePosts:"所选范围没有当前账户可见的帖子"},media:{imageAlt:"图片",coverAlt:"媒体封面",audioNote:"音频内容需联网查看：",mediaNote:"媒体内容需联网查看：",visitOriginal:"请访问原帖",imageUnavailable:"[图片地址不可用]",mathSource:"公式源码",spoilerLabel:"〔剧透内容〕"}};var F={ui:{loading:"Loading...",loadingData:"Loading data...",loadingMore:"Load more...",empty:"No data",noHistory:"No history yet",selectCategory:"Select a category to view",error:"Failed to load",unknownError:"Unknown error",retry:"🔄 Retry",goLogin:"Sign in →"},dialog:{successTitle:"Success",errorTitle:"Error",warningTitle:"Warning",infoTitle:"Notice",confirmTitle:"Confirm Action",ok:"Confirm",cancel:"Cancel",gotIt:"Got it"},time:{lessThanOneMin:"< 1m",minutes:"{m}m",hours:"{h}h",hoursMinutes:"{h}h {m}m",justNow:"Just now",minutesAgo:"{n}m ago",hoursAgo:"{n}h ago",daysAgo:"{n}d ago",monthDay:"{m}/{d}",yearMonth:"{y}-{m}",weekdays:{"0":"Sun","1":"Mon","2":"Tue","3":"Wed","4":"Thu","5":"Fri","6":"Sat"},months:{"0":"Jan","1":"Feb","2":"Mar","3":"Apr","4":"May","5":"Jun","6":"Jul","7":"Aug","8":"Sep","9":"Oct","10":"Nov","11":"Dec"}},errors:{possibleIpBlock:"Your IP address may be blocked. Try switching networks or contact an administrator.",parseResponse:"Failed to parse the response",uploadFailed:"Upload failed",codes:{NETWORK_ERROR:"Network connection failed. Check your connection.",TIMEOUT:"Request timed out. Please try again later.",IP_BANNED:"IP address blocked. Try switching networks.",IP_PERMANENTLY_BANNED:"IP address permanently blocked. Contact support.",RATE_LIMITED:"Too many requests. Please try again shortly.",NOT_LOGGED_IN:"Please sign in first",AUTH_EXPIRED:"Session expired. Please sign in again.",INVALID_TOKEN:"Invalid session. Please sign in again.",TOKEN_EXPIRED:"Session expired. Please sign in again.",NOT_JOINED:"Join the leaderboard first",REGISTRATION_PAUSED:"New user registration is temporarily paused",UNAUTHORIZED:"Access denied",NOT_FOUND:"Requested resource not found",SERVER_ERROR:"Server temporarily unavailable. Try again later.",VALIDATION_FAILED:"Data validation failed",SYNC_FAILED:"Sync failed. Please try again later.",HTTP_ERROR:"Request failed"},http401_403:"Access denied. Confirm you are signed into the forum (HTTP {status})",http404:"Requested page not found (HTTP 404)",http429:"Too many requests. Please try again later (HTTP 429)",http5xx:"Server temporarily unavailable (HTTP {status})",http4xx:"Request failed (HTTP {status})",rateLimitWaitSeconds:"Too many requests. Wait {n}s and try again.",rateLimitWaitMinutes:"Too many requests. Wait {n}m and try again.",operationFailed:"Action failed. Please try again later."}};var I={ariaLabel:"{site} Trust Level Panel",header:{checkUpdate:"Check for updates",updateAvailable:"New version v{version}",upToDate:"Up to date",upToDateToast:"✅ Already on the latest version",updateCheckFailed:"Update check failed",updateCheckFailedToast:"❌ Failed to check for updates",cloudSync:"Cloud sync",cloudSyncing:"Syncing...",refresh:"Refresh data",settings:"Settings",collapsePanel:"Collapse panel",expandPanel:"Expand panel"},updateBubble:{closeAria:"Close",title:"New version available",updateNow:"🚀 Update now",updating:"⏳ Updating...",confirmInTab:"✅ Confirm update in the opened tab"},user:{loading:"Loading...",followingTitle:"View following list",followingPrefix:"Following ",followingSuffix:"",followersTitle:"View followers list",followersPrefix:"",followersSuffix:" Followers",joinDaysPrefix:"",joinDaysSuffix:"d",siteShortLinuxDo:"Joined ",siteShortIdc:"Joined ",joinedTooltip:"Joined {site} on {year}-{month}-{day}"},actions:{loginText:"Sign in",loginTitle:"Sign in to cloud sync",logoutText:"Sign out",logoutTitle:"Sign out of cloud sync",ldcText:"LDC",ldcTitle:"Linux Do Credit",shopText:"Store",shopTitle:"LD Store",cdkText:"CDK",cdkTitle:"CDK Center",melonText:"Summary",melonTitle:"AI Topic Summary",exportText:"Export",exportTitle:"Export topic as PDF / HTML / Markdown",ticketText:"Tickets",ticketTitle:"Support Tickets",expandMore:"More",expandMoreTitle:"Show more action buttons",collapse:"Less",collapseTitle:"Collapse action buttons"},tabs:{reqs:"Reqs",trends:"Trends",leaderboard:"Ranks",activity:"Profile"},logoutConfirm:{title:"Sign out now?",message:"Leaderboards and cloud sync will be unavailable after signing out.",cancel:"Cancel",confirm:"Sign out"},loginModal:{upgradeTitle:"Upgraded to v3.0",welcomeTitle:"Welcome to LDStatus Pro",upgradeP1Prefix:"v3.0 introduces ",upgradeP1Strong:"Cloud Sync",upgradeP1Suffix:"!",upgradeP2:"Sign in to sync your reading stats across browsers and devices automatically.",welcomeLead:"Sign in with your Linux.do account to:",welcomeItem1:"☁️ Sync reading data to the cloud",welcomeItem2:"🔄 Access stats across browsers & devices",welcomeItem3:"🏆 View and join reading leaderboards",loginNow:"🚀 Sign in now",redirecting:"⏳ Redirecting...",later:"Maybe later",note:"Sign-in is only used for cloud sync; local tracking works without signing in"},toasts:{authLinkFailed:"Failed to get the authorization link",authExpired:"⚠️ Session expired. Sign in again.",authInvalid:"⚠️ Invalid session. Sign in again.",authRequired:"⚠️ There is a problem with your session. Sign in again.",authLost:"⚠️ You are no longer signed in. Sign in again.",forumLoginRequired:"⚠️ Sign in to the forum first",loginRequestFailed:"Sign-in request failed",notLoggedIn:"ℹ️ Not signed in",loggedOut:"✅ Signed out",syncComplete:"✅ Cloud sync complete",loginRequiredForTickets:"⚠️ Sign in first to use support tickets",popupBlocked:"⚠️ Pop-up blocked by browser — allow pop-ups and try again",loginSuccess:"✅ Signed in successfully",redirectingAuth:"⏳ Redirecting to authorization..."},notifications:{milestoneTitle:"🎉 Milestone Reached!"},homeErrors:{emptyConnect:"Trust level page returned empty content",http401_403:"Not signed into the forum or no access to trust level page (HTTP {status})",http404:"Trust level page not found (HTTP 404)",http429:"Too many requests. Please try again later (HTTP 429)",http5xx:"Trust level page temporarily unavailable (HTTP {status})",http4xx:"Trust level request failed (HTTP {status})",timeout:"Request timed out while loading trust level data. Check your network and retry.",network:"Network error while loading upgrade requirements. Check your connection and retry.",loadFailedTitle:"Failed to load upgrade data",fetchingSummary:"Fetching profile stats...",summaryEmpty:"User summary endpoint returned no valid stats",summaryPrefix:"Profile stats: {reason}",userUnidentified:"Could not identify current forum user",fetchingCloud:"Fetching synced cloud data...",cloudEmpty:"No synced upgrade data found in cloud",cloudPrefix:"Cloud: {reason}",currentTrustLevel:"Current Trust Level: {level}",noProgressData:"No upgrade progress data available",viewTrustGuide:"📖 View full trust level guide",connectAuthFailed:"Connect page authentication failed and returned the forum home page",connectTableMissing:"Upgrade requirements table not found on Connect page",connectNoReqs:"No parseable upgrade requirements found on Connect page",noSummaryPermission:"No permission to view user summary stats",summaryReturnedHtml:"User summary endpoint returned HTML instead of JSON",summaryPageEmpty:"User summary page returned empty content"}};var N={title:"Settings",backAria:"Back",nav:{theme:"🎨 Appearance",readingGoal:"🎯 Reading Goal",fontSize:"🔤 Font Size",actions:"🔘 Actions",requirements:"📋 Requirements",language:"🌐 Language"},theme:{title:"Appearance",auto:"System",autoDesc:"Match system light or dark mode",light:"Light",lightDesc:"Bright and crisp for daytime reading",dark:"Dark",darkDesc:"Easy on the eyes in low light"},readingGoal:{title:"Reading Goal",label:"Target",unit:"hrs",summary:{one:"{hours} hr",other:"{hours} hrs"},hint:"Range: 0.5–20 hours, in 0.5-hour steps"},fontSize:{title:"Font Size",currentLevel:"Current",levels:{compact:"Compact",small:"Small",standard:"Default",comfortable:"Large",large:"Extra"},hint:"Five scale steps for compact mobile panels or larger desktop reading"},actions:{title:"Action Buttons",summary:"{enabled}/{total} on",orderNav:"↕️ Button Order",toggleNav:"✅ Visible Buttons",toggleTitle:"Visible Buttons",orderTitle:"Button Order",orderTip:"Drag to reorder Store, LDC, CDK, Summary, Export, and Tickets. Sign-in and sign-out stay fixed.",buttons:{login:"Sign-in button",logout:"Sign-out button",ticket:"Tickets button",melon:"AI Summary button",export:"Export button",ldc:"LDC button",shop:"LD Store button",cdk:"CDK button"},resetOrder:"Reset default order",resetOrderToast:"✅ Restored default button order"},requirements:{title:"Requirements",summaryAll:"All",summaryIncomplete:"Unmet",allLabel:"Show all requirements",allDesc:"Display both completed and incomplete requirements",incompleteLabel:"Incomplete only",incompleteDesc:"Only display requirements not yet met"},language:{title:"Language",zhCN:"简体中文",zhCNSummary:"简体中文",zhCNDesc:"Default Simplified Chinese interface",enUS:"English (US)",enUSSummary:"English",enUSDesc:"English interface, applied after reload",hint:"Saved locally per site. Active summaries or exports are never interrupted automatically.",reloadNow:"Reload page to apply",savedPendingReload:"✅ Language saved — reload the page to apply",persistFailed:"⚠️ Could not save language preference; previous setting will remain after reload",busyCannotReload:"⏳ Finish or stop the active task before reloading"}};var E={ring:{met:"Met",completion:"Progress",remaining:"Left",maxAdminLevel:"🏆 Maximum trust level reached",maxUserLevel:"🎖️ Maximum regular trust level reached",remainingTip:{one:"⏳ {count} requirement left to advance",other:"⏳ {count} requirements left to advance"},readyTip:"🎉 All upgrade requirements met",allMetEmpty:"All upgrade requirements are met",learnTrust:"About forum trust levels →"},reading:{todayLabel:"Today",visitWebsiteTitle:"Visit LDStatus Pro website",pausedStatus:"Idle · Paused",trackingStatus:"Tracking reading...",levels:{starter:"Starter",warmup:"Warming Up",steady:"In the Zone",focused:"Deep Focus",deep:"Deep Study",master:"LD Master",super:"Super Reader",diamond:"Diamond",legend:"Legendary",mythic:"Mythic",fallback:"Lv.{level}"}},trends:{topicsEntered:"Topics",postsRead:"Read",likesGiven:"Likes",replies:"Replies",likesReceived:"Liked"},names:{daysVisited:"Days visited",visits:"Days visited",topicsEntered:"Topics entered",topicsEnteredAllTime:"Topics entered (all time)",postsRead:"Posts read",postsReadAllTime:"Posts read (all time)",replies:"Replies",topicsReplied:"Topics replied",postsCreated:"Posts created",topicsCreated:"Topics created",likesGiven:"Likes given",likesSent:"Likes given",likesReceived:"Likes received",likesReceivedDays:"Days with likes",likesReceivedUsers:"Users who liked",likedUsersAlt:"Users who liked",flaggedPosts:"Flagged posts",flaggingUsers:"Users who flagged",silenced6m:"Silenced (last 6m)",suspended6m:"Suspended (last 6m)",silenced:"Silenced",suspended:"Suspended",readingTime:"Read time (min)",readingTimeMin:"Read time (min)",solutions:"Solutions"}};var M={tabs:{today:"Today",week:"Week",month:"Month",year:"Year",all:"All"},prevDay:"prev. day",weekNum:"Wk {num}",today:{firstVisitLine1:"First visit today",firstVisitLine2:"Tracking starts from now",timeRange:"Today 00:00–{now} (first recorded at {start})",totalReading:"Read today",goalTitle:"📖 Daily Goal ({goal}h)",upItems:"📈 Gains",downItems:"📉 Drops",changesTitle:"📊 Today's Changes",comparedTo:"vs {label}",noChanges:"No metric changes vs {label}"},week:{readingTitle:"⏱️ 7-Day Reading",readingSub:"Total {total} · Avg {avg}/d",metricsTitle:"📈 Daily Progress",metricsSub:"Recorded metrics by day"},month:{readingTitle:"⏱️ Monthly Reading",readingSub:"Total {total} · Avg {avg}/d",dayFutureTip:"Day {day}: 0m (upcoming)",dayTip:"Day {day}: {time}",metricsTitle:"📈 Weekly Progress",metricsSub:"Recorded metrics by week"},year:{readingTitle:"⏱️ Yearly Reading",readingSub:"Total {total}",legendMin:"<1m",legendMax:">5h",metricsTitle:"📊 Monthly Progress",metricsSub:"Recorded metrics by month"},all:{recordedReadingDays:"Recorded {days} days of reading",recordedDataDays:"Recorded {rec} days of stats",recordedDataSpan:"Recorded {rec} days · Span {span}d",totalAndDailyAvg:"Total reading · Avg {avg}/d",cumulativeChanges:"📊 Overall Change",daysSuffix:"({rec}d)",dailyAvgIncrement:"📈 Avg Daily Gain"}};var q={tabs:{daily:"Daily",weekly:"Weekly",monthly:"Monthly"},loading:"Loading leaderboard...",login:{title:"Sign In Required",descLine1:"Sign in to unlock:",descLine2:"☁️ Cloud reading sync",descLine3:"🏆 Reading leaderboards",btn:"🚀 Sign in now",redirecting:"⏳ Redirecting...",privacy:"Only basic profile info is used for sync"},join:{title:"Join Reading Leaderboard",descLine1:"Compare your reading time with the community",descLine2:"Completely optional — you can leave anytime",btn:"✨ Join leaderboard",joining:"⏳ Joining...",joinedToast:"✅ Joined the leaderboard",privacy:"Only your username and reading time are shown"},paused:{title:"Registrations Paused",desc:"New leaderboard registrations are temporarily paused due to server load. Existing members can sign in as usual."},data:{emptyLine1:"No rankings yet",emptyLine2:"Be the first on the board!",updateMinutes:"Updates every {m}m",updateHours:"Updates every {h}h",refreshTitle:"Refresh now",period:"📅 Period: ",myRank:"My Rank",notInTop:" (Unranked)",meTag:"(You)",quitBtn:"Leave leaderboard",quittingBtn:"Leaving...",quitConfirmTitle:"Leave Leaderboard",quitConfirmMsg:"Are you sure you want to leave the leaderboard?",quitToast:"✅ Left the leaderboard",cooldownToast:"⏳ Wait {seconds}s before refreshing again",fromCacheToast:"📦 Loaded cached rankings",refreshedToast:"✅ Leaderboard refreshed"},errors:{fetchFailed:"Failed to fetch leaderboard",cooldown:"Refresh on cooldown",authExpired:"Session expired. Please sign in again.",joinFailed:"Failed to join leaderboard",quitFailed:"Failed to leave leaderboard"}};var O={title:"Following & Followers",tabFollowing:"Following",tabFollowers:"Followers",emptyFollowing:"Not following anyone yet",emptyFollowers:"No followers yet"};var H={title:"📪 Support Tickets",tabList:"My Tickets",tabCreate:"New Ticket",empty:"No tickets yet",emptyHint:'Use "New Ticket" to share feedback or report a problem',statusOpen:"Open",statusClosed:"Closed",types:{featureRequest:"Feature Request",bugReport:"Bug Report"},create:{typeLabel:"Ticket type",titleLabel:"Title",titleRange:"(4–50 chars)",titlePlaceholder:"Briefly describe your issue or suggestion",contentLabel:"Description",contentRange:"(8–500 chars)",contentPlaceholderFeature:"Describe your feature suggestion in detail...",contentPlaceholderBug:"Describe the problem in detail. Useful information:\n\n• Browser and version (e.g. Chrome 120)\n• Operating system (e.g. Windows 11)\n• Steps to reproduce\n• Expected vs. actual behavior",submit:"Submit ticket",submitting:"Submitting..."},detail:{back:"← Back",me:"👤 Me",adminFallback:"Admin",replyPlaceholder:"Type a reply...",send:"Send",closedHint:"This ticket is closed"},errors:{titleTooShort:"Title must be at least 4 characters",titleTooLong:"Title must be at most 50 characters",contentTooShort:"Description must be at least 8 characters",contentTooLong:"Description must be at most 500 characters",sessionExpired:"Session expired. Please sign in again.",submitFailed:"Submission failed",submitFailedWithReason:"Submission failed: {reason}",networkError:"Network error",loadFailed:"Failed to load ticket",sendFailed:"Failed to send reply"}};var U={tabs:{read:"Read",bookmarks:"Bookmarks",replies:"Replies",reactions:"Reactions",likes:"Liked",topics:"My Topics"},loginRequired:{title:"Sign In Required",desc:"Sign in to the forum to view your activity"},toolbar:{searchTopics:"Search titles or tags...",loadLabel:"Load"},stats:{loaded:"Loaded <strong>{count}</strong>",matched:"Matched <strong>{count}</strong>"},empty:{noTopics:"No read topics yet",noMatchTopics:"No matching topics",noBookmarks:"No bookmarks yet",noReplies:"No replies yet",noLikes:"Nothing liked yet",noReactions:"No reactions yet",noMyTopics:"No topics created yet",pickCategory:"Select a category to view",loginFirst:"Sign in to the forum first"},titles:{untitled:"Untitled",anonymous:"Anonymous",reply:"Replies",read:"Views",like:"Likes",lastActivity:"Last activity",selectBookmark:"Select bookmark",replyTime:"Replied",replyFloor:"Reply floor",likeTime:"Liked",author:"By @{username}",createdTime:"Created",replyCount:"Replies",viewCount:"Views",likeCount:"Likes",pinned:"Pinned",closed:"Closed",reactionTime:"Reacted",reactionCount:"{count} users"},loading:{batchOverlay:"Loading {count} items...",loadMoreFailed:"Load failed — scroll down to retry"},bookmarks:{noExportable:"⚠️ No bookmarks to export",exportTitle:"# LDStatus Pro Bookmark Export",exportTime:"Exported at: {time}",exportCount:"Count: {count}",exportGroup:"Folder: {group}",exportCategory:"Category: {category}",exportTags:"Tags: {tags}",exportCreated:"Bookmarked: {time}",exportBumped:"Last activity: {time}",exportLink:"Link: {url}",exportedToast:"✅ Exported {count} bookmarks"},errors:{readFailed:"Failed to load read topics",bookmarksFailed:"Failed to load bookmarks",deleteFailed:"Failed to delete bookmark",repliesFailed:"Failed to load replies",likesFailed:"Failed to load liked posts",topicsFailed:"Failed to load your topics",reactionsFailed:"Failed to load reactions",invalidResponse:"Invalid response data",notLoggedIn:"Not signed in",invalidBookmarkId:"Invalid bookmark ID",loadMoreFailed:"⚠️ Failed to load more: {reason}"},folders:{title:"Bookmark folders",subtitle:"Keep the posts you want to revisit in one place.",new:"New folder",searchPlaceholder:"Search all bookmarks",all:"All bookmarks",unassigned:"Unfiled",myFolders:"My folders",folderCount:"{count} folders",localNote:"Folders are stored on this device only and don't sync. Your forum bookmarks are unchanged.",noFolders:"No folders yet",noFoldersHint:"Create one to group bookmarks you want to revisit.",emptyFolder:"This folder is empty",emptyFolderHint:"Open a bookmark's folder tag under All bookmarks to move it here.",goAll:"Open All bookmarks",noMatch:"No bookmarks matched",noMatchHint:"Try a shorter keyword, or clear the search to browse by folder.",clearSearch:"Clear search",searchResults:"Search results",searchScope:"All bookmarks · Search",searchBanner:"Searching all bookmarks for “{query}”",matches:"{count} matches",clear:"Clear",select:"Select",done:"Done",selected:"Selected {count}",selectAll:"Select all",deselectAll:"Clear selection",selectAllTitle:"Select all shown results",selectToolbar:"Bulk actions",moveTo:"Move…",cancelBookmark:"Remove from forum",exitSelect:"Exit selection",loadMore:"Load more",loaded:"Loaded {count}",shownOf:"Showing {shown} of {total}",countBadge:"{count} bookmarks",bookmarked:"Bookmarked {time}",active:"Active {time}",back:"Back to folders",crumb:"Folders",folderMenuLabel:"Folder menu",itemMenuLabel:"Bookmark actions",itemMenuTitle:"Bookmark actions",folderChipLabel:"Folder: {name}. Click to move.",moveSheetTitle:"Move to folder",moveSheetMulti:"Move {count} bookmarks",moveSheetSub:"Pick a folder, or create one",moveSheetSubMulti:"Choose a folder for these bookmarks",searchFolders:"Search folders",destCurrent:"Current",newFolderPlaceholder:"Name this folder…",createAndMove:"Create & move",createAndMoveHint:"The selected bookmarks will move into the new folder.",moveNoMatch:"No matching folders",moveNewFromQuery:"Create folder “{query}”",itemMove:"Move to folder…",itemRemove:"Remove from folder (to Unfiled)",itemOpen:"Open in new tab",itemCancel:"Remove from forum bookmarks…",renameFolder:"Rename folder",exportFolder:"Export this folder…",deleteFolder:"Delete folder…",deleteFolderHint:"Deleting a folder never removes forum bookmarks; its items go back to Unfiled.",folderMenuMeta:" · {count} bookmarks · This device only",exportSheetTitle:"Export folder",exportSheetHint:"Choose a file format",newFolderTitle:"New folder",newFolderHint:"Name your folder. Folders stay on this device.",renameFolderTitle:"Rename folder",save:"Save",createFolder:"Create folder",nameEmpty:"Folder name can't be empty",nameExists:"A folder with that name already exists",movedToast:"Moved to “{name}”",undo:"Undo",moveUndone:"Move undone",alreadyInFolder:"Already in “{name}”",createdToast:"Created folder “{name}”",renamedToast:"Folder renamed",deletedFolderToast:"Deleted “{name}”; {count} bookmarks moved to Unfiled",deleteFolderConfirm:"Delete “{name}”?<br>Your bookmarks are kept. Its {count} bookmarks will move to Unfiled.",deleteFolderTitle:"Delete folder",deleteFolderOk:"Delete folder",cancelConfirm:"Remove these {count} bookmarks from the forum?<br>This removes them from your forum bookmark list. Local folders are not changed. This cannot be undone here.",cancelTitle:"Remove forum bookmarks",cancelOk:"Remove bookmarks",cancelling:"⏳ Removing {count} bookmarks...",cancelPartial:"⚠️ Removed {ok}; {failed} failed",cancelledToast:"✅ Removed {count} bookmarks from the forum",close:"Close"}};var B={title:"🍟 LDC Credits",refreshTitle:"Refresh",tabs:{overview:"📊 Overview",transactions:"📜 History",support:"❤️ Support"},filter:{time:"Time",type:"Type"},timeRanges:{today:"Today","7days":"7 days","30days":"30 days",all:"All"},transTypes:{all:"All",receive:"Income",payment:"Spending",transfer:"Transfer",community:"Community",online:"Online",distribute:"Merchant"},loginGuide:{titleTimeout:"Request timed out",titleNetwork:"Network error",titleAuth:"Sign-in required",descTimeout:"Loading timed out, possibly due to a network issue or being signed out of the LDC site. Open the LDC site, confirm you are signed in, then retry here.",descNetwork:"Network connection failed. Check your connection and retry. If it persists, sign in on the LDC site first.",descAuth:"Sign in on the LDC site first, then come back to this page and refresh.",solutionTitle:"✅ How to fix",solutionDesc:"Sign in on the LDC site",openSite:"Open LDC site ↗",retry:"🔄 Retry",tip:"💡 After signing in, come back here and retry"},bridge:{connecting:"Connecting to LDC…",openTitle:"LDC page must stay open",openDesc:"Viewing transaction history requires the LINUX DO CREDIT page to stay open. If the tab was closed or blocked by the browser, open it again.",openButton:"Open LDC channel",openedRetry:"🔄 I opened it, retry"},overview:{estimateTooltip:"Estimated score is approximate and resets daily at midnight",estimateChange:"Estimated change",chartIncome:"Income: +{amount}",chartExpense:"Spending: -{amount}",legendIncome:"Income",legendExpense:"Spending",balanceLabel:"🍟 Available balance:",dailyLimitPrefix:"Remaining today",updatedAt:"Updated at: {time}",totalIncome:"Total income",totalExpense:"Total spending",weeklyChartTitle:"📊 Last 7 days",noData:"No data",faqTitle:"Credit FAQ & rules",faqDesc:"Learn how LDC credits are earned, used and common questions"},transactions:{refreshFailed:"Failed to load transactions. Refresh the credit.linux.do tab and retry.",loginRequired:"Sign in to credit.linux.do first",rejected:"Request rejected. Please try again later.",fetchFailed:"Failed to load data",empty:"No transactions yet",filterConditions:"Filters: {time}{type}{more}",filterMore:" · scroll down to load more",unknownOrder:"Unknown",filteredCount:"Showing {count} filtered",totalCount:"{total} records",loadedCount:", {count} loaded",continueScroll:", scroll down to load more",status:{success:"✓ Success",refund:"↩ Refunded",expired:"⏱ Expired",disputing:"⚠ Disputed",unknown:"Unknown"}},support:{title:"Support LDStatus Pro",desc:"Thanks for using LDStatus Pro!<br>Your support keeps development going",starTitle:"Star on GitHub",starDesc:"A Star is the best encouragement for the author",footer:"🙏 Every contribution goes to <em>server costs</em> and <em>feature development</em><br>Thanks to everyone in the community",tiers:{tier1:"Nice work",tier2:"Big support",tier3:"Truly appreciated",tier4:"Community contributor",badgeHot:"Popular",badgeFire:"Trending",badgeVip:"Premium"}},detail:{back:"← Back",title:"Transaction Detail",status:"Status",type:"Type",orderName:"Order name",appName:"App name",tradeTime:"Time",orderNo:"Order no.",payee:"Payee",payer:"Payer",remark:"Note",appLink:"App link"},errors:{fetchUserInfo:"Failed to load user info",networkRetry:"Network error. Please try again later.",csrfFailed:"CSRF validation failed",notLoggedIn:"Not signed in",rejected:"Request rejected",badRequest:"Invalid request parameters",requestFailed:"Request failed ({status})",invalidRequest:"Invalid request",fetchFailed:"Failed to load data",openAndLogin:"Open and sign in to credit.linux.do, then retry",timeout:"Request timed out",bridgeClosed:"LDC data channel closed",parseFailed:"Parse failed",network:"Network error"}};var j={title:"🎁 CDK Center",refreshTitle:"Refresh",tabs:{home:"🏠 Home",received:"📋 Claimed"},home:{scoreLabel:"CDK Score",aboutTitle:"About CDK Score",aboutDesc:"CDK Score is used for community project giveaways and claims; many projects set a minimum score requirement.",aboutTip:"🥇 Earn badges to raise your CDK Score",openFull:"Open the full CDK site"},received:{loading:"Loading...",searchPlaceholder:"Search project or creator...",statsTotal:"📦 <strong>{total}</strong> records",statsLoaded:"Loaded {loaded}",emptySearch:"No matching records",empty:"No claims yet",loadMore:"⬇️ Scroll to load more",loadedAll:"✅ All loaded",copyTitle:"Copy content",loadingDetail:"Loading detail..."},detail:{statusOngoing:"Ongoing",statusEnded:"Ended",back:"← Back",creator:"By {name}",distribution:"🎁 Content",remaining:"Remaining",total:"Total",requirements:"📋 Requirements",timeInfo:"📅 Schedule",reqTrustLevel:"🏅 Min trust level",reqRiskScore:"⭐ Min user score",reqSameIp:"🌐 IP limit",sameIpRestricted:"Same IP restricted",noRequirements:"No special requirements",claimed:" · ✅ Claimed",startTime:"Start",endTime:"End",createdTime:"Created"},errors:{loginRequired:"Sign in to cdk.linux.do and refresh",timeoutLogin:"Request timed out. Confirm you are signed into cdk.linux.do and retry.",networkRetry:"Network error. Please try again later.",loginShort:"Sign in to cdk.linux.do first",network:"Network error",detailFailed:"Failed to load detail",invalidRequest:"Invalid request",bridgeNotReady:"Bridge not ready",timeout:"Request timed out",requestFailed:"Request failed ({status})",sendFailed:"Failed to send request"}};var z={title:"🍉 AI Topic Summary",refreshTitle:"Refresh data",closeAria:"Close summary",tabs:{home:"Home",history:"History",settings:"Settings"},notTopic:"Open a topic first<br>to use the AI summary",notTopicHint:"Refreshes automatically once you open a topic",fetchingInfo:"Loading topic info...",retry:"Retry",infoFailed:"❌ Failed to load topic info. Refresh the page and retry.",rangeHintSegmented:"{count} posts on the site; long topics are summarized in segments",rangeHintPlain:"{count} posts on the site",info:{maxFloor:"Highest floor",floor:"Floor {count}",views:"Views",likes:"Likes"},needConfig:"⚠️ Configure the API in Settings first",rangeLabel:"Floor range",startAria:"Summary start floor",endAria:"Summary end floor",modeLabel:"Summary mode",modes:{brief:"Brief",briefDesc:"Quick overview (~100 words / 150 Chinese characters)",briefShort:"Brief",detailed:"Detailed",detailedDesc:"Full structured analysis",detailedShort:"Detailed"},summarize:"Summarize now",sourceDisclosure:"Selected post content and author names/usernames are sent to your configured AI service. Follow-ups send the saved summary, included digests and recent conversation, plus selected original excerpts when enabled.",outputTitle:"📝 Summary",expandTitle:"Expand into a new window",expand:"Expand",copyTitle:"Copy to clipboard",copy:"Copy",copied:"✅ Copied",invalidRange:"Enter a valid integer floor range",stop:"Stop",sources:{label:"Replies to summarize",all:"All posts in range",popular:"Popular replies",hint:"Uses the forum's Popular replies across the topic, limited to your range. Popularity is not relevance or consensus; corrections and minority views may be omitted.",unavailable:"Popular replies are unavailable for this topic.",prompt:"Sources are only forum-selected popular replies in the requested range, not the whole discussion; state this scope. Popularity is not correctness or consensus; corrections and dissent may be missing."},outputPlaceholder:"Generate a summary to see it here.",fetchingPosts:"Loading post content…",noVisiblePosts:"No posts in the selected range are visible to this account",partialPrefix:"> Partial summary — final pass not completed",digestsPrefix:"> Completed segment digests — final pass not completed",doneProgress:"Summary complete · floors {start}–{end}, {count} posts read; expand to ask follow-ups",doneToast:"Summary complete",stopped:"Stopped",keepPartialSuffix:"; partial results kept — copy or retry",retrySuffix:"; you can retry",retryButton:"Generate again",resumeButton:"Resume incomplete summary",truncated:"Output hit the length limit; received content was kept. Raise the output limit and retry.",settings:{security:"<strong>Data safety</strong> · Selected posts, author identities and follow-up context are sent to your configured AI service. The key stays in script-manager storage and is used for that service. History is local and separated by site/account; this is not encryption or protection from someone using the same browser profile. Use HTTPS for remote services; HTTP exposes content and keys in transit.",apiTitle:"🔑 API Configuration",apiUrlLabel:"API URL",urlHintPrefix:"OpenAI-compatible Chat Completions: use the root, /v1 base, or full /v1/chat/completions endpoint. Reverse-proxy paths and HTTP for local services are preserved. ",apiKeyLabel:"API Key (optional)",modelLabel:"Model name",modelPlaceholder:"Enter the exact model ID",modelHint:"Enter a model ID supported by your service. No model is selected automatically. Leave the key empty only if the service needs none.",budgetLabel:"Input budget per segment (chars)",limitHint:"Input budgets count characters, not tokens; model context must also fit the output limit and API overhead. Chat Completions requests use max_tokens. Thinking models may spend part of this allowance on reasoning. Check your service/model limits.",maxTokensLabel:"Output limit (tokens)",continuationsLabel:"Extra responses per answer (0 = off)",continuationsHint:"If an answer hits its output limit, request up to this many continuations and join them. Applies to each segment, final answer and chat. Each is a paid request; context plus partial text must fit the budget. Empty answers and network errors are not retried.",bufferedLabel:"Compatibility mode: show the result at once (no streaming)",localHint:"If a LAN service cannot be reached, check its bind address, firewall, userscript target-host permissions and browser local-network permission. HTTP is never upgraded to HTTPS. Enable buffered mode if streaming is unsupported. Test connection sends a real prompt and may incur charges; it uses the configured output allowance for all formats so reasoning models can return an answer. Increase the allowance if output is truncated; no paid request is automatically repeated.",testConnection:"Test connection",save:"💾 Save configuration",edit:"✏️ Edit configuration",promptsTitle:"📝 Custom prompts",promptsSubtitle:"(optional; leave empty for defaults)",resetPromptTitle:"Clear and restore default",customStatus:"✅ Customized",defaultStatus:"Default",savePrompts:"💾 Save prompts",resetSectionTitle:"🗑️ Reset configuration",resetSectionDesc:"Clear API configuration and custom prompts",resetButton:"Reset",urlPreviewPrefix:"Request URL: ",testing:"Sending a fixed short text; post content is not included…",testOk:"Connected — the service returned valid content",testStopped:"Connection check stopped"},toasts:{needApi:"⚠️ Enter the API URL",invalidBudget:"Input budget must be an integer 2000–48000 and output limit 256–8192",invalidUrl:"⚠️ Invalid API URL format",settingsSaved:"✅ Settings saved",promptsSaved:"✅ Prompts saved",promptCustom:"✅ Customized",promptDefault:"💡 Using default prompt",promptReset:"✅ Default prompt restored",configReset:"✅ Configuration reset"},confirmReset:"Reset the configuration?<br>This clears the API configuration and custom prompts. History is kept.",history:{empty:"No history yet",emptyHint:"Summaries are saved here automatically",storageHint:"💾 Stored locally for this site/account. Older unscoped history is preserved in script storage but hidden because its owner cannot be verified.",view:"👁️ View",viewTitle:"View full content",expand:"🔍 Expand",expandTitle:"Open in a larger window",copy:"📋 Copy",goto:"🔗 Topic",gotoTitle:"Jump to topic",deleteTitle:"Delete this record",count:{one:"{count} record",other:"{count} records"},localBadge:"💾 Local storage",clearAll:"🗑️ Clear all",confirmClear:"Clear all history?<br>This cannot be undone.",cleared:"✅ History cleared",deleted:"✅ Deleted",back:"← Back to list",copyAll:"📋 Copy",detailMeta:"{mode} · {date} · floors {start}–{end} · {model} · {status}",detailStatusComplete:"Complete",detailStatusPartial:"Partial",legacyRecord:"Legacy record (site and range not stored)"},viewer:{title:"Summary detail",fontTitle:"Adjust font size",fontSizes:{xs:"XS",sm:"S",md:"M",lg:"L",xl:"XL"},copyAllTitle:"Copy everything",gotoTitle:"Jump to topic",closeTitle:"Close",modeSuffix:"{mode} mode",aiLabel:"📝 AI Summary",chatPlaceholder:"Ask a follow-up question...",chatSendTitle:"Send",consultReplies:"Consult original replies for this question",retrievalHint:"Reads up to 200 saved floors; sends up to 6 keyword-matched excerpts and author names to your AI. Mention [第N楼] to target a floor.",retrievalUnavailable:"Requires a saved range and a topic on this site.",retrieving:"Reading accessible floors {start}–{end}…",retrieved:"Read floors {start}–{end}; sent {count} excerpts: {floors}. Other replies may matter.",retrievalBudget:"Not enough input budget for replies. Raise it in Settings.",noReplyEvidence:"No accessible excerpts found; nothing was sent. Try a specific floor or disable retrieval.",unverifiedCitations:"Citations outside the supplied evidence: {floors}. Unverified.",chatHintWithDigest:"Answers use the summary and attached digests, not the original posts. Only recent complete exchanges that fit the budget are sent. Saved on this device.",chatHintPlain:"Answers use the summary, not the original posts. Only recent complete exchanges that fit the budget are sent. Saved on this device.",needApi:"Configure the API URL first",budgetExceeded:"Summary plus question exceeds the input budget. Raise the budget in settings or shorten the question.",thinking:"Thinking…",partialReplyKept:" (partial reply kept)",copyTopicPrefix:"Topic: ",copySummaryHeader:"[AI Summary]",copyQuestionPrefix:"[Q]",clearChat:"Clear chat",chatCleared:"Chat cleared"},confirm:{cancel:"Cancel",ok:"Confirm"}};var _={title:"📥 Export Topic",refreshTitle:"Refresh info",closeAria:"Close export",eta:{plain:"{prefix}, {current}/{total} done",withEta:"{prefix}, {current}/{total} done, about {seconds}s left",prefixDefault:"Working"},notTopic:"Open a topic first<br>to use export",fetching:"Loading topic info...",retry:"Retry",infoFailed:"Failed to load topic info",hint:"Highest floor #{total}, {count} posts on the site",info:{topicId:"Topic ID",maxFloor:"Highest floor",floor:"Floor {count}",views:"Views"},rangeLabel:"Floor range",startAria:"Export start floor",endAria:"Export end floor",formatTitle:"Format",optionsTitle:"Options",embedImages:"Embed images (larger file, works offline)",embedImagesHint:"Markdown exports keep original image links to avoid huge files",startButton:"Start export",stopButton:"Stop export",retryButton:"Export again",processing:"Working…",invalidRange:"Enter a valid integer floor range",popupBlocked:"Could not open the print window. Allow pop-ups for this site and retry.",printPreparingTitle:"LDStatusPro · Preparing print",printPreparingBody:"Reading content and preparing print — you can stop from the panel…",noVisiblePosts:"No posts in the selected range are visible to this account",donePdf:"Print preview is ready — save as PDF in the browser",doneFile:"File generated and handed to the browser for download",doneSuffix:"; {count} posts in total.",warningsSuffix:"\n{count} items could not be saved fully offline; they are listed in the file:\n{list}",toastPdf:"Print preview is ready",toastFile:"Export file generated",stopped:"Export stopped",printWindowClosed:"The print window was closed. Export again.",printWindowClosedShort:"The print window was closed",document:{integrityTitle:"Save integrity notes",untitled:"Untitled topic",topicId:"Topic ID",exportedAt:"Exported at",floorRange:"Floor range",floorRangeValue:"{start}-{end} ({count} floors)",views:"Views",category:"Category",tags:"Tags",sourceLink:"Source link",unknownAuthor:"Unknown author",time:"Time",replyTo:"Reply to",likes:"Likes",link:"Link",noContent:"_(no content)_",integritySection:"## Save integrity notes",htmlTitle:"LDStatusPro export - {title} - topic #{id} - {ts}",metaTopic:"📋 Topic #{id}",metaFloors:"📝 {count} floors ({start}-{end})",metaViews:"👁️ {views} views",footerExportedBy:"Exported by",footerExportedSuffix:"| Source:",lang:"en-US"}};var G={errors:{modelRequired:"Choose a model or enter its exact ID before saving or testing.",aborted:"Operation stopped",urlScheme:"URL must start with http:// or https://, e.g. http://192.168.1.10:1234/v1",urlInvalid:"Invalid API URL. Check the IP, port and path.",urlCredentials:"URL must not contain a username, password or # fragment",api401:"Authentication failed. Check the API key.",api403:"Service denied access. Check the key and permissions.",api404:"Endpoint not found. Check the port and full path.",api429:"AI service rate limited. Try again manually later.",apiGeneric:"AI request failed (HTTP {status})",apiDetailSeparator:": ",apiReturnedError:"AI returned an error",finishReason:"AI output did not finish normally ({reason})",sseMalformed:"Malformed AI streaming response; received content was kept",sseInterrupted:"AI stream ended early; received content was kept and you can retry",notSseOrJson:"AI did not return valid SSE or JSON. Check whether a web page URL was entered.",emptyContent:"AI returned empty content. Check the model name and service logs.",popularUnavailable:"Popular replies are unavailable here. Select all posts in range and retry.",emptyAtLimit:"AI hit the output limit without an answer. A thinking model may have spent the allowance on reasoning. Raise the output limit or disable thinking, then retry.",continuationBudget:"Original context plus the partial answer exceeds the input budget. Partial text was kept; raise the input budget and retry.",gmMissing:"The script manager did not provide GM_xmlhttpRequest. Check the script's run permissions.",idleTimeout:"No data from the AI service for two minutes; stopped. Check whether the model is still loading.",totalTimeout:"AI request exceeded ten minutes; stopped",discontinuousResponse:"The script manager returned a discontinuous response. Enable compatibility mode and retry.",connectFailed:"Cannot reach the AI service. Check that it is running, the address and port, and the userscript manager's host permission (ScriptCat confirms each domain); the cause is otherwise unknown.",requestTimeout:"AI request timed out. Check that the service and model are ready.",promptTooLong:"Custom prompt is too long. Shorten it or raise the input budget.",noContent:"No content to summarize",truncatedOutput:"AI output hit the length limit; partial content was kept. Raise the output limit and retry.",packTooLong:"Post author info exceeds the input budget. Raise the budget.",digestNotCompressed:"Segment digests could not be compressed into the input budget. Raise the budget or shorten the custom prompt; completed digests were kept.",tooManyLayers:"Too many summary layers; stopped with segment results kept. Narrow the floor range.",foreignTopicPosts:"The site returned posts from a different topic",topicInfoMalformed:"Malformed topic info",invalidRange:"Enter a valid integer floor range",postStreamMalformed:"Malformed post content",noProgress:"The site returned no further floors. Refresh and retry.",rateLimited:"The site is rate limited. Try again in about {seconds}s.",accessDenied:"The current login or access permission is unavailable. Log in or complete the site's verification first.",readFailed:"Failed to read posts (HTTP {status})",nonJson:"The site returned non-JSON content. Check the page for login or access verification.",httpStatus:"HTTP {status}"},progress:{continuation:"Continuing {current}/{total} (paid request)…",segment:"Segment {current}/{total}{layer}; at least {calls} calls expected",segmentLayer:" (layer {layer})",finalMulti:"Generating the final summary…",finalSingle:"Summarizing (about 1 call)…",rateLimited:"Site rate limited; waiting to continue…",waiting:"Reading at the configured interval…",waitDetail:"Waiting about {seconds}s; you can stop anytime",retrying:"Read failed temporarily; retrying shortly…",readingFloors:"Reading floors {start}–{end}…",readingDetail:"Missing floors keep their original numbers; only content visible to this account is read",savingImages:"Saving images {current}/{total}…",imagesDetail:"Read {size} MiB; {count} not embedded"},topic:{untitled:"Untitled topic"},warnings:{imageTooLarge:"Image exceeds the 20 MiB per-image limit",imagesTooLargeTotal:"Total resources exceed the 100 MiB limit",imageBudgetTotal:"Total resources reached the 100 MiB limit",crossOriginNeedsGrant:"Cross-origin images need script-manager authorization",notAnImage:"Response is not an image",imageDownloadTimeout:"Image download timed out",imageDownloadFailed:"Image connection failed or the target host is not authorized",imageEncodeFailed:"Image encoding failed",resourceNotEmbedded:"Resource could not be embedded",noVisiblePosts:"No posts in the selected range are visible to this account"},media:{imageAlt:"Image",coverAlt:"Media cover",audioNote:"Audio content requires an internet connection: ",mediaNote:"Media content requires an internet connection: ",visitOriginal:"Open the original post",imageUnavailable:"[Image URL unavailable]",mathSource:"Formula source",spoilerLabel:"[Spoiler content]"}};var s="zh-CN";var Ee=Object.freeze(["zh-CN","en-US"]);var W=Object.freeze(["zero","one","two","few","many","other"]);var J=Object.freeze({"zh-CN":Object.freeze({common:y,panel:T,settings:b,metrics:k,trends:v,leaderboard:S,follow:w,tickets:C,activity:L,ldc:R,cdk:x,melon:P,export:D,core:A}),"en-US":Object.freeze({common:F,panel:I,settings:N,metrics:E,trends:M,leaderboard:q,follow:O,tickets:H,activity:U,ldc:B,cdk:j,melon:z,export:_,core:G})});function Y(t){if(typeof t!=="string")return s;const e=t.trim().toLowerCase();if(e==="en-us"||e==="en")return"en-US";if(e==="zh-cn"||e==="zh")return"zh-CN";return s}function Q(t){return String(t??"").replace(/[&<>"']/g,e=>e==="&"?"&amp;":e==="<"?"&lt;":e===">"?"&gt;":e==='"'?"&quot;":"&#39;")}function m(t){if(!t||typeof t!=="object"||Array.isArray(t))return false;const e=Object.keys(t);return e.length>0&&Object.prototype.hasOwnProperty.call(t,"other")&&e.every(r=>W.includes(r)&&typeof t[r]==="string")}function V(t,e){if(typeof e!=="string"||!e)return void 0;const r=e.split(".");let o=t;for(const n of r){if(!o||typeof o!=="object"||!Object.prototype.hasOwnProperty.call(o,n)){return void 0}o=o[n]}return typeof o==="string"||m(o)?o:void 0}function K(t,e){if(!e||typeof e!=="object")return t;return t.replace(/\{([a-zA-Z0-9_]+)\}/g,(r,o)=>Object.prototype.hasOwnProperty.call(e,o)&&e[o]!==void 0&&e[o]!==null?String(e[o]):r)}function p(t=s,{catalogs:e=J,onFallback:r}={}){const o=Y(t);const n=new Map;const X=i=>{if(!n.has(i))n.set(i,new globalThis.Intl.PluralRules(i));return n.get(i)};function g(i,a={}){const c=V(e[o],i);let l=c;let h=o;if(l===void 0&&o!==s){l=V(e[s],i);h=s;if(l!==void 0)r?.({key:i,locale:o,fallbackLocale:s,missing:false})}if(l===void 0){r?.({key:i,locale:o,fallbackLocale:null,missing:true});return String(i??"")}if(m(l)){const f=Number(a?.count??0);const Z=Number.isFinite(f)?X(h).select(f):"other";const $=l[Z]??l.other;return K($,a)}return K(l,a)}return Object.freeze({locale:o,t:(i,a)=>g(i,a),tHtml:(i,a)=>Q(g(i,a)),formatNumber:(i,a)=>new globalThis.Intl.NumberFormat(o,a).format(i),formatDateTime:(i,a)=>new globalThis.Intl.DateTimeFormat(o,a).format(i),formatRelativeTime:(i,a,c)=>new globalThis.Intl.RelativeTimeFormat(o,{numeric:"auto",...c}).format(i,a)})}var d=p(s);function Me(){return d.locale}function qe(t){d=p(t);return d.locale}function Oe(t,e){return d.t(t,e)}function He(t,e){return d.tHtml(t,e)}function Ue(t,e){return d.formatNumber(t,e)}function Be(t,e){return d.formatDateTime(t,e)}function je(t,e,r){return d.formatRelativeTime(t,e,r)}return ae(ze);})();
         // @@I18N_END
 
         // ==================== CDK/LDC 桥接页面 ====================
@@ -5954,7 +5954,217 @@
     .ldsp-tooltip.right::before{bottom:-4px;left:12px}
     #ldsp-panel.light .ldsp-tooltip{background:linear-gradient(135deg,rgba(255,255,255,.98),rgba(248,250,254,.98));color:#2d3148;box-shadow:0 4px 16px rgba(0,0,0,.12),0 0 0 1px rgba(0,0,0,.06)}
     #ldsp-panel.light .ldsp-tooltip.heatmap{background:rgba(255,255,255,.98);color:#1e2030;border-color:rgba(0,0,0,.08);box-shadow:0 4px 12px rgba(0,0,0,.12),0 0 0 1px rgba(0,0,0,.05)}
-    #ldsp-panel.light .ldsp-tooltip::before{box-shadow:-1px -1px 0 rgba(0,0,0,.04)}`;
+    #ldsp-panel.light .ldsp-tooltip::before{box-shadow:-1px -1px 0 rgba(0,0,0,.04)}
+    /* ===== Bookmark folder redesign (Option A / shelf) ===== */
+    #ldsp-panel .ldsp-bm{--bm-accent-soft:rgba(107,140,239,.15);--bm-accent-line:rgba(107,140,239,.34);--bm-accent-ink:var(--accent-light);padding:6px 6px 0;color:var(--txt)}
+    #ldsp-panel.light .ldsp-bm{--bm-accent-soft:rgba(80,112,208,.1);--bm-accent-line:rgba(80,112,208,.22);--bm-accent-ink:var(--accent)}
+    #ldsp-panel .ldsp-bm *{box-sizing:border-box}
+    #ldsp-panel .ldsp-bm :where(button){padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;text-align:left}
+    #ldsp-panel .ldsp-bm :where(button:disabled){opacity:.42;cursor:default}
+    #ldsp-panel .ldsp-bm svg{width:16px;height:16px;flex:none}
+    #ldsp-panel .ldsp-bm-tone-blue{--bm-tone:#96aeff;--bm-tone-soft:rgba(90,125,224,.16);--bm-tone-line:rgba(130,155,245,.3)}
+    #ldsp-panel .ldsp-bm-tone-amber{--bm-tone:#e2ba60;--bm-tone-soft:rgba(212,168,83,.13);--bm-tone-line:rgba(212,168,83,.28)}
+    #ldsp-panel .ldsp-bm-tone-green{--bm-tone:#84d2c1;--bm-tone-soft:rgba(91,181,166,.13);--bm-tone-line:rgba(91,181,166,.27)}
+    #ldsp-panel .ldsp-bm-tone-rose{--bm-tone:#e896a9;--bm-tone-soft:rgba(224,122,141,.13);--bm-tone-line:rgba(224,122,141,.27)}
+    #ldsp-panel .ldsp-bm-tone-slate{--bm-tone:#aab3c9;--bm-tone-soft:rgba(155,164,186,.12);--bm-tone-line:rgba(155,164,186,.24)}
+    #ldsp-panel.light .ldsp-bm-tone-blue{--bm-tone:#5373d6;--bm-tone-soft:#edf1ff;--bm-tone-line:#cfdbfb}
+    #ldsp-panel.light .ldsp-bm-tone-amber{--bm-tone:#a97510;--bm-tone-soft:#fbf2da;--bm-tone-line:#efdfb7}
+    #ldsp-panel.light .ldsp-bm-tone-green{--bm-tone:#2e8a77;--bm-tone-soft:#e7f5f0;--bm-tone-line:#c4e5dc}
+    #ldsp-panel.light .ldsp-bm-tone-rose{--bm-tone:#bb4b64;--bm-tone-soft:#fcedf1;--bm-tone-line:#f1ced7}
+    #ldsp-panel.light .ldsp-bm-tone-slate{--bm-tone:#58627c;--bm-tone-soft:#eef1f7;--bm-tone-line:#d5dcea}
+
+    #ldsp-panel .ldsp-bm-search{display:flex;align-items:center;gap:7px;flex:1;min-width:0;height:32px;padding:0 10px;border:1px solid var(--border);border-radius:10px;background:var(--bg-card);color:var(--txt-mut)}
+    #ldsp-panel .ldsp-bm-search:focus-within{border-color:var(--bm-accent-line);box-shadow:0 0 0 2px var(--bm-accent-soft)}
+    #ldsp-panel .ldsp-bm-search svg{width:15px;height:15px}
+    #ldsp-panel .ldsp-bm-search input{min-width:0;flex:1;border:0;outline:0;background:transparent;color:var(--txt);font-size:12px;height:100%;box-shadow:none}
+    #ldsp-panel .ldsp-bm-search input::placeholder{color:var(--txt-mut)}
+    #ldsp-panel .ldsp-bm-iconbtn{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9px;color:var(--txt-sec);flex:none;cursor:pointer}
+    #ldsp-panel .ldsp-bm-iconbtn:hover{background:var(--bg-el);color:var(--txt)}
+    #ldsp-panel .ldsp-bm-iconbtn.ldsp-bm-small{width:25px;height:25px;border-radius:7px}
+    #ldsp-panel .ldsp-bm-iconbtn.ldsp-bm-small svg{width:15px;height:15px}
+    #ldsp-panel .ldsp-bm-ghost{display:inline-flex;align-items:center;justify-content:center;padding:7px 10px;border:1px solid var(--border2);border-radius:9px;color:var(--txt-sec);font-size:11.5px;font-weight:600;background:var(--bg-card)}
+    #ldsp-panel .ldsp-bm-ghost:hover{border-color:var(--bm-accent-line);color:var(--bm-accent-ink)}
+    #ldsp-panel .ldsp-bm-primary{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:8px 10px;border-radius:10px;background:var(--accent);color:#fff;font-weight:650;font-size:11.5px;white-space:nowrap}
+    #ldsp-panel.light .ldsp-bm-primary{color:#fff}
+    #ldsp-panel .ldsp-bm-primary:hover{filter:brightness(1.06)}
+    #ldsp-panel .ldsp-bm-flexspacer{flex:1}
+    #ldsp-panel .ldsp-bm-hint{margin-top:6px;color:var(--txt-mut);font-size:10px;line-height:1.45}
+
+    /* overview */
+    #ldsp-panel .ldsp-bm-ahead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin:2px 1px 10px}
+    #ldsp-panel .ldsp-bm-pagetitle{font-size:21px;line-height:1.2;font-weight:700;letter-spacing:-.02em;margin:0}
+    #ldsp-panel .ldsp-bm-pagesub{margin:4px 0 0;color:var(--txt-mut);font-size:11px}
+    #ldsp-panel .ldsp-bm-new{display:inline-flex;align-items:center;gap:3px;border:1px solid var(--bm-accent-line) !important;border-radius:999px;background:var(--bm-accent-soft) !important;color:var(--bm-accent-ink) !important;padding:5px 9px !important;font-size:11px;font-weight:650;white-space:nowrap}
+    #ldsp-panel .ldsp-bm-new:hover{background:var(--accent) !important;color:#fff !important}
+    #ldsp-panel .ldsp-bm-new svg{width:13px;height:13px}
+    #ldsp-panel .ldsp-bm-overview > .ldsp-bm-search{margin-bottom:10px}
+    #ldsp-panel .ldsp-bm-quickgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+    #ldsp-panel .ldsp-bm-quick{display:flex;align-items:center;gap:8px;padding:10px 11px;border:1px solid var(--border);border-radius:13px;background:var(--bg-card);text-align:left}
+    #ldsp-panel .ldsp-bm-quick:hover{border-color:var(--bm-accent-line)}
+    #ldsp-panel .ldsp-bm-quickicon{width:28px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex:none;background:var(--bg-el);color:var(--txt-sec)}
+    #ldsp-panel .ldsp-bm-quick-all .ldsp-bm-quickicon{background:rgba(245,158,11,.14);color:#d4a853}
+    #ldsp-panel.light .ldsp-bm-quick-all .ldsp-bm-quickicon{background:#fbf2d8;color:#aa750d}
+    #ldsp-panel .ldsp-bm-quickicon svg{width:15px;height:15px}
+    #ldsp-panel .ldsp-bm-quicktext{min-width:0;display:flex;flex-direction:column}
+    #ldsp-panel .ldsp-bm-quickname{color:var(--txt-sec);font-size:11px;line-height:1.2}
+    #ldsp-panel .ldsp-bm-quickcount{color:var(--txt);font-size:19px;line-height:1.15;font-weight:690;letter-spacing:-.02em}
+    #ldsp-panel .ldsp-bm-section-label{display:flex;align-items:baseline;justify-content:space-between;margin:0 2px 7px;color:var(--txt-sec);font-size:11px;font-weight:650}
+    #ldsp-panel .ldsp-bm-section-label span:last-child{color:var(--txt-mut);font-weight:500;font-size:10.5px}
+    #ldsp-panel .ldsp-bm-folderstack{display:flex;flex-direction:column;gap:6px}
+    #ldsp-panel .ldsp-bm-folder-row{display:flex;align-items:center;gap:9px;width:100%;padding:8px 10px 8px 9px;border:1px solid var(--border);border-radius:12px;background:var(--bg-card);text-align:left}
+    #ldsp-panel .ldsp-bm-folder-row:hover{border-color:var(--border2);background:var(--bg-hover)}
+    #ldsp-panel .ldsp-bm-folder-spine{width:3px;align-self:stretch;min-height:27px;border-radius:999px;background:var(--bm-tone);flex:none}
+    #ldsp-panel .ldsp-bm-folder-badge{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:var(--bm-tone-soft);color:var(--bm-tone);flex:none}
+    #ldsp-panel .ldsp-bm-folder-badge svg{width:16px;height:16px}
+    #ldsp-panel .ldsp-bm-folder-name{flex:1;min-width:0;font-size:13px;font-weight:650;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #ldsp-panel .ldsp-bm-folder-count{margin-left:auto;color:var(--txt-sec);font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+    #ldsp-panel .ldsp-bm-folder-chev{color:var(--txt-mut);width:14px;height:14px}
+    #ldsp-panel .ldsp-bm-localnote{display:flex;align-items:flex-start;gap:5px;margin:14px 1px 0;color:var(--txt-mut);font-size:10.5px;line-height:1.5}
+    #ldsp-panel .ldsp-bm-localnote svg{width:12px;height:12px;margin-top:1px}
+
+    /* empty */
+    #ldsp-panel .ldsp-bm-empty{display:flex;flex-direction:column;align-items:center;text-align:center;padding:28px 14px 22px}
+    #ldsp-panel .ldsp-bm-empty-compact{padding:20px 10px 14px}
+    #ldsp-panel .ldsp-bm-empty-ico{width:42px;height:42px;border-radius:14px;background:var(--bg-el);color:var(--txt-mut);display:flex;align-items:center;justify-content:center;margin-bottom:9px}
+    #ldsp-panel .ldsp-bm-empty-ico svg{width:21px;height:21px}
+    #ldsp-panel .ldsp-bm-empty-title{font-size:13px;font-weight:650}
+    #ldsp-panel .ldsp-bm-empty-text{margin-top:3px;font-size:11px;color:var(--txt-mut);line-height:1.6;max-width:250px}
+    #ldsp-panel .ldsp-bm-empty > .ldsp-bm-ghost{margin-top:10px}
+
+    /* folder list */
+    #ldsp-panel .ldsp-bm-detailhead{display:flex;align-items:center;gap:7px;margin-bottom:10px}
+    #ldsp-panel .ldsp-bm-back{margin-left:-4px}
+    #ldsp-panel .ldsp-bm-detailtitle{min-width:0;flex:1}
+    #ldsp-panel .ldsp-bm-crumb{color:var(--txt-mut);font-size:10.5px;line-height:1.2}
+    #ldsp-panel .ldsp-bm-detailname{display:flex;align-items:center;gap:6px;margin-top:2px;font-size:19px;font-weight:700;letter-spacing:-.02em;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #ldsp-panel .ldsp-bm-detailspine{width:4px;height:17px;border-radius:999px;background:var(--bm-tone);flex:none}
+    #ldsp-panel .ldsp-bm-detailaside{display:flex;align-items:center;gap:2px}
+    #ldsp-panel .ldsp-bm-countpill{color:var(--txt-sec);background:var(--bg-el);border:1px solid var(--border);border-radius:999px;padding:3px 8px;font-size:10.5px;font-weight:600;white-space:nowrap}
+    #ldsp-panel .ldsp-bm-listtools{display:flex;gap:7px;align-items:center;margin-bottom:9px}
+    #ldsp-panel .ldsp-bm-toolbtn{flex:none;border:1px solid var(--border2) !important;border-radius:9px;background:var(--bg-card) !important;padding:6px 9px !important;font-size:11px;font-weight:600;color:var(--txt-sec)}
+    #ldsp-panel .ldsp-bm-toolbtn:hover{color:var(--bm-accent-ink);border-color:var(--bm-accent-line) !important}
+    #ldsp-panel .ldsp-bm-toolbtn.is-on{color:var(--bm-accent-ink);background:var(--bm-accent-soft) !important;border-color:var(--bm-accent-line) !important}
+    #ldsp-panel .ldsp-bm-searchbanner{display:flex;align-items:center;gap:7px;padding:7px 9px;margin-bottom:8px;background:var(--bm-accent-soft);border:1px solid var(--bm-accent-line);border-radius:9px;color:var(--bm-accent-ink);font-size:10.5px}
+    #ldsp-panel .ldsp-bm-searchbanner button{color:var(--bm-accent-ink);font-weight:650;text-decoration:underline;text-underline-offset:2px;font-size:10.5px}
+    #ldsp-panel .ldsp-bm-bookmarklist{display:flex;flex-direction:column;gap:7px}
+
+    #ldsp-panel .ldsp-bm-card{position:relative;display:flex;gap:8px;padding:10px 10px 9px 11px;border:1px solid var(--border);border-radius:13px;background:var(--bg-card);cursor:pointer;box-shadow:0 1px 2px rgba(26,40,76,.04)}
+    #ldsp-panel .ldsp-bm-card:hover{border-color:var(--border2)}
+    #ldsp-panel .ldsp-bm-card.is-selected{border-color:var(--bm-accent-line);background:var(--bm-accent-soft)}
+    #ldsp-panel .ldsp-bm-card.is-select{cursor:default;padding-left:33px}
+    #ldsp-panel .ldsp-bm-check{position:absolute;left:8px;top:12px;width:17px;height:17px;border-radius:5px;border:1.5px solid var(--border2) !important;display:flex;align-items:center;justify-content:center;background:var(--bg-card) !important;color:#fff}
+    #ldsp-panel .ldsp-bm-check.on{background:var(--accent) !important;border-color:var(--accent) !important}
+    #ldsp-panel .ldsp-bm-check svg{width:12px;height:12px}
+    #ldsp-panel .ldsp-bm-cardbody{min-width:0;flex:1}
+    #ldsp-panel .ldsp-bm-cardtop{display:flex;align-items:flex-start;gap:4px}
+    #ldsp-panel .ldsp-bm-cardtitle{flex:1;min-width:0;margin:0;font-size:13px;font-weight:650;line-height:1.45;letter-spacing:-.005em;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+    #ldsp-panel .ldsp-bm-cardmore{margin:-5px -5px 0 0}
+    #ldsp-panel .ldsp-bm-excerpt{margin-top:3px;color:var(--txt-sec);font-size:10.5px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+    #ldsp-panel .ldsp-bm-excerpt *{all:revert;font-size:inherit;line-height:inherit;color:inherit;margin:0;padding:0;border:none;background:none;box-shadow:none}
+    #ldsp-panel .ldsp-bm-excerpt img{display:inline-block !important;max-width:18px !important;max-height:18px !important;vertical-align:middle !important;margin:0 2px !important;border-radius:2px !important}
+    #ldsp-panel .ldsp-bm-excerpt a{color:var(--accent) !important;text-decoration:none !important}
+    #ldsp-panel .ldsp-bm-excerpt a:hover{text-decoration:underline !important}
+    #ldsp-panel .ldsp-bm-excerpt .emoji{width:18px !important;height:18px !important;vertical-align:middle !important}
+    #ldsp-panel .ldsp-bm-excerpt .lightbox,#ldsp-panel .ldsp-bm-excerpt .lightbox img{display:inline !important;max-width:18px !important;max-height:18px !important}
+    #ldsp-panel .ldsp-bm-excerpt .anchor{display:none !important}
+    #ldsp-panel .ldsp-bm-meta{display:flex;align-items:center;flex-wrap:wrap;gap:0 5px;margin-top:5px;color:var(--txt-mut);font-size:10px;line-height:1.35}
+    #ldsp-panel .ldsp-bm-cat{display:inline-flex;align-items:center;gap:4px;color:var(--txt-sec);font-weight:600}
+    #ldsp-panel .ldsp-bm-catdot{width:5px;height:5px;border-radius:50%;display:inline-block;background:var(--accent)}
+    #ldsp-panel .ldsp-bm-cardfoot{display:flex;align-items:center;flex-wrap:wrap;gap:4px 5px;margin-top:6px}
+    #ldsp-panel .ldsp-bm-folderchip{display:inline-flex;align-items:center;gap:4px;max-width:148px;padding:3px 8px 3px 6px;border:1px solid var(--bm-tone-line) !important;border-radius:999px;background:var(--bm-tone-soft) !important;color:var(--bm-tone) !important;font-size:10.5px;font-weight:650;line-height:1.2;white-space:nowrap}
+    #ldsp-panel .ldsp-bm-folderchip span{overflow:hidden;text-overflow:ellipsis}
+    #ldsp-panel .ldsp-bm-folderchip svg{width:12px;height:12px}
+    #ldsp-panel .ldsp-bm-chipcaret{opacity:.55;margin-left:1px;width:10px !important;height:10px !important}
+    #ldsp-panel .ldsp-bm-tag{color:var(--txt-mut);font-size:10.5px;white-space:nowrap}
+    #ldsp-panel .ldsp-bm-loadmore{display:flex;justify-content:center;align-items:center;width:100%;padding:9px;margin-top:2px;color:var(--txt-mut);font-size:10.5px;border-radius:9px}
+    #ldsp-panel .ldsp-bm-loadmore:hover{background:var(--bg-el);color:var(--txt-sec)}
+    #ldsp-panel .ldsp-bm-endnote{margin:6px 1px 0;color:var(--txt-mut);font-size:10px;text-align:center}
+    #ldsp-panel .ldsp-bm-selectbar{display:flex;align-items:center;gap:5px;padding:8px 9px;margin:9px 0 0;border:1px solid var(--bm-accent-line);border-radius:12px;background:var(--bm-accent-soft);color:var(--bm-accent-ink);position:sticky;bottom:8px;z-index:3}
+    #ldsp-panel .ldsp-bm-selcount{font-size:10.5px;font-weight:650;white-space:nowrap}
+    #ldsp-panel .ldsp-bm-sellink{font-size:10.5px;font-weight:600;padding:4px 5px !important;border-radius:6px}
+    #ldsp-panel .ldsp-bm-sellink:hover{background:var(--bg-card)}
+    #ldsp-panel .ldsp-bm-selprimary{padding:5px 9px !important;border-radius:8px;background:var(--accent) !important;color:#fff !important;font-size:10.5px;font-weight:650;white-space:nowrap}
+    #ldsp-panel .ldsp-bm-seldanger{color:var(--err) !important;font-size:10.5px;font-weight:650;padding:4px 3px !important;white-space:nowrap}
+    #ldsp-panel .ldsp-bm-selexit{width:23px;height:23px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center}
+    #ldsp-panel .ldsp-bm-selexit:hover{background:var(--bg-card)}
+
+    /* overlay + sheet */
+    #ldsp-panel .ldsp-bm-overlay{--bm-accent-soft:rgba(107,140,239,.15);--bm-accent-line:rgba(107,140,239,.34);--bm-accent-ink:var(--accent-light)}
+    #ldsp-panel.light .ldsp-bm-overlay{--bm-accent-soft:rgba(80,112,208,.1);--bm-accent-line:rgba(80,112,208,.22);--bm-accent-ink:var(--accent)}
+    #ldsp-panel .ldsp-bm-overlay *{box-sizing:border-box}
+    #ldsp-panel .ldsp-bm-overlay :where(button){padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;text-align:left}
+    #ldsp-panel .ldsp-bm-overlay :where(button:disabled){opacity:.42;cursor:default}
+    #ldsp-panel .ldsp-bm-overlay svg{width:16px;height:16px;flex:none}
+    #ldsp-panel .ldsp-bm-overlay{position:absolute;inset:0;z-index:11;display:flex;pointer-events:auto}
+    #ldsp-panel .ldsp-bm-scrim{position:absolute;inset:0;background:rgba(25,32,56,.42)}
+    #ldsp-panel.light .ldsp-bm-scrim{background:rgba(25,32,56,.28)}
+    #ldsp-panel .ldsp-bm-sheet{position:relative;margin-top:auto;width:100%;max-height:94%;display:flex;flex-direction:column;background:var(--bg);border-top:1px solid var(--border2);border-radius:19px 19px 0 0;box-shadow:0 -18px 50px rgba(19,24,44,.22);padding:0 13px 11px;overflow:hidden}
+    #ldsp-panel .ldsp-bm-sheet-grip{width:32px;height:4px;border-radius:99px;background:var(--border2);margin:8px auto 4px;flex:none}
+    #ldsp-panel .ldsp-bm-sheet-head{display:flex;align-items:flex-start;gap:8px;padding:2px 1px 9px}
+    #ldsp-panel .ldsp-bm-sheet-head h2{margin:0;font-size:16px;font-weight:700;letter-spacing:-.01em;line-height:1.3}
+    #ldsp-panel .ldsp-bm-sheet-head p{margin:2px 0 0;color:var(--txt-mut);font-size:10.5px}
+    #ldsp-panel .ldsp-bm-sheet-head .ldsp-bm-iconbtn{margin:-4px -4px 0 auto}
+    #ldsp-panel .ldsp-bm-sheet-search{flex:none;margin-bottom:7px}
+    #ldsp-panel .ldsp-bm-destlist{overflow-y:auto;display:flex;flex-direction:column;gap:3px;padding:1px 0 4px;scrollbar-width:thin}
+    #ldsp-panel .ldsp-bm-dest{display:flex;align-items:center;gap:8px;width:100%;padding:6px 7px !important;border-radius:10px;text-align:left}
+    #ldsp-panel .ldsp-bm-dest:hover{background:var(--bg-el)}
+    #ldsp-panel .ldsp-bm-dest.is-current{background:var(--bm-accent-soft)}
+    #ldsp-panel .ldsp-bm-dest-ico{width:27px;height:27px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:var(--bm-tone-soft);color:var(--bm-tone);flex:none}
+    #ldsp-panel .ldsp-bm-dest-ico svg{width:14px;height:14px}
+    #ldsp-panel .ldsp-bm-dest-name{font-size:12px;font-weight:620;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #ldsp-panel .ldsp-bm-dest-count{margin-left:auto;color:var(--txt-mut);font-size:10px;flex:none}
+    #ldsp-panel .ldsp-bm-dest-check{width:15px;height:15px;color:var(--bm-accent-ink);flex:none}
+    #ldsp-panel .ldsp-bm-dest-current{font-size:9.5px;color:var(--bm-accent-ink);border:1px solid var(--bm-accent-line);border-radius:99px;padding:1px 5px;white-space:nowrap;flex:none}
+    #ldsp-panel .ldsp-bm-sheet-empty{text-align:center;color:var(--txt-mut);font-size:11px;padding:18px 8px 12px}
+    #ldsp-panel .ldsp-bm-sheet-foot{border-top:1px solid var(--border);margin-top:2px;padding-top:8px;flex:none}
+    #ldsp-panel .ldsp-bm-newfolder-link{display:inline-flex;align-items:center;gap:4px;padding:5px 3px !important;font-size:11.5px;font-weight:650;color:var(--bm-accent-ink)}
+    #ldsp-panel .ldsp-bm-newfolder-link:hover{text-decoration:underline;text-underline-offset:3px}
+    #ldsp-panel .ldsp-bm-inlinecreate{display:flex;gap:5px;align-items:center}
+    #ldsp-panel .ldsp-bm-input{width:100%;min-width:0;height:32px;border:1px solid var(--border2);border-radius:9px;background:var(--bg-card);color:var(--txt);padding:0 9px;outline:0;font-size:12px;box-shadow:none}
+    #ldsp-panel .ldsp-bm-input:focus{border-color:var(--bm-accent-line);box-shadow:0 0 0 2px var(--bm-accent-soft)}
+    #ldsp-panel .ldsp-bm-inlinecreate .ldsp-bm-input{flex:1;height:30px}
+
+    /* action sheets + dialogs */
+    #ldsp-panel .ldsp-bm-actionsheet{padding-bottom:8px}
+    #ldsp-panel .ldsp-bm-actionsub{padding:1px 8px 8px;color:var(--txt-mut);font-size:10.5px;line-height:1.5}
+    #ldsp-panel .ldsp-bm-actionsub b{display:block;color:var(--txt);font-size:12px;line-height:1.45;font-weight:650}
+    #ldsp-panel .ldsp-bm-actionsub-small{padding-top:2px;padding-bottom:2px}
+    #ldsp-panel .ldsp-bm-actrow{display:flex;align-items:center;gap:8px;width:100%;padding:9px 7px !important;border-radius:9px;text-align:left;font-size:12px;font-weight:580}
+    #ldsp-panel .ldsp-bm-actrow:hover{background:var(--bg-el)}
+    #ldsp-panel .ldsp-bm-actrow svg{width:15px;height:15px;color:var(--txt-sec)}
+    #ldsp-panel .ldsp-bm-actrow.ldsp-bm-danger{color:var(--err) !important}
+    #ldsp-panel .ldsp-bm-actrow.ldsp-bm-danger svg{color:var(--err)}
+    #ldsp-panel .ldsp-bm-dialogwrap{position:relative;display:flex;align-items:center;justify-content:center;padding:18px;width:100%}
+    #ldsp-panel .ldsp-bm-dialog{width:100%;max-width:340px;padding:16px 15px 13px;border:1px solid var(--border2);border-radius:16px;background:var(--bg);box-shadow:var(--shadow)}
+    #ldsp-panel .ldsp-bm-dialog h2{margin:0 0 4px;font-size:15px;font-weight:700}
+    #ldsp-panel .ldsp-bm-dialog p{margin:0 0 10px;color:var(--txt-sec);font-size:11.5px;line-height:1.6}
+    #ldsp-panel .ldsp-bm-dialog-error{min-height:15px;margin-top:4px;color:var(--err);font-size:10.5px;line-height:1.4}
+    #ldsp-panel .ldsp-bm-dialog-actions{display:flex;justify-content:flex-end;gap:6px;margin-top:4px}
+
+    /* undo toast inside existing .ldsp-toast */
+    #ldsp-panel .ldsp-toast.ldsp-bm-toast{white-space:normal;max-width:calc(100% - 24px);flex-wrap:wrap}
+    #ldsp-panel .ldsp-bm-toast-undo{margin-left:4px;color:var(--accent-light) !important;font-weight:700;font-size:11px;text-decoration:underline;text-underline-offset:2px}
+    #ldsp-panel.light .ldsp-bm-toast-undo{color:var(--accent) !important}
+
+    @media (max-width:380px){
+      #ldsp-panel .ldsp-bm{padding:4px 2px 0}
+      #ldsp-panel .ldsp-bm-pagetitle{font-size:19px}
+      #ldsp-panel .ldsp-bm-quick{padding:8px}
+      #ldsp-panel .ldsp-bm-card{padding:9px}
+      #ldsp-panel .ldsp-bm-detailname{font-size:17px}
+    }
+    @media (max-width:300px){
+      #ldsp-panel .ldsp-bm-quickgrid{gap:5px}
+      #ldsp-panel .ldsp-bm-quick{padding:7px 6px;gap:5px}
+      #ldsp-panel .ldsp-bm-quickicon{width:24px;height:24px}
+      #ldsp-panel .ldsp-bm-quickname{font-size:10px}
+      #ldsp-panel .ldsp-bm-quickcount{font-size:17px}
+      #ldsp-panel .ldsp-bm-ahead{flex-wrap:wrap}
+      #ldsp-panel .ldsp-bm-selectbar{flex-wrap:wrap}
+      #ldsp-panel .ldsp-bm-selectbar .ldsp-bm-flexspacer{display:none}
+    }
+
+`;
 
                 return css
                     .replace('font-size:var(--fs);', 'font-size:calc(var(--fs) * var(--ldsp-font-scale,1));')
@@ -11184,6 +11394,7 @@ a:hover{text-decoration:underline;}
                     toast.classList.remove('show');
                     setTimeout(() => toast.remove(), 300);
                 }, 4000);
+                return toast;
             }
 
             // 登录提示模态框
@@ -11364,62 +11575,292 @@ a:hover{text-decoration:underline;}
                 return this._renderTopicItems(topics, hasMore);
             }
 
-            renderBookmarkList(bm, hasMore) {
-                if (!bm?.length) return this.renderActivityEmpty('⭐', I18n.t('activity.empty.noBookmarks'));
-                return this._renderBookmarkItems(bm, hasMore);
+            _bookmarkIcon(name, cls = '') {
+                const paths = {
+                    star: '<path d="M12 3.6l2.7 5.47 6.03.88-4.36 4.25 1.03 6L12 17.36 6.6 20.2l1.03-6L3.27 9.95l6.03-.88z"/>',
+                    inbox: '<path d="M4 13h4l1.9 2.6h4.2L16 13h4"/><path d="M5.3 5.6L4 13v4.6A1.4 1.4 0 005.4 19h13.2a1.4 1.4 0 001.4-1.4V13l-1.3-7.4A1.5 1.5 0 0017.3 4.5H6.7a1.5 1.5 0 00-1.4 1.1z"/>',
+                    folder: '<path d="M3.8 7.2A1.7 1.7 0 015.5 5.5h3.7l1.9 2.1h7.4a1.7 1.7 0 011.7 1.7v7.9a1.7 1.7 0 01-1.7 1.7H5.5a1.7 1.7 0 01-1.7-1.7z"/>',
+                    plus: '<path d="M12 5v14M5 12h14"/>',
+                    search: '<circle cx="11" cy="11" r="6.7"/><path d="M16 16l4.5 4.5"/>',
+                    'arrow-left': '<path d="M19 12H5M11 18l-6-6 6-6"/>',
+                    more: '<path d="M5 12h.01M12 12h.01M19 12h.01"/>',
+                    'chevron-right': '<path d="M9 5l7 7-7 7"/>',
+                    'chevron-down': '<path d="M6 9l6 6 6-6"/>',
+                    check: '<path d="M5 12.5l4.2 4.2L19 7"/>',
+                    x: '<path d="M6 6l12 12M18 6L6 18"/>',
+                    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+                    edit: '<path d="M4 20h4l10.5-10.5a2.1 2.1 0 000-3l-1-1a2.1 2.1 0 00-3 0L4 16z"/><path d="M13.5 6.5l4 4"/>',
+                    trash: '<path d="M4 7h16M9 7V4.8h6V7M6.8 7l.9 12.3h8.6L17.2 7M10 11v5M14 11v5"/>',
+                    external: '<path d="M14 5h5v5M19 5l-8 8"/><path d="M19 13v5a1.5 1.5 0 01-1.5 1.5h-11A1.5 1.5 0 015 18V7.5A1.5 1.5 0 016.5 6H11"/>',
+                    download: '<path d="M12 4v10M7.5 10.5L12 15l4.5-4.5M5 19h14"/>'
+                };
+                const extra = cls ? ` class="${cls}"` : '';
+                return `<svg${extra} viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${paths[name] || ''}</svg>`;
             }
 
-            renderBookmarkListWithSearch(bookmarks, hasMore, search = '', batchSize = 20, totalLoaded = 0, options = {}) {
-                const groups = Array.isArray(options.groups) ? options.groups : [];
-                const activeGroup = options.activeGroup || '__all__';
-                const selectMode = !!options.selectMode;
-                const selectedCount = Number(options.selectedCount || 0);
-                const listCount = bookmarks?.length || 0;
-                const groupOptions = [
-                    `<option value="__all__"${activeGroup === '__all__' ? ' selected' : ''}>${I18n.tHtml('activity.toolbar.allGroups')}</option>`,
-                    `<option value="__ungrouped__"${activeGroup === '__ungrouped__' ? ' selected' : ''}>${I18n.tHtml('activity.toolbar.ungrouped')}</option>`,
-                    ...groups.map(g => `<option value="${Utils.escapeHtml(g)}"${activeGroup === g ? ' selected' : ''}>${Utils.escapeHtml(g)}</option>`)
-                ].join('');
-                const toolbar = `<div class="ldsp-activity-toolbar ldsp-bookmark-toolbar"><div class="ldsp-activity-search"><span class="ldsp-activity-search-icon">🔍</span><input type="text" placeholder="${I18n.tHtml('activity.toolbar.searchBookmarks')}" value="${Utils.escapeHtml(search)}"><button class="ldsp-activity-search-clear ${search ? 'show' : ''}">×</button></div><div class="ldsp-activity-batch"><span class="ldsp-activity-batch-label">${I18n.tHtml('activity.toolbar.loadLabel')}</span><select class="ldsp-activity-batch-select"><option value="20"${batchSize===20?' selected':''}>20</option><option value="50"${batchSize===50?' selected':''}>50</option><option value="100"${batchSize===100?' selected':''}>100</option><option value="200"${batchSize===200?' selected':''}>200</option><option value="300"${batchSize===300?' selected':''}>300</option></select></div><div class="ldsp-bookmark-manage"><div class="ldsp-bookmark-group-filter"><span class="ldsp-bookmark-manage-label">${I18n.tHtml('activity.toolbar.groupsLabel')}</span><select class="ldsp-bookmark-group-select">${groupOptions}</select></div><button class="ldsp-bookmark-action ldsp-bookmark-select-toggle ${selectMode ? 'active' : ''}" title="${I18n.tHtml(selectMode ? 'activity.toolbar.exitSelectModeTitle' : 'activity.toolbar.selectModeTitle')}">☑<span class="ldsp-bookmark-action-text">${I18n.tHtml(selectMode ? 'activity.toolbar.exitSelect' : 'activity.toolbar.select')}</span></button><button class="ldsp-bookmark-action ldsp-bookmark-select-visible" ${listCount ? '' : 'disabled'} title="${I18n.tHtml('activity.toolbar.selectAllTitle')}">☷<span class="ldsp-bookmark-action-text">${I18n.tHtml('activity.toolbar.selectAll')}</span></button><button class="ldsp-bookmark-action ldsp-bookmark-group-set" ${selectedCount ? '' : 'disabled'} title="${I18n.tHtml('activity.toolbar.groupSetTitle')}">📁<span class="ldsp-bookmark-action-text">${I18n.tHtml('activity.toolbar.groupSet')}</span></button><button class="ldsp-bookmark-action ldsp-bookmark-group-clear" ${selectedCount ? '' : 'disabled'} title="${I18n.tHtml('activity.toolbar.groupClearTitle')}">↩<span class="ldsp-bookmark-action-text">${I18n.tHtml('activity.toolbar.groupClear')}</span></button><button class="ldsp-bookmark-action danger ldsp-bookmark-delete" ${selectedCount ? '' : 'disabled'} title="${I18n.tHtml('activity.toolbar.deleteTitle')}">🗑<span class="ldsp-bookmark-action-text">${I18n.tHtml('activity.toolbar.delete')}</span></button><div class="ldsp-bookmark-export"><span class="ldsp-bookmark-manage-label">${I18n.tHtml('activity.toolbar.export')}</span><select class="ldsp-bookmark-export-select"><option value="md">MD</option><option value="json">JSON</option><option value="csv">CSV</option></select></div><button class="ldsp-bookmark-action ldsp-bookmark-export-run" ${(listCount || selectedCount) ? '' : 'disabled'} title="${I18n.tHtml('activity.toolbar.exportRunTitle')}">⬇<span class="ldsp-bookmark-action-text">${I18n.tHtml('activity.toolbar.export')}</span></button></div></div>`;
-                const statsParts = [I18n.t('activity.stats.loaded', { count: totalLoaded })];
-                if (search) statsParts.push(I18n.t('activity.stats.matched', { count: listCount }));
-                if (activeGroup && activeGroup !== '__all__') statsParts.push(I18n.t('activity.stats.group', { name: Utils.escapeHtml(activeGroup === '__ungrouped__' ? I18n.t('activity.toolbar.ungrouped') : activeGroup) }));
-                if (selectedCount) statsParts.push(I18n.t('activity.stats.selected', { count: selectedCount }));
-                const stats = `<div class="ldsp-activity-stats">${statsParts.join(' · ')}</div>`;
-                if (!bookmarks?.length) return toolbar + stats + this.renderActivityEmpty('⭐', I18n.t((search || activeGroup !== '__all__') ? 'activity.empty.noMatchBookmarks' : 'activity.empty.noBookmarks'));
-                return toolbar + stats + this._renderBookmarkItems(bookmarks, hasMore, options);
+            renderBookmarkOverview({ folders = [], totalCount = null, unassignedCount = null, searchDraft = '' } = {}) {
+                const countText = value => value == null ? '—' : String(value);
+                const folderRows = folders.map(folder => `
+                    <button type="button" class="ldsp-bm-folder-row ldsp-bm-tone-${folder.tone}" data-bm-act="open-folder" data-bm-folder="${Utils.escapeHtml(folder.id)}">
+                        <span class="ldsp-bm-folder-spine" aria-hidden="true"></span>
+                        <span class="ldsp-bm-folder-badge">${this._bookmarkIcon('folder')}</span>
+                        <span class="ldsp-bm-folder-name">${Utils.escapeHtml(folder.name)}</span>
+                        <span class="ldsp-bm-folder-count">${countText(folder.count)}</span>
+                        ${this._bookmarkIcon('chevron-right', 'ldsp-bm-folder-chev')}
+                    </button>`).join('');
+                const foldersArea = folders.length
+                    ? folderRows
+                    : `<div class="ldsp-bm-empty ldsp-bm-empty-compact">
+                        <div class="ldsp-bm-empty-title">${I18n.tHtml('activity.folders.noFolders')}</div>
+                        <div class="ldsp-bm-empty-text">${I18n.tHtml('activity.folders.noFoldersHint')}</div>
+                    </div>`;
+                return `<section class="ldsp-bm ldsp-bm-overview" aria-label="${I18n.tHtml('activity.folders.title')}">
+                    <div class="ldsp-bm-ahead">
+                        <div>
+                            <h2 class="ldsp-bm-pagetitle">${I18n.tHtml('activity.folders.title')}</h2>
+                            <p class="ldsp-bm-pagesub">${I18n.tHtml('activity.folders.subtitle')}</p>
+                        </div>
+                        <button type="button" class="ldsp-bm-new" data-bm-act="new-folder">${this._bookmarkIcon('plus')}${I18n.tHtml('activity.folders.new')}</button>
+                    </div>
+                    <label class="ldsp-bm-search">
+                        ${this._bookmarkIcon('search')}
+                        <input class="ldsp-bm-search-input" type="search" value="${Utils.escapeHtml(searchDraft)}" placeholder="${I18n.tHtml('activity.folders.searchPlaceholder')}" aria-label="${I18n.tHtml('activity.folders.searchPlaceholder')}">
+                    </label>
+                    <div class="ldsp-bm-quickgrid">
+                        <button type="button" class="ldsp-bm-quick ldsp-bm-quick-all" data-bm-act="open-folder" data-bm-folder="all">
+                            <span class="ldsp-bm-quickicon">${this._bookmarkIcon('star')}</span>
+                            <span class="ldsp-bm-quicktext"><span class="ldsp-bm-quickname">${I18n.tHtml('activity.folders.all')}</span><span class="ldsp-bm-quickcount">${countText(totalCount)}</span></span>
+                        </button>
+                        <button type="button" class="ldsp-bm-quick ldsp-bm-quick-unassigned" data-bm-act="open-folder" data-bm-folder="unassigned">
+                            <span class="ldsp-bm-quickicon">${this._bookmarkIcon('inbox')}</span>
+                            <span class="ldsp-bm-quicktext"><span class="ldsp-bm-quickname">${I18n.tHtml('activity.folders.unassigned')}</span><span class="ldsp-bm-quickcount">${countText(unassignedCount)}</span></span>
+                        </button>
+                    </div>
+                    <div class="ldsp-bm-section-label"><span>${I18n.tHtml('activity.folders.myFolders')}</span><span>${I18n.tHtml('activity.folders.folderCount', { count: folders.length })}</span></div>
+                    <div class="ldsp-bm-folderstack">${foldersArea}</div>
+                    <p class="ldsp-bm-localnote">${this._bookmarkIcon('info')}<span>${I18n.tHtml('activity.folders.localNote')}</span></p>
+                </section>`;
             }
 
-            _renderBookmarkItems(bm, hasMore, options = {}) {
-                const ic = { clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>', calendar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>' };
-                // 提取tag名称，兼容新旧格式（新格式是对象数组 {id,name,slug}，旧格式是字符串数组）
-                const getTagName = tag => typeof tag === 'string' ? tag : (tag?.name || '');
-                const selectMode = !!options.selectMode;
-                const selectedIds = new Set((options.selectedIds || []).map(id => String(id)));
-                const groupMap = options.groupMap || {};
-                let h = '<div class="ldsp-bookmark-list">';
-                bm.forEach((b,i) => {
-                    const rawId = b.id ?? b.bookmark_id ?? b.bookmarkId ?? b.topic_id ?? b.bookmarkable_url ?? i;
-                    const bookmarkId = String(rawId);
-                    const title = Utils.escapeHtml(b.title||b.fancy_title||I18n.t('activity.titles.untitled')), tags = b.tags||[], rt = Utils.formatRelativeTime(b.bumped_at), ct = Utils.formatDateTime(b.created_at), url = Utils.escapeHtml(b.bookmarkable_url||'#'), ex = b.excerpt||'';
-                    const selected = selectedIds.has(bookmarkId);
-                    const groupName = groupMap[bookmarkId] || '';
-                    const groupH = groupName ? `<span class="ldsp-bookmark-group-chip" title="${I18n.tHtml('activity.titles.localGroup')}">🏷 ${Utils.escapeHtml(groupName)}</span>` : '';
-                    const catName = (typeof b.category_name === 'string' && b.category_name.trim())
-                        ? b.category_name
-                        : (typeof b.category === 'string' ? b.category : (b.category?.name || ''));
-                    const catColor = b.category_color || b.category?.color || '';
-                    const catBg = Utils.hexToRgba(catColor, 0.12);
-                    const catBd = Utils.hexToRgba(catColor, 0.35);
-                    const catStyle = (catName && (catBg || catBd))
-                        ? `style="${catBg ? `--cat-bg:${catBg};` : ''}${catBd ? `--cat-bd:${catBd};` : ''}"`
-                        : '';
-                    const catH = catName ? `<span class="ldsp-bookmark-tag ldsp-bookmark-category" ${catStyle}>📁 ${Utils.escapeHtml(catName)}</span>` : '';
-                    const tagsH = (catName || tags.length)?`<div class="ldsp-bookmark-tags">${catH}${tags.slice(0,4).map(t=>`<span class="ldsp-bookmark-tag">${Utils.escapeHtml(getTagName(t))}</span>`).join('')}${tags.length>4?`<span class="ldsp-bookmark-tag-more">+${tags.length-4}</span>`:''}</div>`:'';
-                    const checkH = selectMode ? `<label class="ldsp-bookmark-check" title="${I18n.tHtml('activity.titles.selectBookmark')}"><input type="checkbox" class="ldsp-bookmark-checkbox" data-bookmark-id="${Utils.escapeHtml(bookmarkId)}"${selected ? ' checked' : ''}></label>` : '';
-                    h += `<div class="ldsp-bookmark-item${selectMode ? ' select-mode' : ''}${selected ? ' selected' : ''}" data-bookmark-id="${Utils.escapeHtml(bookmarkId)}" data-url="${url}" data-scroll-key="bookmark-${Utils.escapeHtml(bookmarkId)}" style="animation-delay:${i*30}ms">${checkH}<div class="ldsp-bookmark-main"><div class="ldsp-bookmark-title">${title}</div><div class="ldsp-bookmark-meta"><span class="ldsp-bookmark-time" title="${I18n.tHtml('activity.titles.bookmarkTime')}">${ic.calendar}${ct||'--'}</span><span class="ldsp-bookmark-time" title="${I18n.tHtml('activity.titles.lastActivity')}">${ic.clock}${rt||'--'}</span>${groupH}</div>${tagsH}${ex?`<div class="ldsp-bookmark-excerpt">${ex}</div>`:''}</div></div>`;
+            renderBookmarkListWithSearch(bookmarks = [], hasMore = false, search = '', batchSize = 20, totalLoaded = 0, options = {}) {
+                return this.renderBookmarkList({
+                    items: Array.isArray(bookmarks) ? bookmarks : [],
+                    hasMore: !!hasMore,
+                    search,
+                    searchDraft: search,
+                    countText: I18n.t('activity.folders.countBadge', { count: Array.isArray(bookmarks) ? bookmarks.length : 0 }),
+                    titleText: search ? I18n.t('activity.folders.searchResults') : I18n.t('activity.folders.all')
                 });
-                return h+'</div>'+UI.loadMore({ hasMore });
+            }
+
+            renderBookmarkList({ folderId = 'all', isSearch = false, isCustom = false, titleText = '', countText = '', search = '', searchDraft = '', items = [], selectedIds = [], selectMode = false, hasMore = false, showFolderMenu = false, allVisibleSelected = false, folderTone = 'amber', footerText = '' } = {}) {
+                const selected = new Set((selectedIds || []).map(String));
+                const cards = this._renderBookmarkItems(items, { selectMode, selected });
+                let emptyHtml = '';
+                if (!items.length) {
+                    if (isSearch) {
+                        emptyHtml = `<div class="ldsp-bm-empty">
+                            <div class="ldsp-bm-empty-ico">${this._bookmarkIcon('search')}</div>
+                            <div class="ldsp-bm-empty-title">${I18n.tHtml('activity.folders.noMatch')}</div>
+                            <div class="ldsp-bm-empty-text">${I18n.tHtml('activity.folders.noMatchHint')}</div>
+                            <button type="button" class="ldsp-bm-ghost" data-bm-act="clear-search">${I18n.tHtml('activity.folders.clearSearch')}</button>
+                        </div>`;
+                    } else if (folderId === 'all') {
+                        emptyHtml = `<div class="ldsp-bm-empty">
+                            <div class="ldsp-bm-empty-ico">${this._bookmarkIcon('star')}</div>
+                            <div class="ldsp-bm-empty-title">${I18n.tHtml('activity.empty.noBookmarks')}</div>
+                        </div>`;
+                    } else {
+                        emptyHtml = `<div class="ldsp-bm-empty">
+                            <div class="ldsp-bm-empty-ico">${this._bookmarkIcon('folder')}</div>
+                            <div class="ldsp-bm-empty-title">${I18n.tHtml('activity.folders.emptyFolder')}</div>
+                            <div class="ldsp-bm-empty-text">${I18n.tHtml('activity.folders.emptyFolderHint')}</div>
+                            <button type="button" class="ldsp-bm-ghost" data-bm-act="open-folder" data-bm-folder="all">${I18n.tHtml('activity.folders.goAll')}</button>
+                        </div>`;
+                    }
+                }
+                const banner = isSearch && search ? `<div class="ldsp-bm-searchbanner" role="status">
+                    <span>${I18n.tHtml('activity.folders.searchBanner', { query: search })}</span>
+                    <span class="ldsp-bm-flexspacer"></span>
+                    <span>${I18n.tHtml('activity.folders.matches', { count: items.length })}</span>
+                    <button type="button" data-bm-act="clear-search">${I18n.tHtml('activity.folders.clear')}</button>
+                </div>` : '';
+                const loadMore = hasMore ? `<button type="button" class="ldsp-bm-loadmore" data-bm-act="load-more">${I18n.tHtml('activity.folders.loadMore')}</button>` : '';
+                const foot = items.length ? `${loadMore}<div class="ldsp-bm-endnote">${Utils.escapeHtml(footerText || '')}</div>` : '';
+                const selectBar = selectMode ? `<div class="ldsp-bm-selectbar" role="toolbar" aria-label="${I18n.tHtml('activity.folders.selectToolbar')}">
+                    <span class="ldsp-bm-selcount">${I18n.t('activity.folders.selected', { count: selectedIds.length })}</span>
+                    <button type="button" class="ldsp-bm-sellink" data-bm-act="select-all" title="${I18n.tHtml('activity.folders.selectAllTitle')}">${I18n.tHtml(allVisibleSelected ? 'activity.folders.deselectAll' : 'activity.folders.selectAll')}</button>
+                    <span class="ldsp-bm-flexspacer"></span>
+                    <button type="button" class="ldsp-bm-selprimary" data-bm-act="bulk-move" ${selectedIds.length ? '' : 'disabled'}>${I18n.tHtml('activity.folders.moveTo')}</button>
+                    <button type="button" class="ldsp-bm-seldanger" data-bm-act="bulk-cancel" ${selectedIds.length ? '' : 'disabled'}>${I18n.tHtml('activity.folders.cancelBookmark')}</button>
+                    <button type="button" class="ldsp-bm-selexit" data-bm-act="toggle-select" aria-label="${I18n.tHtml('activity.folders.exitSelect')}">${this._bookmarkIcon('x')}</button>
+                </div>` : '';
+                return `<section class="ldsp-bm ldsp-bm-listview" aria-label="${I18n.tHtml('activity.folders.title')}">
+                    <header class="ldsp-bm-detailhead">
+                        <button type="button" class="ldsp-bm-iconbtn ldsp-bm-back" data-bm-act="back" aria-label="${I18n.tHtml('activity.folders.back')}">${this._bookmarkIcon('arrow-left')}</button>
+                        <div class="ldsp-bm-detailtitle">
+                            <div class="ldsp-bm-crumb">${I18n.tHtml(isSearch ? 'activity.folders.searchScope' : 'activity.folders.crumb')}</div>
+                            <div class="ldsp-bm-detailname ldsp-bm-tone-${folderTone}"><span class="ldsp-bm-detailspine" aria-hidden="true"></span>${Utils.escapeHtml(titleText)}</div>
+                        </div>
+                        <div class="ldsp-bm-detailaside">
+                            <span class="ldsp-bm-countpill">${Utils.escapeHtml(countText)}</span>
+                            ${showFolderMenu ? `<button type="button" class="ldsp-bm-iconbtn ldsp-bm-small" data-bm-act="folder-menu" aria-label="${I18n.tHtml('activity.folders.folderMenuLabel')}">${this._bookmarkIcon('more')}</button>` : ''}
+                        </div>
+                    </header>
+                    <div class="ldsp-bm-listtools">
+                        <label class="ldsp-bm-search">
+                            ${this._bookmarkIcon('search')}
+                            <input class="ldsp-bm-search-input" type="search" value="${Utils.escapeHtml(searchDraft)}" placeholder="${I18n.tHtml('activity.folders.searchPlaceholder')}" aria-label="${I18n.tHtml('activity.folders.searchPlaceholder')}">
+                        </label>
+                        <button type="button" class="ldsp-bm-toolbtn${selectMode ? ' is-on' : ''}" data-bm-act="toggle-select">${I18n.tHtml(selectMode ? 'activity.folders.done' : 'activity.folders.select')}</button>
+                    </div>
+                    ${banner}
+                    <div class="ldsp-bm-bookmarklist">${cards}</div>
+                    ${emptyHtml}
+                    ${foot}
+                    ${selectBar}
+                </section>`;
+            }
+
+            _renderBookmarkItems(items = [], { selectMode = false, selected = new Set() } = {}) {
+                return (Array.isArray(items) ? items : []).map(item => this._renderBookmarkCard(item, { selectMode, selected })).join('');
+            }
+
+            _renderBookmarkCard(item, { selectMode = false, selected = new Set() } = {}) {
+                const id = String(item._bookmarkId || '');
+                const isSelected = selected.has(id);
+                const title = item.title || item.fancy_title || I18n.t('activity.titles.untitled');
+                const category = (typeof item.category_name === 'string' && item.category_name.trim())
+                    ? item.category_name
+                    : (typeof item.category === 'string' ? item.category : (item.category?.name || ''));
+                const categoryColor = item.category_color || item.category?.color || '';
+                const categoryBackground = categoryColor ? Utils.hexToRgba(categoryColor, .9) : '';
+                const created = item.created_at ? Utils.formatDateTime(item.created_at) : '';
+                const activity = item.bumped_at ? Utils.formatRelativeTime(item.bumped_at) : '';
+                const tags = (item.tags || []).map(tag => typeof tag === 'string' ? tag : (tag?.name || '')).filter(Boolean);
+                const folderTone = item._bookmarkFolderTone || 'slate';
+                const folderName = item._bookmarkFolderName || '';
+                const check = selectMode ? `<button type="button" class="ldsp-bm-check${isSelected ? ' on' : ''}" data-bm-act="toggle-item" data-bm-id="${Utils.escapeHtml(id)}" aria-pressed="${isSelected}" aria-label="${I18n.tHtml('activity.titles.selectBookmark')}">${isSelected ? this._bookmarkIcon('check') : ''}</button>` : '';
+                const more = selectMode ? '' : `<button type="button" class="ldsp-bm-iconbtn ldsp-bm-small ldsp-bm-cardmore" data-bm-act="item-menu" data-bm-id="${Utils.escapeHtml(id)}" aria-label="${I18n.tHtml('activity.folders.itemMenuLabel')}">${this._bookmarkIcon('more')}</button>`;
+                const folderChip = `<button type="button" class="ldsp-bm-folderchip ldsp-bm-tone-${folderTone}" data-bm-act="move-one" data-bm-id="${Utils.escapeHtml(id)}" title="${I18n.tHtml('activity.folders.folderChipLabel', { name: folderName })}">${this._bookmarkIcon('folder')}<span>${Utils.escapeHtml(folderName)}</span>${this._bookmarkIcon('chevron-down', 'ldsp-bm-chipcaret')}</button>`;
+                const excerpt = item.excerpt ? `<div class="ldsp-bm-excerpt">${item.excerpt}</div>` : '';
+                return `<article class="ldsp-bm-card${selectMode ? ' is-select' : ''}${isSelected ? ' is-selected' : ''}" data-bm-card="${Utils.escapeHtml(id)}" tabindex="0" aria-label="${Utils.escapeHtml(title)}">
+                    ${check}
+                    <div class="ldsp-bm-cardbody">
+                        <div class="ldsp-bm-cardtop">
+                            <h3 class="ldsp-bm-cardtitle">${Utils.escapeHtml(title)}</h3>
+                            ${more}
+                        </div>
+                        ${excerpt}
+                        <div class="ldsp-bm-meta">
+                            ${category ? `<span class="ldsp-bm-cat"><span class="ldsp-bm-catdot"${categoryBackground ? ` style="background:${categoryBackground}"` : ''}></span>${Utils.escapeHtml(category)}</span><span>·</span>` : ''}
+                            ${created ? `<span>${Utils.escapeHtml(I18n.t('activity.folders.bookmarked', { time: created }))}</span><span>·</span>` : ''}
+                            ${activity ? `<span>${Utils.escapeHtml(I18n.t('activity.folders.active', { time: activity }))}</span>` : ''}
+                        </div>
+                        <div class="ldsp-bm-cardfoot">
+                            ${folderChip}
+                            ${tags.slice(0, 3).map(tag => `<span class="ldsp-bm-tag">#${Utils.escapeHtml(tag)}</span>`).join('')}
+                        </div>
+                    </div>
+                </article>`;
+            }
+
+            renderBookmarkMoveSheet({ ids = [], query = '', newFolder = false, prefill = '', destinations = [] } = {}) {
+                const title = ids.length > 1 ? I18n.t('activity.folders.moveSheetMulti', { count: ids.length }) : I18n.t('activity.folders.moveSheetTitle');
+                const sub = ids.length > 1 ? I18n.t('activity.folders.moveSheetSubMulti') : I18n.t('activity.folders.moveSheetSub');
+                const rows = destinations.map(dest => `<button type="button" class="ldsp-bm-dest ldsp-bm-tone-${dest.tone}${dest.current ? ' is-current' : ''}" data-bm-act="move-dest" data-bm-folder="${Utils.escapeHtml(dest.id)}">
+                    <span class="ldsp-bm-dest-ico">${this._bookmarkIcon(dest.icon || (dest.id === 'unassigned' ? 'inbox' : 'folder'))}</span>
+                    <span class="ldsp-bm-dest-name">${Utils.escapeHtml(dest.name)}</span>
+                    ${dest.current ? `<span class="ldsp-bm-dest-current">${I18n.tHtml('activity.folders.destCurrent')}</span>` : ''}
+                    ${dest.count == null ? '' : `<span class="ldsp-bm-dest-count">${dest.count}</span>`}
+                    ${dest.current ? this._bookmarkIcon('check', 'ldsp-bm-dest-check') : ''}
+                </button>`).join('');
+                const noMatch = query.trim() && !destinations.length
+                    ? `<div class="ldsp-bm-sheet-empty">${I18n.tHtml('activity.folders.moveNoMatch')}<br><button type="button" class="ldsp-bm-newfolder-link" data-bm-act="sheet-new-from-query">${I18n.tHtml('activity.folders.moveNewFromQuery', { query: query.trim() })}</button></div>`
+                    : '';
+                const footer = newFolder
+                    ? `<div class="ldsp-bm-inlinecreate">
+                            <input class="ldsp-bm-input ldsp-bm-newfolder-input" maxlength="24" value="${Utils.escapeHtml(prefill)}" placeholder="${I18n.tHtml('activity.folders.newFolderPlaceholder')}" aria-label="${I18n.tHtml('activity.folders.newFolderPlaceholder')}" autofocus>
+                            <button type="button" class="ldsp-bm-primary" data-bm-act="sheet-create-folder">${I18n.tHtml('activity.folders.createAndMove')}</button>
+                        </div>
+                        <div class="ldsp-bm-hint">${I18n.tHtml('activity.folders.createAndMoveHint')}</div>`
+                    : `<button type="button" class="ldsp-bm-newfolder-link" data-bm-act="sheet-new-folder">${this._bookmarkIcon('plus')} ${I18n.tHtml('activity.folders.new')}</button>`;
+                return `<div class="ldsp-bm-overlay">
+                    <div class="ldsp-bm-scrim" data-bm-act="close-overlay"></div>
+                    <section class="ldsp-bm-sheet" role="dialog" aria-modal="true" aria-label="${Utils.escapeHtml(title)}">
+                        <div class="ldsp-bm-sheet-grip"></div>
+                        <header class="ldsp-bm-sheet-head">
+                            <div><h2>${Utils.escapeHtml(title)}</h2><p>${Utils.escapeHtml(sub)}</p></div>
+                            <button type="button" class="ldsp-bm-iconbtn" data-bm-act="close-overlay" aria-label="${I18n.tHtml('activity.folders.close')}">${this._bookmarkIcon('x')}</button>
+                        </header>
+                        <label class="ldsp-bm-search ldsp-bm-sheet-search">
+                            ${this._bookmarkIcon('search')}
+                            <input class="ldsp-bm-sheet-search-input" type="search" value="${Utils.escapeHtml(query)}" placeholder="${I18n.tHtml('activity.folders.searchFolders')}" aria-label="${I18n.tHtml('activity.folders.searchFolders')}">
+                        </label>
+                        <div class="ldsp-bm-destlist">${rows}${noMatch}</div>
+                        <div class="ldsp-bm-sheet-foot">${footer}</div>
+                    </section>
+                </div>`;
+            }
+
+            renderBookmarkItemMenu({ id = '', title = '', inFolder = false } = {}) {
+                return `<div class="ldsp-bm-overlay">
+                    <div class="ldsp-bm-scrim" data-bm-act="close-overlay"></div>
+                    <section class="ldsp-bm-sheet ldsp-bm-actionsheet" role="dialog" aria-modal="true" aria-label="${I18n.tHtml('activity.folders.itemMenuTitle')}">
+                        <div class="ldsp-bm-sheet-grip"></div>
+                        <div class="ldsp-bm-actionsub"><b>${Utils.escapeHtml(title)}</b></div>
+                        <button type="button" class="ldsp-bm-actrow" data-bm-act="item-move">${this._bookmarkIcon('folder')} ${I18n.tHtml('activity.folders.itemMove')}</button>
+                        ${inFolder ? `<button type="button" class="ldsp-bm-actrow" data-bm-act="item-remove">${this._bookmarkIcon('inbox')} ${I18n.tHtml('activity.folders.itemRemove')}</button>` : ''}
+                        <button type="button" class="ldsp-bm-actrow" data-bm-act="item-open">${this._bookmarkIcon('external')} ${I18n.tHtml('activity.folders.itemOpen')}</button>
+                        <button type="button" class="ldsp-bm-actrow ldsp-bm-danger" data-bm-act="item-cancel">${this._bookmarkIcon('trash')} ${I18n.tHtml('activity.folders.itemCancel')}</button>
+                    </section>
+                </div>`;
+            }
+
+            renderBookmarkFolderMenu({ name = '', count = 0 } = {}) {
+                return `<div class="ldsp-bm-overlay">
+                    <div class="ldsp-bm-scrim" data-bm-act="close-overlay"></div>
+                    <section class="ldsp-bm-sheet ldsp-bm-actionsheet" role="dialog" aria-modal="true" aria-label="${I18n.tHtml('activity.folders.folderMenuLabel')}">
+                        <div class="ldsp-bm-sheet-grip"></div>
+                        <div class="ldsp-bm-actionsub"><b>${Utils.escapeHtml(name)}</b>${I18n.tHtml('activity.folders.folderMenuMeta', { count })}</div>
+                        <button type="button" class="ldsp-bm-actrow" data-bm-act="folder-rename">${this._bookmarkIcon('edit')} ${I18n.tHtml('activity.folders.renameFolder')}</button>
+                        <button type="button" class="ldsp-bm-actrow" data-bm-act="folder-export">${this._bookmarkIcon('download')} ${I18n.tHtml('activity.folders.exportFolder')}</button>
+                        <button type="button" class="ldsp-bm-actrow ldsp-bm-danger" data-bm-act="folder-delete">${this._bookmarkIcon('trash')} ${I18n.tHtml('activity.folders.deleteFolder')}</button>
+                        <div class="ldsp-bm-actionsub ldsp-bm-actionsub-small">${I18n.tHtml('activity.folders.deleteFolderHint')}</div>
+                    </section>
+                </div>`;
+            }
+
+            renderBookmarkExportSheet() {
+                const formats = [['md', 'Markdown (.md)'], ['json', 'JSON (.json)'], ['csv', 'CSV (.csv)']];
+                return `<div class="ldsp-bm-overlay">
+                    <div class="ldsp-bm-scrim" data-bm-act="close-overlay"></div>
+                    <section class="ldsp-bm-sheet ldsp-bm-actionsheet" role="dialog" aria-modal="true" aria-label="${I18n.tHtml('activity.folders.exportSheetTitle')}">
+                        <div class="ldsp-bm-sheet-grip"></div>
+                        <div class="ldsp-bm-actionsub"><b>${I18n.tHtml('activity.folders.exportSheetTitle')}</b>${I18n.tHtml('activity.folders.exportSheetHint')}</div>
+                        ${formats.map(([format, label]) => `<button type="button" class="ldsp-bm-actrow" data-bm-act="export-format" data-bm-format="${format}">${this._bookmarkIcon('download')} ${label}</button>`).join('')}
+                    </section>
+                </div>`;
+            }
+
+            renderBookmarkFolderDialog({ mode = 'new', name = '' } = {}) {
+                const isRename = mode === 'rename';
+                const title = isRename ? I18n.t('activity.folders.renameFolderTitle') : I18n.t('activity.folders.newFolderTitle');
+                return `<div class="ldsp-bm-overlay">
+                    <div class="ldsp-bm-scrim" data-bm-act="close-overlay"></div>
+                    <div class="ldsp-bm-dialogwrap">
+                        <form class="ldsp-bm-dialog" role="dialog" aria-modal="true" aria-label="${Utils.escapeHtml(title)}">
+                            <h2>${Utils.escapeHtml(title)}</h2>
+                            ${isRename ? '' : `<p>${I18n.tHtml('activity.folders.newFolderHint')}</p>`}
+                            <input class="ldsp-bm-input ldsp-bm-dialog-input" maxlength="24" value="${Utils.escapeHtml(name)}" placeholder="${I18n.tHtml('activity.folders.newFolderPlaceholder')}" aria-label="${I18n.tHtml('activity.folders.newFolderPlaceholder')}" autofocus>
+                            <div class="ldsp-bm-dialog-error" role="alert"></div>
+                            <div class="ldsp-bm-dialog-actions">
+                                <button type="button" class="ldsp-bm-ghost" data-bm-act="close-overlay">${I18n.tHtml('common.dialog.cancel')}</button>
+                                <button type="submit" class="ldsp-bm-primary">${I18n.tHtml(isRename ? 'activity.folders.save' : 'activity.folders.createFolder')}</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>`;
             }
 
             renderReplyList(rp, hasMore) {
@@ -11705,10 +12146,11 @@ a:hover{text-decoration:underline;}
             }
 
             // 获取收藏列表
-            async getBookmarks(page = 0, username) {
+            async getBookmarks(page = 0, username, query = '') {
                 if (!username) throw new Error(I18n.t('activity.errors.notLoggedIn'));
-                
-                const cacheKey = `bookmarks_${page}`;
+
+                const queryText = String(query ?? '').trim();
+                const cacheKey = `bookmarks_${username}_${queryText ? encodeURIComponent(queryText) : 'all'}_${page}`;
                 
                 // 检查缓存（1分钟有效）
                 const cached = this._cache.get(cacheKey);
@@ -11733,7 +12175,8 @@ a:hover{text-decoration:underline;}
                 this._loading.set(cacheKey, true);
 
                 try {
-                    const url = `https://${CURRENT_SITE.domain}/u/${encodeURIComponent(username)}/bookmarks.json?page=${page}`;
+                    const queryParam = queryText ? `&q=${encodeURIComponent(queryText)}` : '';
+                    const url = `https://${CURRENT_SITE.domain}/u/${encodeURIComponent(username)}/bookmarks.json?page=${page}${queryParam}`;
                     
                     const response = await this.network.fetchJson(url, {
                         headers: {
@@ -11745,8 +12188,15 @@ a:hover{text-decoration:underline;}
                         credentials: 'include'
                     });
 
-                    if (!response || !response.user_bookmark_list) {
+                    // Discourse returns `{bookmarks: []}` (without user_bookmark_list) when a search has no matches
+                    // or when a page is past the end of the list. Treat that as a normal empty page.
+                    if (!response || (!response.user_bookmark_list && !(Array.isArray(response.bookmarks) && response.bookmarks.length === 0))) {
                         throw new Error(I18n.t('activity.errors.invalidResponse'));
+                    }
+                    if (!response.user_bookmark_list) {
+                        const emptyResult = { bookmarks: [], hasMore: false, page };
+                        this._cache.set(cacheKey, { data: emptyResult, time: Date.now() });
+                        return emptyResult;
                     }
 
                     this._updateCategoryCacheFromResponse(response);
@@ -11775,6 +12225,32 @@ a:hover{text-decoration:underline;}
                     throw new Error(e.message || I18n.t('activity.errors.bookmarksFailed'));
                 } finally {
                     this._loading.set(cacheKey, false);
+                }
+            }
+
+            async getBookmarkCount(username) {
+                if (!username) throw new Error(I18n.t('activity.errors.notLoggedIn'));
+                const cacheKey = `bookmarks_count_${username}`;
+                const cached = this._cache.get(cacheKey);
+                if (cached && Date.now() - cached.time < 60000) return cached.data;
+                try {
+                    const response = await this.network.fetchJson(`https://${CURRENT_SITE.domain}/u/${encodeURIComponent(username)}/summary.json`, {
+                        headers: {
+                            'Accept': 'application/json, text/javascript, */*; q=0.01',
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'Discourse-Present': 'true',
+                            'Discourse-Logged-In': 'true'
+                        },
+                        credentials: 'include'
+                    });
+                    const count = Number(response?.user_summary?.bookmark_count);
+                    if (!Number.isFinite(count) || count < 0) {
+                        throw new Error(I18n.t('activity.errors.invalidResponse'));
+                    }
+                    this._cache.set(cacheKey, { data: count, time: Date.now() });
+                    return count;
+                } catch (e) {
+                    throw new Error(e.message || I18n.t('activity.errors.bookmarksFailed'));
                 }
             }
 
@@ -16830,6 +17306,7 @@ a:hover{text-decoration:underline;}
                 const container = this.$.activity.querySelector('.ldsp-activity-content');
                 if (!container) return;
 
+                this._closeBookmarkOverlay();
                 // 清理之前的滚动事件
                 this._cleanupActivityScroll();
 
@@ -16998,19 +17475,22 @@ a:hover{text-decoration:underline;}
 
             _normalizeBookmarkState(state) {
                 const source = state && typeof state === 'object' ? state : {};
-                const batchSize = parseInt(source.batchSize, 10);
                 const page = parseInt(source.page, 10);
+                const total = source.totalCount == null ? NaN : Number(source.totalCount);
                 return {
+                    view: source.view === 'list' ? 'list' : 'folders',
+                    folderId: typeof source.folderId === 'string' && source.folderId ? source.folderId : 'all',
+                    searchReturnFolder: typeof source.searchReturnFolder === 'string' && source.searchReturnFolder ? source.searchReturnFolder : 'all',
                     page: Number.isFinite(page) ? page : 0,
                     allItems: Array.isArray(source.allItems) ? source.allItems : [],
                     hasMore: source.hasMore !== false,
                     search: typeof source.search === 'string' ? source.search : '',
-                    batchSize: Number.isFinite(batchSize) && batchSize > 0 ? batchSize : 20,
-                    groupFilter: typeof source.groupFilter === 'string' && source.groupFilter ? source.groupFilter : '__all__',
+                    searchDraft: typeof source.searchDraft === 'string' ? source.searchDraft : '',
                     selectMode: !!source.selectMode,
                     selectedIds: Array.isArray(source.selectedIds)
                         ? [...new Set(source.selectedIds.map(id => String(id)).filter(Boolean))]
-                        : []
+                        : [],
+                    totalCount: Number.isFinite(total) && total >= 0 ? Math.floor(total) : null
                 };
             }
 
@@ -17019,133 +17499,994 @@ a:hover{text-decoration:underline;}
                 return id == null ? '' : String(id);
             }
 
-            _getBookmarkGroupsKey(username = this.storage.getUser()) {
+            _getBookmarkFoldersKey(username = this.storage.getUser()) {
                 const safeUser = String(username || 'anonymous').replace(/[^A-Za-z0-9_.-]/g, '_');
                 return `ldsp_${CURRENT_SITE.prefix}_bookmark_groups_${safeUser}`;
             }
 
-            _getBookmarkGroups(username = this.storage.getUser()) {
-                const raw = GM_getValue(this._getBookmarkGroupsKey(username), null);
-                const data = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
-                const legacyMap = data.items ? null : data;
-                const rawItems = data.items && typeof data.items === 'object' ? data.items : legacyMap;
-                const items = {};
-                Object.entries(rawItems || {}).forEach(([id, group]) => {
-                    const cleanId = String(id || '').trim();
-                    const cleanGroup = String(group || '').trim();
-                    if (cleanId && cleanGroup) items[cleanId] = cleanGroup;
-                });
-                const groups = [
-                    ...(Array.isArray(data.groups) ? data.groups : []),
-                    ...Object.values(items)
-                ].map(g => String(g || '').trim()).filter(Boolean);
-                return {
-                    version: 1,
-                    items,
-                    groups: [...new Set(groups)].sort((a, b) => a.localeCompare(b, 'zh-CN'))
-                };
+            _normalizeBookmarkFolderName(name) {
+                return String(name == null ? '' : name).replace(/\s+/g, ' ').trim();
             }
 
-            _saveBookmarkGroups(username, data) {
+            _newBookmarkFolderId(folders = []) {
+                const used = new Set((folders || []).map(f => f.id));
+                let id = '';
+                do {
+                    id = 'f_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+                } while (used.has(id));
+                return id;
+            }
+
+            _getBookmarkFolders(username = this.storage.getUser()) {
+                let raw = null;
+                try { raw = GM_getValue(this._getBookmarkFoldersKey(username), null); } catch (_) { raw = null; }
+                const data = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+                const folders = [];
+                const folderById = new Map();
                 const items = {};
-                Object.entries(data?.items || {}).forEach(([id, group]) => {
-                    const cleanId = String(id || '').trim();
-                    const cleanGroup = String(group || '').trim();
-                    if (cleanId && cleanGroup) items[cleanId] = cleanGroup;
+
+                if (data.version === 2 && Array.isArray(data.folders)) {
+                    data.folders.forEach((folder, index) => {
+                        if (!folder || typeof folder !== 'object') return;
+                        const name = this._normalizeBookmarkFolderName(folder.name);
+                        if (!name) return;
+                        let id = String(folder.id || '').trim();
+                        if (!id || folderById.has(id)) id = `f_mig_${folders.length + 1}_${index}`;
+                        while (folderById.has(id)) id += '_';
+                        const record = { id, name, createdAt: Number(folder.createdAt) || 0 };
+                        folders.push(record);
+                        folderById.set(id, record);
+                    });
+                    Object.entries(data.items && typeof data.items === 'object' ? data.items : {}).forEach(([bookmarkId, folderId]) => {
+                        const bid = String(bookmarkId || '').trim();
+                        const fid = String(folderId || '').trim();
+                        if (bid && folderById.has(fid)) items[bid] = fid;
+                    });
+                    return { version: 2, folders, items };
+                }
+
+                // v1 migration: `{groups:[name], items:{bookmarkId:name}}` (or a raw id -> name map).
+                const legacyItems = data.items && typeof data.items === 'object' ? data.items : data;
+                const knownMeta = new Set(['version', 'groups', 'items', 'updatedAt', 'folders']);
+                const names = [];
+                if (Array.isArray(data.groups)) {
+                    data.groups.forEach(name => names.push(this._normalizeBookmarkFolderName(name)));
+                }
+                Object.entries(legacyItems || {}).forEach(([key, value]) => {
+                    if (!data.items && knownMeta.has(key)) return;
+                    const clean = this._normalizeBookmarkFolderName(value);
+                    if (clean) names.push(clean);
                 });
-                const groups = [
-                    ...(Array.isArray(data?.groups) ? data.groups : []),
-                    ...Object.values(items)
-                ].map(g => String(g || '').trim()).filter(Boolean);
-                GM_setValue(this._getBookmarkGroupsKey(username), {
-                    version: 1,
+                [...new Set(names.filter(Boolean))].forEach((name, index) => {
+                    const id = `f_mig_${(index + 1).toString(36)}`;
+                    const record = { id, name, createdAt: 0 };
+                    folders.push(record);
+                    folderById.set(id, record);
+                });
+                Object.entries(legacyItems || {}).forEach(([key, value]) => {
+                    if (!data.items && knownMeta.has(key)) return;
+                    const bid = String(key || '').trim();
+                    const name = this._normalizeBookmarkFolderName(value);
+                    const folder = folders.find(f => f.name === name);
+                    if (bid && folder) items[bid] = folder.id;
+                });
+                const migrated = { version: 2, folders, items };
+                if (raw) {
+                    try { this._saveBookmarkFolders(username, migrated); } catch (e) { Logger.warn('Failed to migrate bookmark folders:', e); }
+                }
+                return migrated;
+            }
+
+            _saveBookmarkFolders(username, data) {
+                const folders = [];
+                const folderIds = new Set();
+                (Array.isArray(data?.folders) ? data.folders : []).forEach(folder => {
+                    const name = this._normalizeBookmarkFolderName(folder?.name);
+                    let id = String(folder?.id || '').trim();
+                    if (!name || !id || folderIds.has(id)) return;
+                    folderIds.add(id);
+                    folders.push({ id, name, createdAt: Number(folder?.createdAt) || 0 });
+                });
+                const items = {};
+                Object.entries(data?.items || {}).forEach(([bookmarkId, folderId]) => {
+                    const bid = String(bookmarkId || '').trim();
+                    const fid = String(folderId || '').trim();
+                    if (bid && folderIds.has(fid)) items[bid] = fid;
+                });
+                GM_setValue(this._getBookmarkFoldersKey(username), {
+                    version: 2,
+                    folders,
                     items,
-                    groups: [...new Set(groups)].sort((a, b) => a.localeCompare(b, 'zh-CN')),
                     updatedAt: Date.now()
                 });
             }
 
-            _getBookmarkGroupNames(state, groupData) {
-                const groups = [
-                    ...(groupData?.groups || []),
-                    ...(state.allItems || []).map(item => groupData?.items?.[this._getBookmarkId(item)] || '')
-                ].map(g => String(g || '').trim()).filter(Boolean);
-                return [...new Set(groups)].sort((a, b) => a.localeCompare(b, 'zh-CN'));
+            _getBookmarkFolderCounts(data) {
+                const counts = {};
+                Object.values(data?.items || {}).forEach(folderId => {
+                    counts[folderId] = (counts[folderId] || 0) + 1;
+                });
+                return counts;
             }
 
-            _filterBookmarkItems(state, groupData) {
-                const search = state.search || '';
-                let filteredItems = state.allItems || [];
-                if (search) {
-                    const kw = search.toLowerCase();
-                    const getTagName = tag => typeof tag === 'string' ? tag : (tag?.name || '');
-                    filteredItems = filteredItems.filter(b =>
-                        (b.title && b.title.toLowerCase().includes(kw)) ||
-                        (b.fancy_title && b.fancy_title.toLowerCase().includes(kw)) ||
-                        (b.tags && b.tags.some(tag => getTagName(tag).toLowerCase().includes(kw))) ||
-                        (b.excerpt && b.excerpt.toLowerCase().includes(kw))
-                    );
-                }
+            _getBookmarkFolderTone(folderId) {
+                if (folderId === 'unassigned') return 'slate';
+                if (folderId === 'all') return 'amber';
+                const tones = ['blue', 'green', 'rose', 'amber', 'slate'];
+                let hash = 0;
+                for (const ch of String(folderId || '')) hash = (hash * 31 + ch.codePointAt(0)) >>> 0;
+                return tones[hash % tones.length];
+            }
 
-                const activeGroup = state.groupFilter || '__all__';
-                if (activeGroup !== '__all__') {
-                    filteredItems = filteredItems.filter(item => {
-                        const group = groupData?.items?.[this._getBookmarkId(item)] || '';
-                        return activeGroup === '__ungrouped__' ? !group : group === activeGroup;
-                    });
-                }
+            _getBookmarkFolderDisplayName(folderId, data) {
+                if (folderId === 'all') return I18n.t('activity.folders.all');
+                if (!folderId || folderId === 'unassigned') return I18n.t('activity.folders.unassigned');
+                return data?.folders?.find(f => f.id === folderId)?.name || I18n.t('activity.folders.unassigned');
+            }
 
-                return filteredItems;
+            _getBookmarkFolderCount(folderId, data) {
+                return this._getBookmarkFolderCounts(data)[folderId] || 0;
+            }
+
+            _getBookmarkVisibleItems(state, data) {
+                if (state.search) return state.allItems || [];
+                if (state.folderId === 'all') return state.allItems || [];
+                if (state.folderId === 'unassigned') {
+                    return (state.allItems || []).filter(item => !data?.items?.[this._getBookmarkId(item)]);
+                }
+                return (state.allItems || []).filter(item => data?.items?.[this._getBookmarkId(item)] === state.folderId);
+            }
+
+            _getBookmarkViewCount(state, data, visibleLength) {
+                if (state.search) return visibleLength;
+                if (state.folderId === 'all') return state.totalCount == null ? visibleLength : state.totalCount;
+                if (state.folderId === 'unassigned') {
+                    if (state.totalCount == null) return visibleLength;
+                    return Math.max(0, state.totalCount - Object.keys(data?.items || {}).length);
+                }
+                return this._getBookmarkFolderCount(state.folderId, data);
+            }
+
+            _decorateBookmarkForView(item, data) {
+                const id = this._getBookmarkId(item);
+                const folderId = data?.items?.[id] || 'unassigned';
+                return {
+                    ...item,
+                    _bookmarkId: id,
+                    _bookmarkFolderId: folderId,
+                    _bookmarkFolderName: this._getBookmarkFolderDisplayName(folderId, data),
+                    _bookmarkFolderTone: this._getBookmarkFolderTone(folderId)
+                };
+            }
+
+            _createBookmarkFolder(name) {
+                const username = this.storage.getUser();
+                const clean = this._normalizeBookmarkFolderName(name).slice(0, 24);
+                if (!clean) return { ok: false, reason: 'empty' };
+                const data = this._getBookmarkFolders(username);
+                if (data.folders.some(f => f.name.toLowerCase() === clean.toLowerCase())) {
+                    return { ok: false, reason: 'duplicate' };
+                }
+                const id = this._newBookmarkFolderId(data.folders);
+                data.folders.push({ id, name: clean, createdAt: Date.now() });
+                this._saveBookmarkFolders(username, data);
+                return { ok: true, id, name: clean };
+            }
+
+            _renameBookmarkFolder(folderId, name) {
+                const username = this.storage.getUser();
+                const clean = this._normalizeBookmarkFolderName(name).slice(0, 24);
+                if (!clean) return { ok: false, reason: 'empty' };
+                const data = this._getBookmarkFolders(username);
+                const folder = data.folders.find(f => f.id === folderId);
+                if (!folder) return { ok: false, reason: 'missing' };
+                if (data.folders.some(f => f.id !== folderId && f.name.toLowerCase() === clean.toLowerCase())) {
+                    return { ok: false, reason: 'duplicate' };
+                }
+                folder.name = clean;
+                this._saveBookmarkFolders(username, data);
+                return { ok: true, name: clean };
+            }
+
+            _deleteBookmarkFolder(folderId) {
+                const username = this.storage.getUser();
+                const data = this._getBookmarkFolders(username);
+                let affected = 0;
+                Object.entries(data.items).forEach(([bookmarkId, fid]) => {
+                    if (fid === folderId) {
+                        delete data.items[bookmarkId];
+                        affected++;
+                    }
+                });
+                data.folders = data.folders.filter(f => f.id !== folderId);
+                this._saveBookmarkFolders(username, data);
+                return affected;
+            }
+
+            _setBookmarkFolderMembership(ids, folderId) {
+                const username = this.storage.getUser();
+                const data = this._getBookmarkFolders(username);
+                const target = !folderId || folderId === 'unassigned' ? '' : String(folderId);
+                if (target && !data.folders.some(f => f.id === target)) return [];
+                const changes = [];
+                [...new Set((ids || []).map(id => String(id || '').trim()).filter(Boolean))].forEach(id => {
+                    const previous = data.items[id] || '';
+                    if (previous === target) return;
+                    if (target) data.items[id] = target;
+                    else delete data.items[id];
+                    changes.push({ id, from: previous, to: target });
+                });
+                if (changes.length) this._saveBookmarkFolders(username, data);
+                return changes;
+            }
+
+            _undoBookmarkFolderChanges(changes) {
+                if (!Array.isArray(changes) || !changes.length) return;
+                const username = this.storage.getUser();
+                const data = this._getBookmarkFolders(username);
+                changes.forEach(change => {
+                    if (change.from) data.items[change.id] = change.from;
+                    else delete data.items[change.id];
+                });
+                this._saveBookmarkFolders(username, data);
+            }
+
+            _getBookmarkContentContainer() {
+                return this.$?.activity?.querySelector('.ldsp-activity-content') || null;
             }
 
             _renderBookmarkState(container, state) {
+                if (!container) return;
                 const username = this.storage.getUser();
-                const groupData = this._getBookmarkGroups(username);
+                const data = this._getBookmarkFolders(username);
                 const loadedIds = new Set((state.allItems || []).map(item => this._getBookmarkId(item)).filter(Boolean));
-                state.selectedIds = (state.selectedIds || []).filter(id => loadedIds.has(String(id)));
-
-                const filteredItems = this._filterBookmarkItems(state, groupData);
-                const options = {
-                    groups: this._getBookmarkGroupNames(state, groupData),
-                    activeGroup: state.groupFilter || '__all__',
-                    selectMode: state.selectMode,
-                    selectedIds: state.selectedIds,
-                    selectedCount: state.selectedIds.length,
-                    groupMap: groupData.items
-                };
-
-                const search = state.search || '';
-                const batchSize = state.batchSize || 20;
+                state.selectedIds = (state.selectedIds || []).map(String).filter(id => loadedIds.has(id));
+                if (!state.selectMode) state.selectedIds = [];
+                if (!['all', 'unassigned'].includes(state.folderId) && !data.folders.some(f => f.id === state.folderId)) {
+                    state.folderId = 'all';
+                }
                 this.activityMgr.setPageState('bookmarks', state);
-                container.innerHTML = this.renderer.renderBookmarkListWithSearch(filteredItems, state.hasMore && !search, search, batchSize, state.allItems.length, options);
-                this._bindBookmarkClicks(container, state);
-                this._bindBookmarkSearchEvents(container, state);
-                this._bindBookmarkManageEvents(container, state, filteredItems, groupData);
 
-                if (state.hasMore && !search) {
-                    this._bindActivityScroll(container, 'bookmarks');
+                if (state.view !== 'list') {
+                    const counts = this._getBookmarkFolderCounts(data);
+                    const total = state.totalCount;
+                    container.innerHTML = this.renderer.renderBookmarkOverview({
+                        folders: data.folders.map(f => ({
+                            id: f.id,
+                            name: f.name,
+                            count: counts[f.id] || 0,
+                            tone: this._getBookmarkFolderTone(f.id)
+                        })),
+                        totalCount: total,
+                        unassignedCount: total == null ? null : Math.max(0, total - Object.keys(data.items).length),
+                        searchDraft: state.searchDraft || ''
+                    });
+                    this._bindBookmarkManageEvents(container);
+                    return;
+                }
+
+                const visible = this._getBookmarkVisibleItems(state, data).map(item => this._decorateBookmarkForView(item, data));
+                const isSearch = !!state.search;
+                const isCustom = data.folders.some(f => f.id === state.folderId);
+                const count = this._getBookmarkViewCount(state, data, visible.length);
+                const countText = count == null ? '—' : I18n.t('activity.folders.countBadge', { count });
+                const footerText = (!isSearch && state.totalCount != null)
+                    ? I18n.t('activity.folders.shownOf', { shown: visible.length, total: state.folderId === 'all' ? state.totalCount : count })
+                    : I18n.t('activity.folders.loaded', { count: visible.length });
+                const selectedSet = new Set(state.selectedIds);
+                const allVisibleSelected = visible.length > 0 && visible.every(item => selectedSet.has(item._bookmarkId));
+
+                container.innerHTML = this.renderer.renderBookmarkList({
+                    folderId: state.folderId,
+                    isSearch,
+                    isCustom,
+                    titleText: isSearch ? I18n.t('activity.folders.searchResults') : this._getBookmarkFolderDisplayName(state.folderId, data),
+                    countText,
+                    search: state.search,
+                    searchDraft: state.searchDraft || '',
+                    items: visible,
+                    selectedIds: state.selectedIds,
+                    selectMode: state.selectMode,
+                    hasMore: !!state.hasMore,
+                    showFolderMenu: isCustom && !isSearch,
+                    allVisibleSelected,
+                    folderTone: this._getBookmarkFolderTone(state.folderId),
+                    footerText
+                });
+                this._bindBookmarkManageEvents(container);
+            }
+
+            async _ensureBookmarkTotal(username, state) {
+                if (state.totalCount != null) return;
+                try {
+                    state.totalCount = await this.activityMgr.getBookmarkCount(username);
+                } catch (e) {
+                    Logger.warn('Failed to load bookmark count:', e);
                 }
             }
 
-            _setBookmarkSelection(state, bookmarkId, selected) {
-                const id = String(bookmarkId || '').trim();
-                if (!id) return;
-                const selectedIds = new Set((state.selectedIds || []).map(x => String(x)));
-                if (selected) selectedIds.add(id);
-                else selectedIds.delete(id);
-                state.selectedIds = [...selectedIds];
+            async _loadNextBookmarkPage(state, username) {
+                const result = await this.activityMgr.getBookmarks(state.page, username, state.search || '');
+                const existingIds = new Set((state.allItems || []).map(item => this._getBookmarkId(item)));
+                const newItems = (result.bookmarks || []).filter(item => !existingIds.has(this._getBookmarkId(item)));
+                state.allItems = [...(state.allItems || []), ...newItems];
+                state.hasMore = !!result.hasMore;
+                state.page = (Number.isFinite(Number(result.page)) ? Number(result.page) : state.page) + 1;
+                if (newItems.length === 0) state.hasMore = false;
+                this.activityMgr.setPageState('bookmarks', state);
+                return newItems.length;
             }
 
-            _assignBookmarkGroup(bookmarkIds, groupName) {
+            async _loadAllBookmarkPages(state, username) {
+                let guard = 0;
+                while (state.hasMore && guard < 80) {
+                    const added = await this._loadNextBookmarkPage(state, username);
+                    guard++;
+                    if (!added) break;
+                }
+            }
+
+            async _loadBookmarks(container) {
                 const username = this.storage.getUser();
-                const data = this._getBookmarkGroups(username);
-                const cleanGroup = String(groupName || '').trim().slice(0, 60);
-                bookmarkIds.map(id => String(id || '').trim()).filter(Boolean).forEach(id => {
-                    if (cleanGroup) data.items[id] = cleanGroup;
-                    else delete data.items[id];
+                if (!username) {
+                    container.innerHTML = this.renderer.renderActivityEmpty('🔒', I18n.t('activity.empty.loginFirst'));
+                    return;
+                }
+                const state = this._normalizeBookmarkState(this.activityMgr.getPageState('bookmarks'));
+                this.activityMgr.setPageState('bookmarks', state);
+                await this._ensureBookmarkTotal(username, state);
+
+                if (state.view === 'list') {
+                    try {
+                        if (!state.allItems.length && state.hasMore) {
+                            await this._loadNextBookmarkPage(state, username);
+                        }
+                        if (!state.search && state.folderId !== 'all' && state.hasMore) {
+                            await this._loadAllBookmarkPages(state, username);
+                        }
+                    } catch (e) {
+                        if (!state.allItems.length) throw e;
+                        this.renderer.showToast(`⚠️ ${Utils.escapeHtml(e.message || I18n.t('activity.errors.bookmarksFailed'))}`);
+                    }
+                }
+
+                this._renderBookmarkState(container, state);
+            }
+
+            async _loadMoreBookmarks(container) {
+                const username = this.storage.getUser();
+                const state = this._normalizeBookmarkState(this.activityMgr.getPageState('bookmarks'));
+                if (!username || !state.hasMore || !container) return;
+                const button = container.querySelector('.ldsp-bm-loadmore');
+                if (button) {
+                    button.disabled = true;
+                    button.textContent = I18n.t('common.ui.loadingMore');
+                }
+                try {
+                    if (!state.search && state.folderId !== 'all') await this._loadAllBookmarkPages(state, username);
+                    else await this._loadNextBookmarkPage(state, username);
+                    this._renderBookmarkState(container, state);
+                } catch (e) {
+                    this.renderer.showToast(`⚠️ ${Utils.escapeHtml(e.message || I18n.t('activity.errors.loadMoreFailed', { reason: '' }))}`);
+                    this._renderBookmarkState(container, state);
+                }
+            }
+
+            async _openBookmarkFolder(container, folderId) {
+                if (!container) return;
+                const data = this._getBookmarkFolders();
+                if (folderId !== 'all' && folderId !== 'unassigned' && !data.folders.some(f => f.id === folderId)) return;
+                const state = this._normalizeBookmarkState(this.activityMgr.getPageState('bookmarks'));
+                if (state.search) {
+                    state.page = 0;
+                    state.allItems = [];
+                    state.hasMore = true;
+                }
+                state.view = 'list';
+                state.folderId = folderId;
+                state.search = '';
+                state.searchDraft = '';
+                state.selectMode = false;
+                state.selectedIds = [];
+                this.activityMgr.setPageState('bookmarks', state);
+                container.scrollTop = 0;
+                container.innerHTML = this.renderer.renderActivityLoading();
+                await this._loadBookmarks(container);
+            }
+
+            async _goBookmarkOverview(container) {
+                if (!container) return;
+                const state = this._normalizeBookmarkState(this.activityMgr.getPageState('bookmarks'));
+                if (state.search) {
+                    state.page = 0;
+                    state.allItems = [];
+                    state.hasMore = true;
+                }
+                state.view = 'folders';
+                state.folderId = 'all';
+                state.search = '';
+                state.searchDraft = '';
+                state.selectMode = false;
+                state.selectedIds = [];
+                this.activityMgr.setPageState('bookmarks', state);
+                container.scrollTop = 0;
+                await this._loadBookmarks(container);
+            }
+
+            async _applyBookmarkSearch(container, value) {
+                if (!container) return;
+                const query = String(value || '').trim();
+                if (!query) {
+                    await this._clearBookmarkSearch(container);
+                    return;
+                }
+                const state = this._normalizeBookmarkState(this.activityMgr.getPageState('bookmarks'));
+                if (!state.search) {
+                    state.searchReturnFolder = state.view === 'list' ? state.folderId : 'all';
+                }
+                state.search = query;
+                state.searchDraft = query;
+                state.view = 'list';
+                state.folderId = 'all';
+                state.page = 0;
+                state.allItems = [];
+                state.hasMore = true;
+                state.selectMode = false;
+                state.selectedIds = [];
+                this.activityMgr.setPageState('bookmarks', state);
+                container.scrollTop = 0;
+                container.innerHTML = this.renderer.renderActivityLoading();
+                await this._loadBookmarks(container);
+            }
+
+            async _clearBookmarkSearch(container) {
+                if (!container) return;
+                const state = this._normalizeBookmarkState(this.activityMgr.getPageState('bookmarks'));
+                if (!state.search && !state.searchDraft) return;
+                const data = this._getBookmarkFolders();
+                state.search = '';
+                state.searchDraft = '';
+                state.view = 'list';
+                state.folderId = state.searchReturnFolder || 'all';
+                if (state.folderId !== 'all' && state.folderId !== 'unassigned' && !data.folders.some(f => f.id === state.folderId)) {
+                    state.folderId = 'all';
+                }
+                state.page = 0;
+                state.allItems = [];
+                state.hasMore = true;
+                state.selectMode = false;
+                state.selectedIds = [];
+                this.activityMgr.setPageState('bookmarks', state);
+                container.scrollTop = 0;
+                container.innerHTML = this.renderer.renderActivityLoading();
+                await this._loadBookmarks(container);
+            }
+
+            _bindBookmarkManageEvents(container) {
+                container.onclick = (e) => {
+                    const act = e.target.closest('[data-bm-act]');
+                    if (act) {
+                        e.preventDefault();
+                        this._handleBookmarkAction(act, e);
+                        return;
+                    }
+                    const card = e.target.closest('[data-bm-card]');
+                    if (!card) return;
+                    if (e.target.closest('a')) return;
+                    const state = this._normalizeBookmarkState(this.activityMgr.getPageState('bookmarks'));
+                    const id = card.dataset.bmCard;
+                    if (state.selectMode) {
+                        e.preventDefault();
+                        this._toggleBookmarkSelection(state, id);
+                        this.activityMgr.setPageState('bookmarks', state);
+                        this._renderBookmarkState(container, state);
+                        return;
+                    }
+                    const item = state.allItems.find(b => this._getBookmarkId(b) === id);
+                    if (item) this._openBookmarkItem(item);
+                };
+                container.oninput = (e) => {
+                    if (!e.target?.classList?.contains('ldsp-bm-search-input')) return;
+                    const state = this._normalizeBookmarkState(this.activityMgr.getPageState('bookmarks'));
+                    state.searchDraft = e.target.value;
+                    this.activityMgr.setPageState('bookmarks', state);
+                };
+                container.onkeydown = (e) => {
+                    if (e.key === 'Enter' && e.target?.classList?.contains('ldsp-bm-search-input')) {
+                        e.preventDefault();
+                        this._applyBookmarkSearch(container, e.target.value);
+                    } else if (e.key === 'Enter' && e.target?.matches?.('[data-bm-card]')) {
+                        e.preventDefault();
+                        e.target.click();
+                    }
+                };
+            }
+
+            _toggleBookmarkSelection(state, bookmarkId) {
+                const id = String(bookmarkId || '').trim();
+                if (!id) return;
+                const selected = new Set((state.selectedIds || []).map(String));
+                if (selected.has(id)) selected.delete(id);
+                else selected.add(id);
+                state.selectedIds = [...selected];
+            }
+
+            _openBookmarkItem(item) {
+                const url = this._getBookmarkAbsoluteUrl(item);
+                if (url) window.open(url, '_blank');
+            }
+
+            async _handleBookmarkAction(el) {
+                const act = el?.dataset?.bmAct;
+                if (!act) return;
+                const container = this._getBookmarkContentContainer();
+                try {
+                    let state = this._normalizeBookmarkState(this.activityMgr.getPageState('bookmarks'));
+                    if (act === 'open-folder') {
+                        await this._openBookmarkFolder(container, el.dataset.bmFolder);
+                    } else if (act === 'back') {
+                        await this._goBookmarkOverview(container);
+                    } else if (act === 'new-folder') {
+                        this._openBookmarkFolderDialog('new');
+                    } else if (act === 'folder-menu') {
+                        this._openBookmarkFolderMenu();
+                    } else if (act === 'item-menu') {
+                        this._openBookmarkItemMenu(el.dataset.bmId);
+                    } else if (act === 'move-one') {
+                        this._openBookmarkMoveSheet([el.dataset.bmId]);
+                    } else if (act === 'toggle-select') {
+                        state.selectMode = !state.selectMode;
+                        if (!state.selectMode) state.selectedIds = [];
+                        this.activityMgr.setPageState('bookmarks', state);
+                        this._renderBookmarkState(container, state);
+                    } else if (act === 'toggle-item') {
+                        this._toggleBookmarkSelection(state, el.dataset.bmId);
+                        this.activityMgr.setPageState('bookmarks', state);
+                        this._renderBookmarkState(container, state);
+                    } else if (act === 'select-all') {
+                        const data = this._getBookmarkFolders();
+                        const visible = this._getBookmarkVisibleItems(state, data);
+                        const selected = new Set(state.selectedIds);
+                        const allSelected = visible.length > 0 && visible.every(item => selected.has(this._getBookmarkId(item)));
+                        visible.forEach(item => {
+                            const id = this._getBookmarkId(item);
+                            if (allSelected) selected.delete(id);
+                            else selected.add(id);
+                        });
+                        state.selectedIds = [...selected];
+                        this.activityMgr.setPageState('bookmarks', state);
+                        this._renderBookmarkState(container, state);
+                    } else if (act === 'clear-search') {
+                        await this._clearBookmarkSearch(container);
+                    } else if (act === 'load-more') {
+                        await this._loadMoreBookmarks(container);
+                    } else if (act === 'bulk-move') {
+                        if (state.selectedIds.length) this._openBookmarkMoveSheet(state.selectedIds);
+                    } else if (act === 'bulk-cancel') {
+                        if (state.selectedIds.length) await this._deleteSelectedBookmarks(container, state);
+                    } else if (act === 'close-overlay') {
+                        this._closeBookmarkOverlay();
+                    } else if (act === 'move-dest') {
+                        await this._finishBookmarkMove(el.dataset.bmFolder);
+                    } else if (act === 'sheet-new-folder') {
+                        if (this._bookmarkOverlayState?.kind === 'move') {
+                            this._bookmarkOverlayState.newFolder = true;
+                            this._bookmarkOverlayState.prefill = this._bookmarkOverlayState.prefill || '';
+                            this._renderBookmarkOverlay();
+                        }
+                    } else if (act === 'sheet-new-from-query') {
+                        if (this._bookmarkOverlayState?.kind === 'move') {
+                            this._bookmarkOverlayState.newFolder = true;
+                            this._bookmarkOverlayState.prefill = String(this._bookmarkOverlayState.query || '').trim();
+                            this._renderBookmarkOverlay();
+                        }
+                    } else if (act === 'sheet-create-folder') {
+                        await this._submitBookmarkMoveNewFolder();
+                    } else if (act === 'item-move') {
+                        const id = this._bookmarkOverlayState?.id;
+                        this._closeBookmarkOverlay();
+                        this._openBookmarkMoveSheet([id]);
+                    } else if (act === 'item-remove') {
+                        const id = this._bookmarkOverlayState?.id;
+                        this._closeBookmarkOverlay();
+                        await this._finishBookmarkMove('unassigned', [id]);
+                    } else if (act === 'item-open') {
+                        const id = this._bookmarkOverlayState?.id;
+                        this._closeBookmarkOverlay();
+                        const item = state.allItems.find(b => this._getBookmarkId(b) === id);
+                        if (item) this._openBookmarkItem(item);
+                    } else if (act === 'item-cancel') {
+                        const id = this._bookmarkOverlayState?.id;
+                        this._closeBookmarkOverlay();
+                        await this._confirmBookmarkCancellation([id]);
+                    } else if (act === 'folder-rename') {
+                        this._openBookmarkFolderDialog('rename');
+                    } else if (act === 'folder-export') {
+                        this._openBookmarkExportSheet();
+                    } else if (act === 'folder-delete') {
+                        await this._confirmDeleteBookmarkFolder();
+                    } else if (act === 'export-format') {
+                        const format = el.dataset.bmFormat || 'md';
+                        this._closeBookmarkOverlay();
+                        this._exportBookmarkFolder(format);
+                    } else if (act === 'undo-visible') {
+                        // no-op anchor for future explicit undo triggers
+                    }
+                } catch (e) {
+                    Logger.warn('Bookmark action failed:', act, e);
+                    this.renderer.showToast(`⚠️ ${Utils.escapeHtml(e?.message || I18n.t('common.ui.error'))}`);
+                }
+            }
+
+            _overlaySnapshot() {
+                const state = this._normalizeBookmarkState(this.activityMgr.getPageState('bookmarks'));
+                const data = this._getBookmarkFolders();
+                return { state, data };
+            }
+
+            _removeBookmarkOverlay() {
+                if (this._bookmarkOverlay?.parentElement) this._bookmarkOverlay.remove();
+                this._bookmarkOverlay = null;
+            }
+
+            _closeBookmarkOverlay() {
+                this._removeBookmarkOverlay();
+                this._bookmarkOverlayState = null;
+                this._bookmarkComposing = false;
+            }
+
+            _renderBookmarkOverlay() {
+                const os = this._bookmarkOverlayState;
+                if (!os) {
+                    this._removeBookmarkOverlay();
+                    return;
+                }
+                const { state, data } = this._overlaySnapshot();
+                const counts = this._getBookmarkFolderCounts(data);
+                let html = '';
+                if (os.kind === 'move') {
+                    const ids = os.ids || [];
+                    const query = String(os.query || '').trim();
+                    const lower = query.toLowerCase();
+                    const assigned = Object.keys(data.items).length;
+                    const unassignedCount = state.totalCount == null ? null : Math.max(0, state.totalCount - assigned);
+                    const current = ids.length === 1 ? (data.items[ids[0]] || 'unassigned') : null;
+                    const destinations = [
+                        { id: 'unassigned', name: I18n.t('activity.folders.unassigned'), count: unassignedCount, tone: 'slate', icon: 'inbox', current: current === 'unassigned' },
+                        ...data.folders.map(f => ({
+                            id: f.id, name: f.name, count: counts[f.id] || 0, tone: this._getBookmarkFolderTone(f.id), icon: 'folder', current: current === f.id
+                        }))
+                    ].filter(d => !lower || d.name.toLowerCase().includes(lower));
+                    html = this.renderer.renderBookmarkMoveSheet({
+                        ids, query, newFolder: !!os.newFolder, prefill: os.prefill || '', destinations
+                    });
+                } else if (os.kind === 'item') {
+                    const item = state.allItems.find(b => this._getBookmarkId(b) === os.id);
+                    if (item) {
+                        html = this.renderer.renderBookmarkItemMenu({
+                            id: os.id,
+                            title: item.title || item.fancy_title || I18n.t('activity.titles.untitled'),
+                            inFolder: !!data.items[os.id]
+                        });
+                    }
+                } else if (os.kind === 'folder') {
+                    const folder = data.folders.find(f => f.id === state.folderId);
+                    if (folder) {
+                        html = this.renderer.renderBookmarkFolderMenu({
+                            name: folder.name, count: counts[folder.id] || 0
+                        });
+                    }
+                } else if (os.kind === 'export') {
+                    html = this.renderer.renderBookmarkExportSheet();
+                } else if (os.kind === 'dialog') {
+                    const folder = data.folders.find(f => f.id === os.folderId);
+                    html = this.renderer.renderBookmarkFolderDialog({
+                        mode: os.mode, name: os.mode === 'rename' ? (folder?.name || '') : (os.prefill || '')
+                    });
+                }
+                if (!html) {
+                    this._removeBookmarkOverlay();
+                    return;
+                }
+                this._removeBookmarkOverlay();
+                const holder = document.createElement('div');
+                holder.innerHTML = html.trim();
+                const overlay = holder.firstElementChild;
+                if (!overlay) return;
+                overlay.addEventListener('click', (e) => {
+                    const act = e.target.closest('[data-bm-act]');
+                    if (!act) return;
+                    e.preventDefault();
+                    this._handleBookmarkAction(act, e);
                 });
-                if (cleanGroup && !data.groups.includes(cleanGroup)) data.groups.push(cleanGroup);
-                this._saveBookmarkGroups(username, data);
+                overlay.addEventListener('input', (e) => this._handleBookmarkOverlayInput(e));
+                overlay.addEventListener('compositionstart', () => { this._bookmarkComposing = true; });
+                overlay.addEventListener('compositionend', (e) => {
+                    this._bookmarkComposing = false;
+                    const os = this._bookmarkOverlayState;
+                    if (os?.kind === 'move' && e.target?.classList?.contains('ldsp-bm-sheet-search-input')) {
+                        os.query = e.target.value;
+                        this._renderBookmarkOverlay();
+                    }
+                });
+                overlay.addEventListener('keydown', (e) => this._handleBookmarkOverlayKeydown(e));
+                overlay.addEventListener('submit', (e) => this._handleBookmarkOverlaySubmit(e));
+                this.$.panelBody?.appendChild(overlay);
+                this._bookmarkOverlay = overlay;
+                const focus = overlay.querySelector('[autofocus]') || overlay.querySelector('input');
+                if (focus) {
+                    try {
+                        focus.focus();
+                        if (focus.setSelectionRange) focus.setSelectionRange(focus.value.length, focus.value.length);
+                    } catch (_) {}
+                }
+            }
+
+            _handleBookmarkOverlayInput(e) {
+                const os = this._bookmarkOverlayState;
+                if (!os || e.isComposing || this._bookmarkComposing) return;
+                if (e.target?.classList?.contains('ldsp-bm-sheet-search-input') && os.kind === 'move') {
+                    os.query = e.target.value;
+                    this._renderBookmarkOverlay();
+                } else if (e.target?.classList?.contains('ldsp-bm-newfolder-input') && os.kind === 'move') {
+                    os.prefill = e.target.value;
+                } else if (e.target?.classList?.contains('ldsp-bm-dialog-input') && os.kind === 'dialog') {
+                    os.prefill = e.target.value;
+                }
+            }
+
+            _handleBookmarkOverlayKeydown(e) {
+                if (e.key === 'Escape') {
+                    e.preventDefault();
+                    this._closeBookmarkOverlay();
+                    return;
+                }
+                if (e.key === 'Enter' && e.target?.classList?.contains('ldsp-bm-newfolder-input')) {
+                    e.preventDefault();
+                    this._submitBookmarkMoveNewFolder();
+                }
+            }
+
+            _handleBookmarkOverlaySubmit(e) {
+                if (e.target?.classList?.contains('ldsp-bm-dialog')) {
+                    e.preventDefault();
+                    this._submitBookmarkFolderDialog(e.target);
+                }
+            }
+
+            _openBookmarkMoveSheet(ids) {
+                const list = [...new Set((ids || []).map(id => String(id || '').trim()).filter(Boolean))];
+                if (!list.length) return;
+                this._bookmarkOverlayState = { kind: 'move', ids: list, query: '', newFolder: false, prefill: '' };
+                this._renderBookmarkOverlay();
+            }
+
+            async _finishBookmarkMove(folderId, explicitIds = null) {
+                const os = this._bookmarkOverlayState;
+                const ids = explicitIds || (os?.kind === 'move' ? os.ids : []);
+                if (!ids || !ids.length) return;
+                const changes = this._setBookmarkFolderMembership(ids, folderId);
+                this._closeBookmarkOverlay();
+                if (!changes.length) {
+                    this.renderer.showToast(I18n.tHtml('activity.folders.alreadyInFolder', { name: this._getBookmarkFolderDisplayName(folderId, this._getBookmarkFolders()) }));
+                    return;
+                }
+                const state = this._normalizeBookmarkState(this.activityMgr.getPageState('bookmarks'));
+                state.selectMode = false;
+                state.selectedIds = [];
+                this.activityMgr.setPageState('bookmarks', state);
+                const container = this._getBookmarkContentContainer();
+                if (container) this._renderBookmarkState(container, state);
+                this._showBookmarkMoveToast(folderId, changes);
+            }
+
+            _showBookmarkMoveToast(folderId, changes) {
+                const data = this._getBookmarkFolders();
+                const name = this._getBookmarkFolderDisplayName(folderId, data);
+                const toast = this.renderer.showToast(`${I18n.t('activity.folders.movedToast', { name: Utils.escapeHtml(name) })} <button type="button" class="ldsp-bm-toast-undo">${I18n.tHtml('activity.folders.undo')}</button>`);
+                if (!toast) return;
+                toast.classList.add('ldsp-bm-toast');
+                toast.querySelector('.ldsp-bm-toast-undo')?.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    this._undoBookmarkFolderChanges(changes);
+                    const state = this._normalizeBookmarkState(this.activityMgr.getPageState('bookmarks'));
+                    const container = this._getBookmarkContentContainer();
+                    if (container) this._renderBookmarkState(container, state);
+                    toast.remove();
+                    this.renderer.showToast(I18n.t('activity.folders.moveUndone'));
+                });
+            }
+
+            async _submitBookmarkMoveNewFolder() {
+                if (this._bookmarkOverlayState?.kind !== 'move') return;
+                const os = this._bookmarkOverlayState;
+                const input = this._bookmarkOverlay?.querySelector('.ldsp-bm-newfolder-input');
+                const value = this._normalizeBookmarkFolderName(input?.value || os.prefill || '');
+                if (!value) {
+                    input?.focus();
+                    return;
+                }
+                let folderId = '';
+                const data = this._getBookmarkFolders();
+                const existing = data.folders.find(f => f.name.toLowerCase() === value.toLowerCase());
+                if (existing) folderId = existing.id;
+                else {
+                    const created = this._createBookmarkFolder(value);
+                    if (!created.ok) {
+                        input?.focus();
+                        return;
+                    }
+                    folderId = created.id;
+                }
+                const ids = os.ids;
+                os.kind = null;
+                this._closeBookmarkOverlay();
+                os.ids = ids;
+                const changes = this._setBookmarkFolderMembership(ids, folderId);
+                const state = this._normalizeBookmarkState(this.activityMgr.getPageState('bookmarks'));
+                state.selectMode = false;
+                state.selectedIds = [];
+                this.activityMgr.setPageState('bookmarks', state);
+                const container = this._getBookmarkContentContainer();
+                if (container) this._renderBookmarkState(container, state);
+                if (changes.length) this._showBookmarkMoveToast(folderId, changes);
+            }
+
+            _openBookmarkItemMenu(id) {
+                if (!id) return;
+                this._bookmarkOverlayState = { kind: 'item', id: String(id) };
+                this._renderBookmarkOverlay();
+            }
+
+            _openBookmarkFolderMenu() {
+                this._bookmarkOverlayState = { kind: 'folder' };
+                this._renderBookmarkOverlay();
+            }
+
+            _openBookmarkExportSheet() {
+                this._bookmarkOverlayState = { kind: 'export' };
+                this._renderBookmarkOverlay();
+            }
+
+            _openBookmarkFolderDialog(mode) {
+                const state = this._normalizeBookmarkState(this.activityMgr.getPageState('bookmarks'));
+                this._bookmarkOverlayState = {
+                    kind: 'dialog',
+                    mode,
+                    folderId: state.folderId,
+                    prefill: mode === 'rename' ? '' : ''
+                };
+                this._renderBookmarkOverlay();
+            }
+
+            async _submitBookmarkFolderDialog(form) {
+                const os = this._bookmarkOverlayState;
+                if (!os || os.kind !== 'dialog') return;
+                const input = form.querySelector('.ldsp-bm-dialog-input');
+                const error = form.querySelector('.ldsp-bm-dialog-error');
+                const value = this._normalizeBookmarkFolderName(input?.value || '');
+                const setError = (key) => {
+                    if (error) error.textContent = I18n.t(key);
+                    input?.focus();
+                };
+                if (!value) { setError('activity.folders.nameEmpty'); return; }
+                if (os.mode === 'new') {
+                    const created = this._createBookmarkFolder(value);
+                    if (!created.ok) { setError(created.reason === 'duplicate' ? 'activity.folders.nameExists' : 'activity.folders.nameEmpty'); return; }
+                    this._closeBookmarkOverlay();
+                    const state = this._normalizeBookmarkState(this.activityMgr.getPageState('bookmarks'));
+                    const container = this._getBookmarkContentContainer();
+                    if (container) this._renderBookmarkState(container, state);
+                    this.renderer.showToast(I18n.tHtml('activity.folders.createdToast', { name: created.name }));
+                } else {
+                    const renamed = this._renameBookmarkFolder(os.folderId, value);
+                    if (!renamed.ok) { setError(renamed.reason === 'duplicate' ? 'activity.folders.nameExists' : 'activity.folders.nameEmpty'); return; }
+                    this._closeBookmarkOverlay();
+                    const state = this._normalizeBookmarkState(this.activityMgr.getPageState('bookmarks'));
+                    const container = this._getBookmarkContentContainer();
+                    if (container) this._renderBookmarkState(container, state);
+                    this.renderer.showToast(I18n.t('activity.folders.renamedToast'));
+                }
+            }
+
+            async _confirmDeleteBookmarkFolder() {
+                const state = this._normalizeBookmarkState(this.activityMgr.getPageState('bookmarks'));
+                const data = this._getBookmarkFolders();
+                const folder = data.folders.find(f => f.id === state.folderId);
+                if (!folder) return;
+                const count = this._getBookmarkFolderCount(folder.id, data);
+                const ok = await this._confirmBookmarkAction(
+                    I18n.t('activity.folders.deleteFolderConfirm', { name: Utils.escapeHtml(folder.name), count }),
+                    {
+                        title: I18n.t('activity.folders.deleteFolderTitle'),
+                        icon: '🗑',
+                        okText: I18n.t('activity.folders.deleteFolderOk'),
+                        cancelText: I18n.t('common.dialog.cancel'),
+                        danger: true
+                    }
+                );
+                if (!ok) return;
+                this._deleteBookmarkFolder(folder.id);
+                state.view = 'folders';
+                state.folderId = 'all';
+                state.search = '';
+                state.searchDraft = '';
+                state.selectMode = false;
+                state.selectedIds = [];
+                this.activityMgr.setPageState('bookmarks', state);
+                const container = this._getBookmarkContentContainer();
+                if (container) this._renderBookmarkState(container, state);
+                this.renderer.showToast(I18n.t('activity.folders.deletedFolderToast', { name: Utils.escapeHtml(folder.name), count }));
+            }
+
+            async _deleteSelectedBookmarks(container, state) {
+                await this._confirmBookmarkCancellation(state?.selectedIds || []);
+            }
+
+            async _confirmBookmarkCancellation(ids) {
+                const list = [...new Set((ids || []).map(id => String(id || '').trim()).filter(Boolean))];
+                if (!list.length) return;
+                const ok = await this._confirmBookmarkAction(
+                    I18n.t('activity.folders.cancelConfirm', { count: list.length }),
+                    {
+                        title: I18n.t('activity.folders.cancelTitle'),
+                        icon: '🗑',
+                        okText: I18n.t('activity.folders.cancelOk'),
+                        cancelText: I18n.t('common.dialog.cancel'),
+                        danger: true
+                    }
+                );
+                if (!ok) return;
+                this.renderer.showToast(I18n.t('activity.folders.cancelling', { count: list.length }));
+                const okIds = [];
+                const failedIds = [];
+                for (const id of list) {
+                    try {
+                        await this.activityMgr.deleteBookmark(id);
+                        okIds.push(id);
+                    } catch (e) {
+                        failedIds.push(id);
+                        Logger.warn('Failed to delete bookmark:', id, e);
+                    }
+                }
+                const state = this._normalizeBookmarkState(this.activityMgr.getPageState('bookmarks'));
+                if (okIds.length) {
+                    const okSet = new Set(okIds);
+                    state.allItems = (state.allItems || []).filter(item => !okSet.has(this._getBookmarkId(item)));
+                    state.selectedIds = (state.selectedIds || []).filter(id => !okSet.has(id));
+                    state.totalCount = state.totalCount == null ? null : Math.max(0, state.totalCount - okIds.length);
+                    this.activityMgr.clearCacheEntries('bookmarks');
+                    const data = this._getBookmarkFolders();
+                    let changed = false;
+                    okIds.forEach(id => { if (data.items[id]) { delete data.items[id]; changed = true; } });
+                    if (changed) this._saveBookmarkFolders(this.storage.getUser(), data);
+                }
+                if (failedIds.length) {
+                    state.selectMode = true;
+                    state.selectedIds = failedIds;
+                } else {
+                    state.selectMode = false;
+                    state.selectedIds = [];
+                }
+                this.activityMgr.setPageState('bookmarks', state);
+                const container = this._getBookmarkContentContainer();
+                if (container) this._renderBookmarkState(container, state);
+                if (failedIds.length) {
+                    this.renderer.showToast(I18n.t('activity.folders.cancelPartial', { ok: okIds.length, failed: failedIds.length }));
+                } else if (okIds.length) {
+                    this.renderer.showToast(I18n.t('activity.folders.cancelledToast', { count: okIds.length }));
+                }
+            }
+
+            _exportBookmarkFolder(format) {
+                const state = this._normalizeBookmarkState(this.activityMgr.getPageState('bookmarks'));
+                const data = this._getBookmarkFolders();
+                const items = this._getBookmarkVisibleItems(state, data);
+                if (!items.length) {
+                    this.renderer.showToast(I18n.t('activity.bookmarks.noExportable'));
+                    return;
+                }
+                this._exportBookmarks(items, format, data);
             }
 
             _stripBookmarkHtml(html) {
@@ -17174,14 +18515,16 @@ a:hover{text-decoration:underline;}
                     : (typeof item?.category === 'string' ? item.category : (item?.category?.name || ''));
             }
 
-            _buildBookmarkExportRows(items, groupData) {
+            _buildBookmarkExportRows(items, folderData) {
                 return (items || []).map(item => {
                     const id = this._getBookmarkId(item);
+                    const folderId = folderData?.items?.[id] || '';
+                    const folder = folderData?.folders?.find(f => f.id === folderId);
                     return {
                         id,
                         title: item.title || item.fancy_title || I18n.t('activity.titles.untitled'),
                         url: this._getBookmarkAbsoluteUrl(item),
-                        group: groupData?.items?.[id] || '',
+                        group: folder?.name || '',
                         category: this._getBookmarkCategoryName(item),
                         tags: this._getBookmarkTagNames(item.tags),
                         created_at: item.created_at || '',
@@ -17207,8 +18550,8 @@ a:hover{text-decoration:underline;}
                 URL.revokeObjectURL(url);
             }
 
-            _exportBookmarks(items, format, groupData) {
-                const rows = this._buildBookmarkExportRows(items, groupData);
+            _exportBookmarks(items, format, folderData) {
+                const rows = this._buildBookmarkExportRows(items, folderData);
                 if (!rows.length) {
                     this.renderer.showToast(I18n.t('activity.bookmarks.noExportable'));
                     return;
@@ -17266,257 +18609,6 @@ a:hover{text-decoration:underline;}
                     return await LDSPDialog.confirm(message, options);
                 }
                 return window.confirm(String(message || '').replace(/<[^>]+>/g, ''));
-            }
-
-            async _deleteSelectedBookmarks(container, state) {
-                const ids = [...new Set((state.selectedIds || []).map(id => String(id)).filter(Boolean))];
-                if (!ids.length) {
-                    this.renderer.showToast(I18n.t('activity.bookmarks.selectFirst'));
-                    return;
-                }
-
-                const confirmed = await this._confirmBookmarkAction(
-                    I18n.t('activity.bookmarks.deleteConfirm', { count: ids.length }),
-                    {
-                        title: I18n.t('activity.bookmarks.deleteTitle'),
-                        icon: '🗑',
-                        okText: I18n.t('activity.bookmarks.deleteOk'),
-                        cancelText: I18n.t('common.dialog.cancel'),
-                        danger: true
-                    }
-                );
-                if (!confirmed) return;
-
-                this.renderer.showToast(I18n.t('activity.bookmarks.deleting', { count: ids.length }));
-                const failedIds = [];
-                const okIds = [];
-                for (const id of ids) {
-                    try {
-                        await this.activityMgr.deleteBookmark(id);
-                        okIds.push(id);
-                    } catch (e) {
-                        failedIds.push(id);
-                        Logger.warn('Failed to delete bookmark:', id, e);
-                    }
-                }
-
-                if (okIds.length) {
-                    const okSet = new Set(okIds);
-                    state.allItems = (state.allItems || []).filter(item => !okSet.has(this._getBookmarkId(item)));
-                    const username = this.storage.getUser();
-                    const groupData = this._getBookmarkGroups(username);
-                    okIds.forEach(id => delete groupData.items[id]);
-                    this._saveBookmarkGroups(username, groupData);
-                }
-
-                state.selectedIds = failedIds;
-                state.selectMode = failedIds.length > 0;
-                this.activityMgr.setPageState('bookmarks', state);
-                await this._loadBookmarks(container, true);
-
-                if (failedIds.length) {
-                    this.renderer.showToast(I18n.t('activity.bookmarks.deletedPartial', { ok: okIds.length, failed: failedIds.length }));
-                } else {
-                    this.renderer.showToast(I18n.t('activity.bookmarks.deletedAll', { count: okIds.length }));
-                }
-            }
-
-            _bindBookmarkManageEvents(container, state, filteredItems, groupData) {
-                const rerender = () => {
-                    this.activityMgr.setPageState('bookmarks', state);
-                    this._loadBookmarks(container, true);
-                };
-
-                container.querySelector('.ldsp-bookmark-group-select')?.addEventListener('change', (e) => {
-                    state.groupFilter = e.target.value || '__all__';
-                    state.selectedIds = [];
-                    rerender();
-                });
-
-                container.querySelector('.ldsp-bookmark-select-toggle')?.addEventListener('click', () => {
-                    state.selectMode = !state.selectMode;
-                    if (!state.selectMode) state.selectedIds = [];
-                    rerender();
-                });
-
-                container.querySelector('.ldsp-bookmark-select-visible')?.addEventListener('click', () => {
-                    const visibleIds = filteredItems.map(item => this._getBookmarkId(item)).filter(Boolean);
-                    if (!visibleIds.length) return;
-                    state.selectMode = true;
-                    const selected = new Set((state.selectedIds || []).map(id => String(id)));
-                    const allSelected = visibleIds.every(id => selected.has(id));
-                    visibleIds.forEach(id => allSelected ? selected.delete(id) : selected.add(id));
-                    state.selectedIds = [...selected];
-                    rerender();
-                });
-
-                container.querySelectorAll('.ldsp-bookmark-checkbox').forEach(input => {
-                    input.addEventListener('click', e => e.stopPropagation());
-                    input.addEventListener('change', (e) => {
-                        this._setBookmarkSelection(state, e.target.dataset.bookmarkId, e.target.checked);
-                        rerender();
-                    });
-                });
-
-                container.querySelector('.ldsp-bookmark-group-set')?.addEventListener('click', () => {
-                    if (!state.selectedIds?.length) {
-                        this.renderer.showToast(I18n.t('activity.bookmarks.selectFirst'));
-                        return;
-                    }
-                    const existing = (groupData.groups || []).slice(0, 8).join('、');
-                    const groupName = prompt(I18n.t('activity.bookmarks.groupPrompt', { existing: existing ? I18n.t('activity.bookmarks.groupExisting', { existing }) : '' }), '');
-                    if (groupName === null) return;
-                    const cleanGroup = groupName.trim().slice(0, 60);
-                    if (!cleanGroup) {
-                        this.renderer.showToast(I18n.t('activity.bookmarks.groupEmpty'));
-                        return;
-                    }
-                    this._assignBookmarkGroup(state.selectedIds, cleanGroup);
-                    state.selectedIds = [];
-                    this.renderer.showToast(I18n.t('activity.bookmarks.groupAdded', { name: Utils.escapeHtml(cleanGroup) }));
-                    rerender();
-                });
-
-                container.querySelector('.ldsp-bookmark-group-clear')?.addEventListener('click', () => {
-                    if (!state.selectedIds?.length) {
-                        this.renderer.showToast(I18n.t('activity.bookmarks.selectFirst'));
-                        return;
-                    }
-                    this._assignBookmarkGroup(state.selectedIds, '');
-                    state.selectedIds = [];
-                    this.renderer.showToast(I18n.t('activity.bookmarks.groupRemoved'));
-                    rerender();
-                });
-
-                container.querySelector('.ldsp-bookmark-delete')?.addEventListener('click', async (e) => {
-                    e.currentTarget.disabled = true;
-                    await this._deleteSelectedBookmarks(container, state);
-                });
-
-                container.querySelector('.ldsp-bookmark-export-run')?.addEventListener('click', () => {
-                    const format = container.querySelector('.ldsp-bookmark-export-select')?.value || 'md';
-                    const selected = new Set((state.selectedIds || []).map(id => String(id)));
-                    const exportItems = selected.size
-                        ? filteredItems.filter(item => selected.has(this._getBookmarkId(item)))
-                        : filteredItems;
-                    this._exportBookmarks(exportItems, format, this._getBookmarkGroups(this.storage.getUser()));
-                });
-            }
-
-            async _loadBookmarks(container, searchOnly = false, targetBatchSize = null) {
-                // 获取当前用户名
-                const username = this.storage.getUser();
-                if (!username) {
-                    container.innerHTML = this.renderer.renderActivityEmpty('🔒', I18n.t('activity.empty.loginFirst'));
-                    return;
-                }
-
-                // 获取当前分页状态
-                let state = this._normalizeBookmarkState(this.activityMgr.getPageState('bookmarks'));
-                
-                // 如果是首次加载，重置状态
-                if (!state.allItems || state.allItems.length === 0) {
-                    state = this._normalizeBookmarkState({ ...state, page: 0, allItems: [], hasMore: true });
-                }
-
-                // 使用 targetBatchSize 或 state.batchSize
-                const batchSize = targetBatchSize || state.batchSize || 20;
-                if (targetBatchSize) {
-                    state.batchSize = targetBatchSize;
-                }
-
-                // 如果只是搜索过滤，不加载新数据
-                if (!searchOnly) {
-                    try {
-                        // 需要加载更多数据：计算还需要多少条
-                        const needMore = batchSize - state.allItems.length;
-                        if (needMore > 0 && state.hasMore) {
-                            // 循环加载直到达到目标数量
-                            while (state.allItems.length < batchSize && state.hasMore) {
-                                const result = await this.activityMgr.getBookmarks(state.page, username);
-                                
-                                // 合并收藏（避免重复）
-                                const existingIds = new Set(state.allItems.map(b => this._getBookmarkId(b)));
-                                const newItems = result.bookmarks.filter(b => !existingIds.has(this._getBookmarkId(b)));
-                                state.allItems = [...state.allItems, ...newItems];
-                                state.hasMore = result.hasMore;
-                                state.page = result.page + 1;
-                                
-                                this.activityMgr.setPageState('bookmarks', state);
-                                
-                                if (newItems.length === 0) break;
-                            }
-                        }
-                    } catch (e) {
-                        if (state.allItems.length === 0) throw e;
-                        this.renderer.showToast(`⚠️ ${e.message}`);
-                    }
-                }
-
-                this._renderBookmarkState(container, state);
-            }
-
-            _bindBookmarkSearchEvents(container, state) {
-                const input = container.querySelector('.ldsp-activity-search input');
-                const clear = container.querySelector('.ldsp-activity-search-clear');
-                const batchSelect = container.querySelector('.ldsp-activity-batch-select');
-                
-                const doSearch = () => {
-                    clearTimeout(this._bookmarkSearchTimer);
-                    const nextSearch = input.value.trim();
-                    if (state.search !== nextSearch) state.selectedIds = [];
-                    state.search = nextSearch;
-                    this.activityMgr.setPageState('bookmarks', state);
-                    this._loadBookmarks(container, true);
-                };
-                
-                input?.addEventListener('input', (e) => {
-                    clear?.classList.toggle('show', !!e.target.value);
-                    clearTimeout(this._bookmarkSearchTimer);
-                    // 增加防抖时间到600ms，避免输入中断
-                    this._bookmarkSearchTimer = setTimeout(doSearch, 600);
-                });
-                
-                // 回车键立即搜索
-                input?.addEventListener('keydown', (e) => {
-                    if (e.key === 'Enter') {
-                        e.preventDefault();
-                        doSearch();
-                    }
-                });
-                
-                clear?.addEventListener('click', () => {
-                    input.value = '';
-                    clear.classList.remove('show');
-                    if (state.search) state.selectedIds = [];
-                    state.search = '';
-                    this.activityMgr.setPageState('bookmarks', state);
-                    this._loadBookmarks(container, true);
-                });
-
-                batchSelect?.addEventListener('change', async (e) => {
-                    const newBatchSize = parseInt(e.target.value, 10);
-                    state.batchSize = newBatchSize;
-                    this.activityMgr.setPageState('bookmarks', state);
-                    
-                    // 如果需要加载更多数据
-                    if (newBatchSize > state.allItems.length && state.hasMore) {
-                        // 显示加载状态
-                        const toolbar = container.querySelector('.ldsp-activity-toolbar');
-                        const list = container.querySelector('.ldsp-bookmark-list');
-                        toolbar?.classList.add('loading');
-                        batchSelect.classList.add('loading');
-                        
-                        if (list) {
-                            UI.showOverlay(list, I18n.t('activity.loading.batchOverlay', { count: newBatchSize }));
-                        }
-                        
-                        await this._loadBookmarks(container, false, newBatchSize);
-                    } else {
-                        // 数据足够，只需重新渲染
-                        await this._loadBookmarks(container, true, newBatchSize);
-                    }
-                });
             }
 
             async _loadReplies(container) {
@@ -17809,17 +18901,7 @@ a:hover{text-decoration:underline;}
                             let result, newItems;
                             const username = this.storage.getUser();
 
-                            if (type === 'bookmarks') {
-                                Object.assign(state, this._normalizeBookmarkState(state));
-                                result = await this.activityMgr.getBookmarks(state.page, username);
-                                const existingIds = new Set(state.allItems.map(b => this._getBookmarkId(b)));
-                                newItems = result.bookmarks.filter(b => !existingIds.has(this._getBookmarkId(b)));
-                                state.allItems = [...state.allItems, ...newItems];
-                                state.hasMore = result.hasMore;
-                                state.page = result.page + 1;
-                                this.activityMgr.setPageState(type, state);
-                                this._renderBookmarkState(container, state);
-                            } else if (type === 'replies') {
+                            if (type === 'replies') {
                                 state.offset += 30;
                                 result = await this.activityMgr.getReplies(state.offset, username);
                                 const existingIds = new Set(state.allItems.map(r => r.post_id));
@@ -17900,41 +18982,13 @@ a:hover{text-decoration:underline;}
                 });
             }
 
-            _bindBookmarkClicks(container, state = null) {
-                container.querySelectorAll('.ldsp-bookmark-item[data-url]').forEach(item => {
-                    item.addEventListener('click', (e) => {
-                        // 如果点击的是excerpt内的链接，不阻止默认行为
-                        if (e.target.closest('.ldsp-bookmark-excerpt a')) {
-                            return;
-                        }
-                        if (e.target.closest('.ldsp-bookmark-check,.ldsp-bookmark-checkbox')) {
-                            return;
-                        }
-                        if (state?.selectMode) {
-                            e.preventDefault();
-                            const id = item.dataset.bookmarkId;
-                            const selected = !(state.selectedIds || []).map(x => String(x)).includes(String(id));
-                            this._setBookmarkSelection(state, id, selected);
-                            this.activityMgr.setPageState('bookmarks', state);
-                            this._loadBookmarks(container, true);
-                            return;
-                        }
-                        e.preventDefault();
-                        const url = item.dataset.url;
-                        if (url && url !== '#') {
-                            window.open(url, '_blank');
-                        }
-                    });
-                });
-            }
-
             _cleanupActivityScroll(resetState = true) {
                 this._activityScroller?.destroy();
                 this._activityScroller = null;
                 if (!resetState) return;
                 // 重置分页状态
                 this.activityMgr.setPageState('read', { page: 0, allTopics: [], hasMore: true, search: '', batchSize: 20 });
-                this.activityMgr.setPageState('bookmarks', { page: 0, allItems: [], hasMore: true, search: '', batchSize: 20, groupFilter: '__all__', selectMode: false, selectedIds: [] });
+                this.activityMgr.setPageState('bookmarks', this._normalizeBookmarkState({}));
                 this.activityMgr.setPageState('replies', { offset: 0, allItems: [], hasMore: true });
                 this.activityMgr.setPageState('likes', { offset: 0, allItems: [], hasMore: true });
                 this.activityMgr.setPageState('reactions', { lastId: null, allItems: [], hasMore: true });

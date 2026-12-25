@@ -1,45 +1,45 @@
 {
-  "capturedOn": "2026-12-18",
-  "sha256": "cd02b206e1710b2eea71d3328f2a72c4198a62ec31438bc004ecaa337869fb3b",
+  "capturedOn": "2026-12-25",
+  "sha256": "d4264f1f9440246aa669e6a51e2ab19128d6216b9959819718f0e5e9f90a356e",
   "fixtureSha256": "c535b3b960a82580aac2564fc6f7a8e559b3b4b9353e91c85f743ea55bf89da4",
   "presentationRevision": "compact-380x660-incomplete-no-level-badge-settled-v1",
-  "method": "Ego Browser Chromium rendering of original source UI with synthetic signed-in fixtures; 1440x900 desktop iframe at CSS scale 2, deviceScaleFactor 1; clipped to DOM panel bounds; external requests blocked",
-  "browser": "Ego Browser Chrome/158.0.0.0",
+  "method": "Playwright Chromium rendering of original source UI with synthetic signed-in fixtures; 1440x900 desktop iframe at CSS scale 2, deviceScaleFactor 1; clipped to DOM panel bounds; external requests blocked",
+  "browser": "Chromium 156.0.8078.4",
   "platform": "darwin",
   "images": {
     "reqs": {
       "width": 760,
-      "height": 1186
+      "height": 1202
     },
     "trends": {
       "width": 760,
-      "height": 1211
+      "height": 1212
     }
   },
   "files": {
     "plugin-light-reqs.webp": {
-      "sha256": "58b960e049df18b897a355aeef163cd232b14e7cf9534a0c8990c7e02032df97",
-      "htmlSha256": "1defe4e9117516440f576c50203fac3ba57636280fb27faf912ee739b096ca0a",
+      "sha256": "3f93f816d66a74e30adaf45be5949952d643adb463017db709299d2538995dac",
+      "htmlSha256": "23d9c21b9796521aafd38ea1efb7862476fa05b62ac3808bafb21782e6f1afa7",
       "width": 760,
-      "height": 1186
+      "height": 1202
     },
     "plugin-light-trends.webp": {
-      "sha256": "7c28a4ec28b0d7012ab467c5a80fd0ed3b1c7f95ade6bae859901c8d784802a9",
-      "htmlSha256": "b10acd3717c853a314643f084290d25b539f6ac1c6fca4367c1a0bb0042d6fc5",
+      "sha256": "78db7790783e1056a83b6b5c14cc3611e3ed90dc790fa317c7890c78f9198d05",
+      "htmlSha256": "2db0b898dfb95c3e05862b58e98f783deb1f02983061074e56ed5883fb70f87e",
       "width": 760,
-      "height": 1211
+      "height": 1212
     },
     "plugin-dark-reqs.webp": {
-      "sha256": "6e55f23eeec31a89df2dca79a92ffa25aa856282cd184c8846f70b22963f5d0c",
-      "htmlSha256": "58471fd01bea4db15fe597952dcca6677faac1af326e6e7af29f3a8de0d4d373",
+      "sha256": "1b9735fada9bb812b49675b77510a5557ad3c0b4719e6602fa31d2bbc8cdb89d",
+      "htmlSha256": "502921c9ce5ce5755a4344f5ac2d420712abc67d6ec15b218128f70f5fd2a8bd",
       "width": 760,
-      "height": 1186
+      "height": 1202
     },
     "plugin-dark-trends.webp": {
-      "sha256": "0243958e7b5b1ef618a93941080ebd62910c67b57e9799c9be4ff00ddbe1a9f2",
-      "htmlSha256": "cd86492dbe420df2950a1c970dd1ef2621e0058032e319d0282a5cbdc0ae4421",
+      "sha256": "1631cd7240da72637c4a21ffc52e764b53d875b3aa7bc47b8cc5f2ab7509cf61",
+      "htmlSha256": "a642fe840baf1152d402aeca588c939bdcb1d640003ac2f0d4141f3f5d974646",
       "width": 760,
-      "height": 1211
+      "height": 1212
     }
   },
   "processing": "Settled animation frame; browser-native WebP quality 0.96. No live plugin runtime on the website."

@@ -272,5 +272,6 @@ test('embedded i18n bundle stays compact with zero external runtime dependencies
     const { rawBytes, gzipBytes } = await buildI18nSnippet();
     assert.ok(CATALOGS['zh-CN'] && CATALOGS['en-US']);
     assert.ok(rawBytes < 90_000, `Expected raw I18n bundle < 90 KB, got ${rawBytes} B`);
-    assert.ok(gzipBytes < 32_000, `Expected gzipped I18n bundle < 32 KB, got ${gzipBytes} B`);
+    // v3.9.0.16 adds the bookmark folder UI; 35 obsolete bookmark strings were removed in the same change.
+    assert.ok(gzipBytes < 35_000, `Expected gzipped I18n bundle < 35 KB, got ${gzipBytes} B`);
 });
