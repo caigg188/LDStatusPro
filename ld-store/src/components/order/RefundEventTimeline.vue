@@ -21,10 +21,10 @@
           <span v-if="index < orderedEvents.length - 1" class="refund-event__line"></span>
         </div>
 
-        <article>
+        <article :class="{ 'appeal-reply': event.action === 'refund_appeal_reply' }">
           <div class="refund-event__title-row">
             <strong>{{ getEventMeta(event).label }}</strong>
-            <span>{{ getRefundActorLabel(event) }}</span>
+            <span>{{ event.action === 'refund_appeal_reply' ? '买卖双方可见' : getRefundActorLabel(event) }}</span>
           </div>
           <p v-if="event.message">{{ event.message }}</p>
           <time :datetime="toDateTimeAttribute(event.createdAt)">{{ formatRefundDate(event.createdAt) }}</time>
@@ -211,6 +211,15 @@ function toDateTimeAttribute(value) {
   line-height: 1.65;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
+}
+
+.refund-event-timeline .appeal-reply p {
+  margin-block: 8px;
+  padding: 12px 16px;
+  border-radius: 4px 12px 12px;
+  background: color-mix(in srgb, var(--color-info) 8%, var(--bg-card));
+  color: var(--text-primary);
+  font-size: 14px;
 }
 
 .refund-event-timeline time {

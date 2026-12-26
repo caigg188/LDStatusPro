@@ -423,6 +423,8 @@ function systemMessageTypeText(type) {
     buyer_refund_exception: '退款异常通知',
     seller_refund_exception: '退款异常通知',
     refund_reconciled: '退款核对结果',
+    refund_refund_appeal_reply_buyer: '售后申诉回复',
+    refund_refund_appeal_reply_seller: '售后申诉回复',
     buyer_refund_external_dispute: 'Credit 处理通知',
     seller_refund_external_dispute: 'Credit 处理通知',
     zero_stock_auto_offline: '库存下架提醒',
