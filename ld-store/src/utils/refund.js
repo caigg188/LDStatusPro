@@ -57,6 +57,7 @@ const REFUND_EVENT_META = Object.freeze({
   proof_more: { label: '请补充凭据', tone: 'warning', icon: 'update' },
   refund_appeal: { label: '申诉待核对', tone: 'info', icon: 'update' },
   refund_appeal_reply: { label: '平台回复申诉', tone: 'info', icon: 'contact' },
+  refund_appeal_message: { label: '申诉会话', tone: 'info', icon: 'contact' },
   admin_confirmed_compensated: { label: '已另行补偿', tone: 'success', icon: 'success' },
   admin_confirmed_resume: { label:'已恢复原订单', tone:'info', icon:'update' },
   response_policy_enrolled: { label: '已通知双方退款处理时限', tone: 'info', icon: 'update' },

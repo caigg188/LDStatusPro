@@ -232,7 +232,11 @@
           </div>
 
           <div class="refund-history-area">
-            <RefundEventTimeline v-if="refund.events?.length" :events="refund.events" />
+            <AppealConversation v-if="conversation && refundState?.evidence?.replyVersion"
+              :key="String(order.orderNo) + ':' + conversation.id + ':' + role"
+              :order-no="String(order.orderNo)" :role="role" :version="refundState.evidence.replyVersion"
+              :messages="conversation.messages" @refresh="loadRefund(true)" />
+            <RefundEventTimeline v-if="refund.events?.length" :events="conversation?.history ?? refund.events" />
             <div v-else class="refund-no-events"><Clock3 :size="20" aria-hidden="true" /><p>暂无更多处理记录，当前状态以顶部展示为准。</p></div>
           </div>
         </div>
@@ -311,7 +315,7 @@
             <button v-if="canSellerReject" type="button" class="refund-btn refund-btn--outline-danger" :aria-expanded="sellerActionMode === 'reject'" :disabled="sellerSubmitting" @click="openSellerAction('reject')">
               拒绝申请
             </button>
-            <router-link v-if="refund.status === 'unknown' || (refund.status === 'failed' && !canSellerDecide)" to="/support" class="refund-btn refund-btn--primary">联系平台核对</router-link>
+            <a v-if="!conversation && (refund.status === 'unknown' || (refund.status === 'failed' && !canSellerDecide))" href="https://linux.do/u/jackyliii" target="_blank" rel="noopener noreferrer" class="refund-btn refund-btn--primary">联系平台核对</a>
           </div>
 
           <form v-if="sellerActionMode" class="refund-seller-form" @submit.prevent="submitSellerAction">
@@ -391,6 +395,20 @@ import RefundEvidenceForm from './RefundEvidenceForm.vue'
 import RefundStageTracker from '@/components/order/RefundStageTracker.vue'
 import { formatStandardDateTime } from '@/utils/format'
 import { useOrderRefund } from '@/composables/orders/useOrderRefund'
+import AppealConversation from './AppealConversation.vue'
+
+const conversation = computed(() => {
+  const id = refundState.value?.evidence?.appealId
+  if (!id || !refundState.value?.evidence?.replyVersion) return null
+  const messages = [], history = []
+  for (const event of refund.value?.events ?? []) {
+    const detail = event.detail as { appealId?: number } | undefined
+    if ((event.action === 'refund_appeal_reply' || event.action === 'refund_appeal_message') && detail?.appealId === id) {
+      messages.push(event)
+    } else history.push(event)
+  }
+  return { id, messages, history }
+})
 
 const props = withDefaults(defineProps<{
   order: Record<string, unknown>

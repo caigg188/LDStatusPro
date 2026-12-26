@@ -425,6 +425,8 @@ function systemMessageTypeText(type) {
     refund_reconciled: '退款核对结果',
     refund_refund_appeal_reply_buyer: '售后申诉回复',
     refund_refund_appeal_reply_seller: '售后申诉回复',
+    refund_refund_appeal_message_buyer: '卖家回复申诉',
+    refund_refund_appeal_message_seller: '买家回复申诉',
     buyer_refund_external_dispute: 'Credit 处理通知',
     seller_refund_external_dispute: 'Credit 处理通知',
     zero_stock_auto_offline: '库存下架提醒',

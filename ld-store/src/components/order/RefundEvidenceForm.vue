@@ -5,7 +5,7 @@
         <Link2 :size="16" />{{ options.more ? '补充处理凭据' : '已在 Credit 处理？提交凭据' }}
       </button>
       <button v-if="options.appeal" type="button" :aria-expanded="mode === 'appeal'" @click="toggle('appeal')">我要申诉</button>
-      <router-link v-else-if="status" to="/support">联系平台</router-link>
+      <a v-else-if="status && !options.replyVersion" href="https://linux.do/u/jackyliii" target="_blank" rel="noopener noreferrer">联系平台</a>
       <router-link to="/docs/refunds#credit-proof">处理指南</router-link>
     </div>
     <form v-if="mode" @submit.prevent="send">
