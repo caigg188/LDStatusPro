@@ -79,18 +79,25 @@ export function buyLabel(item) {
   return labels[state] || state
 }
 
-// 历史订单可能没有 canPay。新协议订单要求服务端明确允许支付。
-export function canPayBuyOrder(order) {
+// 买卖双方都可查看付款时限。核账、暂停或退款时不再倒计时。
+export function isBuyPaymentPending(order) {
   return (
     order?.status === 'pending' &&
-    order.myRole === 'requester' &&
-    (order.agreement ? order.canPay === true : order.canPay !== false) &&
     !order.paidAt &&
     !(Number(order.receivedAmount) > 0) &&
     !order.reversalStatus &&
     !order.receiptPending &&
     !order.paymentBlocked &&
     !order.paymentOverdue
+  )
+}
+
+// 历史订单可能没有 canPay。新协议订单要求服务端明确允许支付。
+export function canPayBuyOrder(order) {
+  return (
+    isBuyPaymentPending(order) &&
+    order.myRole === 'requester' &&
+    (order.agreement ? order.canPay === true : order.canPay !== false)
   )
 }
 

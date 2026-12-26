@@ -61,6 +61,50 @@ afterEach(() => {
   expect(requests.request).not.toHaveBeenCalled()
 })
 
+describe('求购订单的共用列表', () => {
+  function mockBuyOrders(role) {
+    requests.get.mockImplementation(async url => {
+      const result = previewResponse(url)
+      if (!url.includes('/buy-orders')) return result
+      const orders = [
+        { receiptPending: true }, { paymentBlocked: true }, { reversalStatus: 'processing', status: 'paid' }, {}
+      ].map((extra, index) => ({
+        id: index + 1, orderNo: 'LB-' + index, requestTitle: '部署应用', orderType: 'buy_request',
+        status: 'pending', myRole: role, amount: 30, payExpiredAt: Date.now() + 120000, ...extra
+      }))
+      return { success: true, data: { orders, pagination: { ...result.data.pagination, total: 4, totalPages: 1 } } }
+    })
+  }
+
+  it('求购单不展示商品件数和手动履约提示，核账和暂停的订单没有支付倒计时', async () => {
+    mockBuyOrders('requester')
+    const { wrapper } = await page(Orders, '/user/orders?tab=buy')
+    const cards = wrapper.findAll('.order-card')
+    expect(cards).toHaveLength(4)
+    expect(wrapper.find('.order-count, .order-quantity-badge, .order-manual-hint').exists()).toBe(false)
+    expect(cards[0].text()).toContain('支付待核账')
+    expect(cards[1].text()).toContain('支付暂停')
+    expect(cards[2].text()).toContain('退款处理中')
+    for (const card of cards.slice(0, 3)) {
+      expect(card.find('.order-expire-chip, .pay-btn').exists()).toBe(false)
+    }
+    expect(cards[3].get('.order-expire-chip').text()).toContain('支付剩余')
+    expect(cards[3].get('.pay-btn').text()).toBe('立即支付')
+  })
+
+  it('服务方列表对核账、暂停及退款状态使用对应标记', async () => {
+    mockBuyOrders('provider')
+    const { wrapper } = await page(Orders, '/seller/orders?source=service', { sellerMode: true })
+    for (const [text, tone] of [['支付待核账','warning'], ['支付暂停','danger'], ['退款处理中','warning']]) {
+      const badges = wrapper.findAll('.seller-status-badge').filter(badge => badge.text() === text)
+      expect(badges.length).toBeGreaterThan(0)
+      expect(badges.every(badge => badge.classes().includes('tone-' + tone))).toBe(true)
+    }
+    expect(wrapper.findAll('.seller-order-expiry').length).toBeLessThanOrEqual(1)
+    expect(wrapper.findAll('.seller-order-mobile-expiry').length).toBeLessThanOrEqual(1)
+  })
+})
+
 describe('migrated seller pages', () => {
   it('preserves coupon draft input across automatic keyboard tabs and keeps panel links valid', async () => {
     const { wrapper } = await page(CouponManage, '/seller/coupons')
