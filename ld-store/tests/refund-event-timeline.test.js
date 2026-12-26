@@ -4,6 +4,17 @@ import { mount } from '@vue/test-utils'
 import RefundEventTimeline from '../src/components/order/RefundEventTimeline.vue'
 
 describe('售后记录时间排序', () => {
+  it('把平台申诉回复完整显示为双方可见的纯文本', () => {
+    const message = '请核对原交易。\n<a href="/private">请勿重复转账</a>'
+    const wrapper = mount(RefundEventTimeline, { props: { events: [
+      { id: 6, action: 'refund_appeal_reply', actorType: 'admin', message, createdAt: '2026-10-09T00:01:00Z' }
+    ] } })
+    expect(wrapper.get('strong').text()).toBe('平台回复申诉')
+    expect(wrapper.text()).toContain('买卖双方可见')
+    expect(wrapper.get('article p').text()).toBe(message)
+    expect(wrapper.find('a').exists()).toBe(false)
+    wrapper.unmount()
+  })
   it('混合 UTC 墙钟、ISO 和秒时间戳仍按真实时间排序，同一时间按 ID 倒序', () => {
     const wrapper = mount(RefundEventTimeline, {
       props: { events: [
