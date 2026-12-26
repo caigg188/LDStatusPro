@@ -7,71 +7,78 @@
     <div v-if="loading" role="status">正在读取求购…</div>
     <div v-else-if="unavailable" role="alert" class="b-note">该求购暂时无法编辑，请返回详情核对状态</div>
     <div v-else class="b-cols">
-      <form class="b-panel b-stack" @submit.prevent="submit">
+      <form ref="editor" class="b-panel b-stack" novalidate @input="onInput" @submit.prevent="submit">
         <p v-if="reason" class="b-note">审核未通过 · {{ reason }}</p>
-        <label
-          >想找什么服务？<input
-            required
+        <BuyRequestField v-slot="field" name="title" label="想找什么服务？" :error="errors.title">
+          <input
+            v-bind="field"
             v-model.trim="form.title"
+            required
             minlength="4"
             maxlength="60"
             placeholder="例如，给开源项目画 12 枚线性图标"
-        /></label>
-        <label
-          >需求说明<textarea
-            required
+          />
+        </BuyRequestField>
+        <BuyRequestField v-slot="field" name="details" label="需求说明" :error="errors.details">
+          <textarea
+            v-bind="field"
             v-model.trim="form.details"
+            required
             rows="4"
             minlength="10"
             maxlength="2000"
             placeholder="说明使用场景、预期效果、现有材料与限制条件"
           />
-        </label>
+        </BuyRequestField>
         <div class="fields">
-          <label
-            >服务分类<select v-model="form.category">
+          <BuyRequestField v-slot="field" name="category" label="服务分类" :error="errors.category">
+            <select v-bind="field" v-model="form.category">
               <option v-for="c in categories" :key="c">{{ c }}</option>
-            </select></label
-          >
-          <label
-            >参考预算（LDC）<input
+            </select>
+          </BuyRequestField>
+          <BuyRequestField v-slot="field" name="price" label="参考预算（LDC）" :error="errors.price">
+            <input
+              v-bind="field"
+              v-model.number="form.price"
               type="number"
               inputmode="decimal"
               required
               min="0.01"
               step="0.01"
               max="99999.99"
-              v-model.number="form.price"
               placeholder="120"
-          /></label>
-          <label
-            >报价截止<select v-model="form.days">
-              <option v-if="originalDeadline > Date.now()" :value="0">保留原截止时间</option>
-              <option v-for="n in [1, 3, 7, 14, 30, 60, 90]" :key="n" :value="n">{{ n }} 天后</option>
-            </select></label
-          >
+            />
+          </BuyRequestField>
+          <BuyRequestField v-slot="field" name="days" label="报价截止" :error="errors.days">
+            <select v-bind="field" v-model="form.days">
+              <option v-if="originalDeadline" :value="0">保留原截止时间</option>
+              <option v-for="n in dayOptions" :key="n" :value="n">{{ n }} 天后</option>
+            </select>
+          </BuyRequestField>
         </div>
-        <label
-          >需要交付什么？<textarea
-            rows="2"
+        <BuyRequestField v-slot="field" name="deliverables" label="需要交付什么？" :error="errors.deliverables">
+          <textarea
+            v-bind="field"
             v-model.trim="form.deliverables"
+            rows="2"
             required
             minlength="4"
             maxlength="500"
             placeholder="12 枚 SVG 图标及可编辑的源文件"
           />
-        </label>
-        <label
-          >怎样算完成？<textarea
-            rows="2"
+        </BuyRequestField>
+        <BuyRequestField v-slot="field" name="acceptance" label="怎样算完成？" :error="errors.acceptance">
+          <textarea
+            v-bind="field"
             v-model.trim="form.acceptance"
+            rows="2"
             required
             minlength="4"
             maxlength="500"
             placeholder="统一 24px 网格，明暗两种背景下都清晰"
           />
-        </label>
-        <p v-if="error" role="alert" class="b-note">{{ error }}</p>
+        </BuyRequestField>
+        <p v-if="error" role="alert" class="form-error">{{ error }}</p>
         <div class="b-row spread">
           <small class="b-muted">{{
             editing ? '重新提交后须再次审核，原报价失效' : '公开内容请勿填写联系方式，通过人工审核后展示'
@@ -108,9 +115,11 @@
   </div>
 </template>
 <script setup>
-import { ref, reactive, onMounted } from 'vue'
+import { computed, nextTick, ref, reactive, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Save, Eye, ArrowLeft, ArrowRight, ShieldCheck } from '@lucide/vue'
+import BuyRequestField from './BuyRequestField.vue'
+import { validateBuyRequest } from './buyRequestValidation'
 import BuyArt from '@/components/buy/BuyArt.vue'
 import { categories } from '@/components/buy/presentation'
 import '@/components/buy/buy.css'
@@ -138,12 +147,31 @@ const form = reactive({
   deliverables: '',
   acceptance: ''
 })
-const originalDeadline = ref(0)
 const busy = ref(false),
   loading = ref(!!editing),
   unavailable = ref(false),
   reason = ref(''),
   error = ref('')
+const editor = ref(null)
+const dayOptions = [1, 3, 7, 14, 30, 60, 90]
+const originalDeadline = ref(0)
+const now = ref(Date.now())
+const deadline = computed(() => {
+  if (form.days === 0) return originalDeadline.value
+  return dayOptions.includes(form.days) ? now.value + form.days * 86400000 : NaN
+})
+const attempted = ref(false)
+const touched = reactive(new Set())
+const errors = computed(() => {
+  if (!attempted.value && !touched.size) return {}
+  const issues = validateBuyRequest(form, deadline.value, now.value)
+  if (attempted.value) return issues
+  return Object.fromEntries(Object.entries(issues).filter(([field]) => touched.has(field)))
+})
+function onInput(event) {
+  touched.add(event.target.name)
+  error.value = ''
+}
 function save() {
   try {
     sessionStorage.setItem(key, JSON.stringify(form))
@@ -169,8 +197,10 @@ onMounted(async () => {
       return
     }
     const r = result.data.request
-    originalDeadline.value = Number(r.deadline) || 0
-    if (originalDeadline.value > Date.now()) form.days = 0
+    if (Number(r.deadline) > Date.now()) {
+      originalDeadline.value = Number(r.deadline)
+      form.days = 0
+    }
     Object.assign(form, {
       title: r.title,
       details: r.details,
@@ -191,11 +221,20 @@ async function submit() {
     return
   }
   error.value = ''
+  now.value = Date.now()
+  attempted.value = true
+  if (Object.keys(errors.value).length) {
+    await nextTick()
+    const first = editor.value?.querySelector('[aria-invalid="true"]')
+    first?.scrollIntoView?.({ block: 'center' })
+    first?.focus({ preventScroll: true })
+    return
+  }
   busy.value = true
   emit('busy', true)
   try {
-    const { days, ...payload } = form
-    payload.deadline = days === 0 ? originalDeadline.value : Date.now() + days * 86400000
+    const { days: _days, ...payload } = form
+    payload.deadline = deadline.value
     const result = await (editing ? editBuyRequest(String(editing), payload) : createBuyRequestRequest(payload))
     if (!result.success) {
       error.value = result.error || '请检查填写的内容'
@@ -219,6 +258,21 @@ async function submit() {
 }
 </script>
 <style scoped>
+.buy-flow [aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+.buy-flow [aria-invalid='true']:focus-visible {
+  outline: 1px solid var(--color-danger);
+  outline-offset: 0;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-danger) 12%, transparent);
+}
+.buy-flow :deep(.form-error) {
+  margin: 8px 0 0;
+  color: var(--color-danger);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+}
 .fields {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -236,7 +290,7 @@ async function submit() {
   .fields {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .fields label:first-child {
+  .fields > :first-child {
     grid-column: 1/-1;
   }
 }
