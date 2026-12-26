@@ -3,7 +3,7 @@
     class="category-filter"
     :tabs="tabs"
     :model-value="selectedValue"
-    aria-label="物品分类"
+    :aria-label="ariaLabel"
     @activate="selectCategory"
   />
 </template>
@@ -13,6 +13,7 @@ import { computed } from 'vue'
 import LiquidTabs from '@/components/common/LiquidTabs.vue'
 
 const props = defineProps({
+  ariaLabel: { type: String, default: '物品分类' },
   categories: { type: Array, default: () => [] },
   currentCategory: { type: [String, Number], default: '' }
 })

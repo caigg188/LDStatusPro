@@ -14,3 +14,9 @@ export function normalizePriceFilterRange(priceMin, priceMax) {
   }
   return { priceMin: normalizedMin, priceMax: normalizedMax }
 }
+
+// Both marketplaces consume the server's viewer-specific ordering and icons.
+export function marketCategoriesFor(categories) {
+  if (!Array.isArray(categories)) return []
+  return categories.filter(item => item?.name && !['小店', '友情小店'].includes(item.name))
+}

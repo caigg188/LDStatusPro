@@ -15,6 +15,8 @@ vi.mock('@/services/shop/buyRequestService', () => ({
   fetchBuyRequestDetailRequest: vi.fn()
 }))
 
+const { fetchCategories } = vi.hoisted(() => ({ fetchCategories: vi.fn() }))
+vi.mock('@/stores/catalog', () => ({ useCatalogStore: () => ({ fetchCategories }) }))
 const valid = {
   title: '新求购测试功能',
   details: '需要在一台新服务器上部署博客并开启自动备份',
@@ -28,6 +30,10 @@ let wrapper
 const input = (name) => wrapper.get(`[name="${name}"]`)
 const invalid = () => wrapper.findAll('[aria-invalid="true"]').map((el) => el.attributes('name'))
 async function open() {
+  fetchCategories.mockResolvedValue({ success: true, data: { categories: [
+    { id: 33, name: '部署运维', icon: '🖥️' }, { id: 18, name: '域名' },
+    { id: 11, name: '小店' }, { id: 12, name: '友情小店' }
+  ] } })
   wrapper = mount(BuyRequestEditorForm, { attachTo: document.body, global: { stubs: { RouterLink: true } } })
   await flushPromises()
 }
@@ -109,10 +115,24 @@ describe('发布求购的逐项校验', () => {
     await submit()
     expect(createBuyRequestRequest).toHaveBeenCalledOnce()
     const payload = createBuyRequestRequest.mock.calls[0][0]
-    expect(payload).toMatchObject({ price: 1000, category: '部署运维', details: valid.details })
+    expect(payload).toMatchObject({ price: 1000, categoryId: 33, category: '部署运维', details: valid.details })
     expect(payload).not.toHaveProperty('days')
     expect(payload.deadline).toBeGreaterThanOrEqual(start + 30 * 86400000)
     expect(push).toHaveBeenCalledWith('/user/buy-requests')
+  })
+
+  it('按后台顺序展示可见分类，失败可重试，旧草稿用 ID 恢复改名的分类', async () => {
+    fetchCategories.mockResolvedValueOnce({ success: false })
+    sessionStorage.setItem('buy-service-draft:linux.do:8', JSON.stringify({ ...valid, category: '旧域名', categoryId: 18 }))
+    await open()
+    expect(input('category').element.disabled).toBe(true)
+    expect(wrapper.get('button[type="submit"]').element.disabled).toBe(true)
+    await wrapper.get('[role="alert"] button').trigger('click')
+    await flushPromises()
+    expect(fetchCategories).toHaveBeenLastCalledWith(true)
+    expect(input('category').findAll('option').map(o => o.element.value)).toEqual(['部署运维', '域名'])
+    expect(input('category').element.value).toBe('域名')
+    expect(wrapper.get('button[type="submit"]').element.disabled).toBe(false)
   })
 
   it('首次打开不报错，允许保存不完整的草稿，提交后一次性提示全部缺项', async () => {
@@ -163,7 +183,7 @@ describe('发布求购的逐项校验', () => {
   it('旧草稿的分类或期限已失效时提示重选，保留其他内容', async () => {
     sessionStorage.setItem('buy-service-draft:linux.do:8', JSON.stringify({ ...valid, category: '失效分类', days: 120 }))
     await open()
-    expect(invalid()).toEqual([])
+    expect(invalid()).toEqual(['category'])
     await submit()
     expect(invalid()).toEqual(['category', 'days'])
     expect(input('details').element.value).toBe(valid.details)

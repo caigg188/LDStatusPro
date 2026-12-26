@@ -197,7 +197,9 @@ describe('publish integration', () => {
   })
   it('does not request normal rules in the buy-request flow', async () => {
     writeProductPublishDraft(m.user.currentUser, { productType: 'normal', name: '普通草稿' })
-    const w = await page({ initialMode: 'buy', lockedMode: true })
+    const w = await page({ initialMode: 'buy', lockedMode: true, guide: true })
+    expect(document.querySelector('.guide-modal-overlay')).toBeNull()
+    expect(m.merchant).not.toHaveBeenCalled()
     expect(w.find('[role="radiogroup"]').exists()).toBe(false); expect(m.policy).not.toHaveBeenCalled()
   })
 })

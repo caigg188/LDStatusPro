@@ -14,6 +14,18 @@ beforeEach(() => {
 })
 afterEach(() => { wrapper.unmount(); trigger.remove() })
 
+it('keeps a long agreement keyboard-scrollable without auto-focusing payment confirmation', async () => {
+  const result = store.confirm('服务范围\n长说明\n\n验收标准\n按约交付', { confirmText: '确认下单' })
+  await flushPromises()
+  const content = document.getElementById('app-dialog-content')
+  const cancel = document.querySelector('.dialog-btn-cancel')
+  expect(document.activeElement).toBe(cancel)
+  expect(content.tabIndex).toBe(0)
+  content.focus()
+  content.dispatchEvent(new document.defaultView.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+  expect(await result).toBe(false)
+})
+
 it('names the dialog, focuses the safe action, traps Tab, and restores focus on Escape', async () => {
   const result = store.confirm('取消后释放名额', { title: '取消待支付订单', cancelText: '保留订单', confirmText: '确认取消', danger: true })
   await flushPromises()

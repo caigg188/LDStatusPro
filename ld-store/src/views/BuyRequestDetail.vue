@@ -8,7 +8,7 @@
     <template v-else>
       <div class="b-row spread request-head">
         <div class="request-name">
-          <BuyArt :category="requestData.category || '其他'" width="44" height="44" />
+          <BuyArt :category="requestData.category || '其他'" :symbol="requestData.categoryIcon" width="44" height="44" />
           <h1>{{ requestData.title }}</h1>
         </div>
         <div class="b-row">
@@ -177,7 +177,7 @@
                 aria-label="私聊消息"
                 aria-describedby="chat-safety"
                 :aria-invalid="warning ? 'true' : undefined"
-                placeholder="输入消息，商量服务细节…"
+                placeholder="输入消息…"
               />
               <button class="b-btn primary" :disabled="sendingMessage || !messageInput.trim() || !!warning">
                 <Send :size="16" />发送
@@ -737,10 +737,14 @@ async function createPaymentOrder(quote) {
   const id = activeSessionId.value
   const price = quote ? quote.cents / 100 : requestData.value.budgetPrice
   const text = quote
-    ? `选定 ${activeSession.value.counterpartyPublicUsername}，按 ${price} LDC 创建订单。付款后仅此服务方履约。${quote.days} 天内交付 ${quote.scope}，验收标准为 ${quote.acceptance}。`
+    ? [
+        `成交金额  ${price} LDC\n服务方  ${activeSession.value.counterpartyPublicUsername}\n付款后仅此服务方履约，${quote.days} 天内交付。`,
+        `服务范围\n${quote.scope}`,
+        `验收标准\n${quote.acceptance}`
+      ].join('\n\n')
     : `该历史求购按预算 ${price} LDC 下单，付款后沿用原订单流程。`
   if (
-    !(await dialog.confirm(text, { title: '核对成交内容' })) ||
+    !(await dialog.confirm(text, { title: '核对成交内容', confirmText: '确认下单' })) ||
     id !== activeSessionId.value ||
     !canNegotiate(requestData.value, activeSession.value) ||
     requestData.value.reserved ||
@@ -879,6 +883,7 @@ watch(
 }
 .expand,
 .collapse {
+  white-space: nowrap;
   color: var(--accent);
   font-weight: 600;
 }
@@ -1056,6 +1061,27 @@ watch(
 .history:focus-visible {
   outline-offset: -3px;
 }
+@media (max-width: 767px) {
+  .summary .b-cols {
+    margin: 8px 0;
+  }
+  .summary .b-stack {
+    gap: 6px;
+  }
+  .summary .b-text {
+    margin: 0 0 6px;
+  }
+  .summary aside.b-stack {
+    flex-flow: row wrap;
+    gap: 10px;
+  }
+  .summary aside p {
+    flex-basis: 100%;
+  }
+  .summary aside .b-btn {
+    flex: 1 0 auto;
+  }
+}
 @media (max-width: 1023px) {
   .room {
     grid-template-columns: minmax(0, 1fr);
@@ -1066,6 +1092,9 @@ watch(
   }
   .summary summary {
     font-size: 13px;
+  }
+  .summary summary span {
+    margin-inline: 2px;
   }
   .request-head .b-row {
     margin-left: 0;

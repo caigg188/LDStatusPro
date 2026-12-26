@@ -40,8 +40,9 @@
         </BuyRequestField>
         <div class="fields">
           <BuyRequestField v-slot="field" name="category" label="服务分类" :error="errors.category">
-            <select v-bind="field" v-model="form.category">
-              <option v-for="c in categories" :key="c">{{ c }}</option>
+            <select v-bind="field" v-model="form.category" :disabled="!categories.length">
+              <option v-if="!form.category" disabled value="">{{ loadingCategories ? '正在加载…' : '请选择分类' }}</option>
+              <option v-for="c in categories" :key="c.id" :value="c.name">{{ c.icon }} {{ c.name }}</option>
             </select>
           </BuyRequestField>
           <BuyRequestField v-slot="field" name="price" label="参考预算（LDC）" :error="errors.price">
@@ -63,6 +64,10 @@
               <option v-for="n in dayOptions" :key="n" :value="n">{{ n }} 天后</option>
             </select>
           </BuyRequestField>
+        </div>
+        <div v-if="!loadingCategories && !categories.length" class="b-row" role="alert">
+          <span class="form-error">暂无可用分类，请重新加载后再提交</span>
+          <button type="button" class="b-btn" @click="loadCategories(true)">重新加载分类</button>
         </div>
         <BuyRequestField
           v-slot="field"
@@ -122,7 +127,7 @@
           <h3><Eye :size="17" />广场预览</h3>
           <div class="previewContents">
             <div class="precat">
-              <BuyArt :category="form.category" width="40" height="40" /><b>{{ form.category }}</b
+              <BuyArt :category="form.category || '其他'" :symbol="selectedCategory?.icon" width="40" height="40" /><b>{{ form.category || '待选分类' }}</b
               ><span><Clock3 :size="14" />{{ form.days ? form.days + ' 天后截止' : '原截止时间' }}</span>
             </div>
             <h3>{{ form.title || '你的求购标题' }}</h3>
@@ -184,7 +189,9 @@ import {
 import BuyRequestField from './BuyRequestField.vue'
 import { validateBuyRequest } from './buyRequestValidation'
 import BuyArt from '@/components/buy/BuyArt.vue'
-import { categories, chatWarning } from '@/components/buy/presentation'
+import { useCatalogStore } from '@/stores/catalog'
+import { marketCategoriesFor } from '@/utils/catalogFilters'
+import { chatWarning } from '@/components/buy/presentation'
 import '@/components/buy/buy.css'
 import { useToast } from '@/composables/useToast'
 import { useUserStore } from '@/stores/user'
@@ -204,12 +211,17 @@ const key = 'buy-service-draft:' + account()
 const form = reactive({
   title: '',
   details: '',
-  category: categories[0],
+  category: '',
   price: '',
   days: 7,
   deliverables: '',
   acceptance: ''
 })
+const catalog = useCatalogStore()
+const categories = ref([])
+const loadingCategories = ref(true)
+const selectedCategory = computed(() => categories.value.find(c => c.name === form.category))
+let restoredCategoryId
 const busy = ref(false),
   loading = ref(!!editing),
   unavailable = ref(false),
@@ -239,7 +251,7 @@ const requiredItems = computed(() =>
   Object.keys(fieldNames).filter((key) => !['category', 'days'].includes(key) || issues.value[key])
 )
 const issues = computed(() => {
-  const validation = validateBuyRequest(form, deadline.value, now.value)
+  const validation = validateBuyRequest(form, deadline.value, now.value, categories.value)
   for (const key of ['title', 'details', 'deliverables', 'acceptance']) {
     if (!validation[key]) {
       const warning = chatWarning(form[key])
@@ -249,7 +261,7 @@ const issues = computed(() => {
   return validation
 })
 const missing = computed(() => Object.keys(fieldNames).filter((key) => issues.value[key]))
-const ready = computed(() => missing.value.length === 0)
+const ready = computed(() => !loadingCategories.value && missing.value.length === 0)
 const completed = computed(() => requiredItems.value.filter((key) => !issues.value[key]).length)
 const nextField = computed(() => missing.value[0])
 
@@ -285,20 +297,52 @@ function onInput(event) {
 }
 function save() {
   try {
-    sessionStorage.setItem(key, JSON.stringify(form))
+    sessionStorage.setItem(key, JSON.stringify({ ...form, categoryId: selectedCategory.value?.id }))
     toast.success('已保存在当前浏览器标签页')
   } catch {
     toast.error('浏览器无法保存草稿')
+  }
+}
+let categoryLoad = 0
+watch(() => user.trustLevel, () => {
+  if (loading.value) return
+  restoredCategoryId = selectedCategory.value?.id
+  categories.value = []
+  loadCategories(true)
+})
+async function loadCategories(force = false) {
+  const load = ++categoryLoad
+  loadingCategories.value = true
+  try {
+    const result = await catalog.fetchCategories(force)
+    if (load !== categoryLoad) return
+    categories.value = result.success ? marketCategoriesFor(result.data.categories) : []
+    if (!categories.value.length) return
+    const previous = restoredCategoryId != null
+      ? categories.value.find(c => String(c.id) === String(restoredCategoryId))
+      : selectedCategory.value
+    const reselect = !!(restoredCategoryId != null || form.category) && !previous
+    form.category = reselect ? '' : (previous || categories.value[0]).name
+    if (reselect) touched.add('category')
+    restoredCategoryId = undefined
+  } finally {
+    if (load === categoryLoad) loadingCategories.value = false
   }
 }
 onMounted(async () => {
   if (!editing) {
     try {
       const cached = JSON.parse(sessionStorage.getItem(key) || 'null')
-      if (cached) Object.assign(form, cached)
+      if (cached) {
+        restoredCategoryId = cached.categoryId
+        for (const field of Object.keys(fieldNames)) {
+          if (Object.hasOwn(cached, field)) form[field] = cached[field]
+        }
+      }
     } catch {
       /* no draft */
     }
+    await loadCategories()
     return
   }
   try {
@@ -320,7 +364,9 @@ onMounted(async () => {
       deliverables: r.deliverables || '',
       acceptance: r.acceptance || ''
     })
+    restoredCategoryId = r.categoryId
     reason.value = r.reviewReason
+    await loadCategories()
   } finally {
     loading.value = false
   }
@@ -343,12 +389,18 @@ async function submit() {
   emit('busy', true)
   try {
     const { days: _days, ...payload } = form
+    payload.categoryId = selectedCategory.value.id
     payload.deadline = deadline.value
     const result = await (editing
       ? editBuyRequest(String(editing), payload)
       : createBuyRequestRequest(payload))
     if (!result.success) {
       error.value = result.error || '请检查填写的内容'
+      if (error.value.includes('分类')) {
+        restoredCategoryId = payload.categoryId
+        await loadCategories(true)
+        jumpTo('category')
+      }
       return
     }
     if (!editing) {

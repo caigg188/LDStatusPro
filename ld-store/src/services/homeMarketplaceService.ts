@@ -51,7 +51,7 @@ export async function fetchMarketplaceBuyRequests({ page, pageSize, status = '',
   if (status) params.set('status', status)
   if (search.trim()) params.set('search', search.trim())
   return validateApiResult(
-    await api.get(`/api/shop/buy-requests?${params.toString()}`, { auth: 'none', signal }),
+    await api.get(`/api/shop/buy-requests?${params.toString()}`, { auth: 'optional', signal }),
     MarketplaceBuyRequestsResponseSchema,
     { endpoint: '/api/shop/buy-requests', schemaName: 'MarketplaceBuyRequestsResponse' }
   )
