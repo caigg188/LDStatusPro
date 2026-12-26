@@ -132,9 +132,9 @@ export async function sendBuySessionMessageRequest(sessionId: string | number, c
   ), '发送失败，请稍后重试')
 }
 
-export async function createBuySessionPaymentRequest(sessionId: string | number) {
+export async function createBuySessionPaymentRequest(sessionId: string | number, version?: string) {
   return withServiceFailure(async () => validateServiceResult(
-    await api.post(`/api/shop/buy-sessions/${sessionId}/payment`, {}, { auth: 'required' }),
+    await api.post(`/api/shop/buy-sessions/${sessionId}/payment`, version ? { version } : {}, { auth: 'required' }),
     BuySessionMutationResponseSchema,
     '/api/shop/buy-sessions/:id/payment',
     'BuySessionMutationResponse'
@@ -148,4 +148,25 @@ export async function closeBuySessionRequest(sessionId: string | number) {
     '/api/shop/buy-sessions/:id/close',
     'BuySessionMutationResponse'
   ), '关闭会话失败，请稍后重试')
+}
+
+export async function submitBuyOffer(id: string, payload: Record<string, JsonValue>) {
+  return withServiceFailure(async () => validateServiceResult(
+    await api.post(`/api/shop/buy-sessions/${encodeURIComponent(id)}/offers`, payload, { auth: 'required' }),
+    BuyMessageCreatedResponseSchema, '/api/shop/buy-sessions/:id/offers', 'BuyMessageCreatedResponse'
+  ), '报价发送失败')
+}
+
+export async function editBuyRequest(id: string, payload: Record<string, JsonValue>) {
+  return withServiceFailure(async () => validateServiceResult(
+    await api.put(`/api/shop/buy-requests/${encodeURIComponent(id)}`, payload, { auth: 'required' }),
+    BuyRequestMutationResponseSchema, '/api/shop/buy-requests/:id', 'BuyRequestMutationResponse'
+  ), '提交审核失败')
+}
+
+export async function changeBuyService(orderNo:string, action:string, revision:string, note:string) {
+  return withServiceFailure(async () => validateServiceResult(
+    await api.post(`/api/shop/buy-orders/${encodeURIComponent(orderNo)}/service`, {action,revision,note}, {auth:'required'}),
+    CommerceActionResponseSchema,'/api/shop/buy-orders/:orderNo/service','CommerceActionResponse'
+  ), '订单操作失败')
 }

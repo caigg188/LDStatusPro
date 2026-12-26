@@ -353,6 +353,7 @@ export const ShopMutationResponseSchema = looseObject({
 })
 
 export const BuyRequestStatusSchema = union([
+  literal('rejected'),
   literal('pending_review'),
   literal('open'),
   literal('negotiating'),

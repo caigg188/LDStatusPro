@@ -237,7 +237,7 @@
 
             <div class="identity-row">
               <span>对方公开账号：{{ item.counterpartyPublicUsername || '-' }}</span>
-              <span>密码：{{ item.counterpartyPublicPassword || '-' }}</span>
+              <span v-if="item.offer">{{ item.offer.role === 'provider' ? '最新报价' : '买家还价' }} {{ formatPrice(item.offer.cents / 100) }} LDC</span>
             </div>
 
             <ExpandableText
@@ -390,6 +390,7 @@ function roleText(role) {
 function requestStatusText(status) {
   const map = {
     pending_review: '待审核',
+    rejected: '审核未通过',
     open: '开放中',
     negotiating: '洽谈中',
     matched: '已匹配',
@@ -440,7 +441,7 @@ function systemMessageTypeText(type) {
 
 function isDealCompleted(session) {
   const paymentStatus = String(session?.paymentOrderStatus || '')
-  if (paymentStatus === 'completed') return true
+  if (paymentStatus === 'completed' || paymentStatus === 'paid') return true
   return Number(session?.contactUnlockedAt || 0) > 0
 }
 

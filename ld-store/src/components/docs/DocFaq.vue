@@ -110,8 +110,8 @@
     <h2 id="requests-and-images">求购与图床</h2>
     <div class="faq-list">
       <details>
-        <summary>求购支付后没有看到联系入口</summary>
-        <div><p>回到求购订单详情刷新，确认订单已从等待支付更新。不要在状态未确认时重复创建订单；持续异常时提供求购订单号反馈。</p></div>
+        <summary>求购支付后如何交付</summary>
+        <div><p>新求购全程在士多内沟通。确认付款后，服务方在订单页提交交付，买家可验收、请求修改或申请全额退款。历史订单原有的联系入口仍可使用。</p></div>
       </details>
       <details>
         <summary>图床链接在物品页不显示</summary>

@@ -104,7 +104,7 @@ export const HELP_ARTICLES = Object.freeze([
     id: 'buy-request',
     group: 'buyer',
     title: '发布求购与洽谈',
-    summary: '发布需求、保护身份、在线洽谈、支付并在完成后联系服务方。',
+    summary: '发布求购、人工审核、站内议价、Credit 支付、交付验收与退款。',
     audience: ['求购方', '服务方'],
     keywords: ['求购', '洽谈', '服务方', '求购订单', '公开身份', '联系方式', '调价', '消息'],
     icon: 'MessagesSquare',

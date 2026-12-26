@@ -102,7 +102,7 @@
       </Transition>
     </Teleport>
 
-    <div class="page-container">
+    <div class="page-container" :class="{ 'buy-width': publishMode === 'buy' }">
       <div v-if="publishMode !== 'product' || !lockedMode" class="page-header">
         <h1 class="page-title">{{ publishMode === 'product' ? '发布物品' : '发布求购' }}</h1>
       </div>
@@ -1320,6 +1320,8 @@ onBeforeUnmount(() => {
   margin: 0 auto;
   padding: var(--page-gutter) var(--page-gutter) var(--page-end);
 }
+
+.page-container.buy-width { max-width: 1080px; }
 
 .page-header {
   margin-bottom: var(--space-4);
