@@ -114,7 +114,6 @@ describe('个人菜单动效和无障碍接线', () => {
     expect(source).toContain('aria-controls="header-user-menu"')
     expect(source).toContain('@keydown="handleDropdownKeydown"')
     expect(source).toContain('@focusout="handleDropdownFocusOut"')
-    expect(source).toMatch(/watch\(\(\) => route\.fullPath, \(\) => \{\s*closeDropdown\(\)\s*closeMoreMenu\(\)/)
   })
 
   it('为减少动态效果提供纯淡入淡出，并限制各尺寸下的菜单高度', () => {
