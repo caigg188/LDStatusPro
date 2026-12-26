@@ -39,6 +39,24 @@
   --action-danger-hover: #8f1d14;
   --action-danger-text: #ffffff;
 
+  /* 求购 · 薄荷主操作与杏桃提示，沿用商城的画布与危险色。 */
+  --buy-primary: #62d5b0;
+  --buy-primary-hover: #4bcba1;
+  --buy-on-primary: #123f36;
+  --buy-emphasis: #146952;
+  --buy-heading: #194c40;
+  --buy-focus: #21866e;
+  --buy-surface: #e2f8ef;
+  --buy-edge: #a6e0c9;
+  --buy-border: #dee6e2;
+  --buy-muted: #5e6d68;
+  --buy-banner: linear-gradient(111deg, #e1f8ee 14%, #eff9de 57%, #d9f5ea 98%);
+  --buy-peach: #ff9970;
+  --buy-notice: #a34221;
+  --buy-notice-surface: #ffede2;
+  --buy-disabled: #e9ecee;
+  --buy-on-disabled: #596570;
+
   /* Status */
   --status-success: #16733b;
   --status-success-surface: #e6f5eb;
@@ -234,6 +252,20 @@
 }
 
 html.dark {
+  --buy-primary-hover: #87e4c5;
+  --buy-emphasis: #9de6c9;
+  --buy-heading: #ddfff1;
+  --buy-focus: #80dabc;
+  --buy-surface: #203d34;
+  --buy-edge: #467963;
+  --buy-border: #394842;
+  --buy-muted: #adbbb6;
+  --buy-banner: linear-gradient(112deg, #1f3833, #253e34 55%, #21443c);
+  --buy-notice: #ffbc98;
+  --buy-notice-surface: #493127;
+  --buy-disabled: #393f43;
+  --buy-on-disabled: #c1cbd1;
+
   --surface-canvas: #121212;
   --surface-card: #1e1e1e;
   --surface-elevated: #242424;

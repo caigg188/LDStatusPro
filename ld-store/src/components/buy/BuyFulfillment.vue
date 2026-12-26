@@ -1,16 +1,24 @@
 <template>
   <div class="buy-flow b-stack">
-    <div class="b-panel b-stack">
+    <div class="b-panel b-stack progress">
       <div class="b-row spread">
         <h1>{{ order.agreement.title }}</h1>
-        <span class="b-tag">{{ buyLabel(order) }}</span>
+        <span class="b-tag" :data-tone="buyTone(order)">{{ buyLabel(order) }}</span>
       </div>
       <div class="b-muted">求购订单 {{ order.orderNo }} · {{ buyer ? '我是买家' : '我是服务方' }}</div>
-      <ol>
+      <ol
+        v-if="
+          !order.reversalStatus &&
+          !['expired', 'cancelled'].includes(order.status) &&
+          !['disputed', 'refund_requested'].includes(order.serviceStage)
+        "
+        aria-label="订单进度"
+      >
         <li
           v-for="(name, i) in ['选定', '支付', '履约', '验收', '完成']"
           :key="name"
-          :class="{ passed: i <= step }"
+          :class="{ passed: i < step }"
+          :aria-current="i === step ? 'step' : undefined"
         >
           {{ name }}
         </li>
@@ -22,27 +30,49 @@
         <p v-if="order.delivery" class="b-note b-text">
           {{ order.delivery }}<br /><small>{{ date(order.deliveredAt) }}</small>
         </p>
-        <p v-else-if="order.status === 'paid'">
+        <p
+          v-else-if="
+            order.status === 'paid' &&
+            !order.reversalStatus &&
+            !['disputed', 'refund_requested'].includes(order.serviceStage)
+          "
+        >
           约定交付时间为 {{ date(order.paidAt + order.agreement.days * 86400000) }}
         </p>
-        <p v-else-if="order.receiptPending || order.paymentOverdue" role="status">
+        <p
+          v-else-if="order.receiptPending || order.paymentOverdue"
+          role="status"
+          class="b-note"
+          data-tone="notice"
+        >
           支付结果待核实，请勿重复付款。可刷新状态或联系平台核账。
         </p>
-        <p v-else-if="order.paymentBlocked" role="status">这条求购还有其他在途订单，当前支付已暂停。</p>
-        <p v-else-if="order.status === 'pending'">
+        <p v-else-if="order.paymentBlocked" role="status" class="b-note" data-tone="notice">
+          这条求购还有其他在途订单，当前支付已暂停。
+        </p>
+        <p
+          v-else-if="order.status === 'pending' && buyer && !order.reversalStatus && !canPay && !maintenance"
+          class="b-note"
+          data-tone="notice"
+        >
+          当前无法付款，请先刷新支付状态。
+        </p>
+        <p v-else-if="order.status === 'pending' && !order.reversalStatus && !maintenance">
           {{
             buyer
               ? '请在 ' + date(order.payExpiredAt) + ' 前完成支付。已扣款请先刷新状态，切勿重复付款。'
               : '请等待买家付款后再开始服务。'
           }}
         </p>
-        <p v-if="order.refundReason" class="b-note">退款原因 · {{ order.refundReason }}</p>
-        <p v-if="order.decisionNote" class="b-note">处理说明 · {{ order.decisionNote }}</p>
-        <p v-if="order.reversalStatus" role="status">
+        <p v-if="order.refundReason" class="b-note" data-tone="notice">退款原因 · {{ order.refundReason }}</p>
+        <p v-if="order.decisionNote" class="b-note" data-tone="notice">处理说明 · {{ order.decisionNote }}</p>
+        <p v-if="order.reversalStatus" role="status" class="b-note" :data-tone="buyTone(order)">
           原路退款 · {{ buyLabel(order) }}。如金额状态存疑，请联系平台核账。
         </p>
-        <p v-if="order.serviceStage === 'refund_requested' && buyer">等待服务方或管理员处理，退款期间暂停验收。</p>
-        <form v-if="action" @submit.prevent="submit" class="b-stack">
+        <p v-if="order.serviceStage === 'refund_requested' && buyer">
+          等待服务方或管理员处理，退款期间暂停验收。
+        </p>
+        <form v-if="action && actions[action]" @submit.prevent="submit" class="b-stack">
           <label
             >{{ actions[action]
             }}<textarea
@@ -52,32 +82,43 @@
               minlength="4"
               maxlength="500"
               rows="4"
-              placeholder="请在站内填写详细说明，不要发送外部联系方式"
+              placeholder="至少 4 个字，请勿填写站外联系方式"
             />
           </label>
-          <p v-if="['refund', 'agree'].includes(action)">退款按原支付金额 {{ order.amount }} LDC 全额处理。</p>
-          <p v-if="action === 'accept'">请确认服务符合约定。验收后订单完成，站内退款申请入口将关闭。</p>
+          <p v-if="warning" role="alert" class="b-note" data-tone="danger">{{ warning }}</p>
+          <p v-if="['refund', 'agree'].includes(action)" class="b-note" data-tone="notice">
+            退款按原支付金额 {{ order.amount }} LDC 全额处理。
+          </p>
+          <p v-if="action === 'accept'" class="b-note" data-tone="notice">
+            请确认服务符合约定。验收后订单完成，站内退款申请入口将关闭。
+          </p>
           <div class="b-row">
-            <button class="b-btn primary" :disabled="busy">确认{{ actions[action] }}</button
-            ><button class="b-btn" type="button" @click="action = ''">返回</button>
+            <button class="b-btn" :class="isRefund(action) ? 'danger' : 'primary'" :disabled="!canSubmit">
+              确认{{ actions[action] }}</button
+            ><button class="b-btn" type="button" :disabled="busy" @click="action = ''">返回</button>
           </div>
         </form>
         <div v-else class="b-row">
           <button
-            v-for="(name, key, i) in actions"
+            v-for="(name, key) in actions"
             :key="key"
-            :class="['b-btn', { primary: i === 0 }]"
+            :class="['b-btn', { primary: key === 'deliver' || key === 'accept', danger: isRefund(key) }]"
             @click="begin(key)"
           >
             {{ name }}
           </button>
-          <button v-if="canPay && !order.paymentOverdue && !order.receiptPending && !order.paymentBlocked" class="b-btn primary" :disabled="paying" @click="emit('pay')">
+          <button
+            v-if="canPay && !maintenance && canPayBuyOrder(order)"
+            class="b-btn primary"
+            :disabled="paying || refreshing"
+            @click="emit('pay')"
+          >
             支付 {{ order.amount }} LDC
           </button>
           <button
             v-if="order.status === 'pending'"
             class="b-btn"
-            :disabled="refreshing || maintenance"
+            :disabled="refreshing || paying || maintenance"
             @click="emit('refresh')"
           >
             刷新支付状态
@@ -85,7 +126,9 @@
           <button v-else class="b-btn" @click="emit('reload')">更新进度</button>
           <button class="b-btn" @click="emit('chat')">站内洽谈记录</button>
         </div>
-        <small v-if="maintenance" role="status">Credit 正在维护，支付与补查暂停</small>
+        <small v-if="maintenance" role="status" class="b-note" data-tone="notice"
+          >Credit 正在维护，支付与补查暂停</small
+        >
       </section>
       <aside class="b-panel b-stack">
         <h3>成交约定</h3>
@@ -107,7 +150,7 @@
 </template>
 <script setup>
 import { ref, computed } from 'vue'
-import { buyLabel } from './presentation'
+import { buyLabel, buyTone, canPayBuyOrder, chatWarning } from './presentation'
 import './buy.css'
 import { useToast } from '@/composables/useToast'
 import { changeBuyService } from '@/services/shop/buyRequestService'
@@ -126,7 +169,13 @@ const toast = useToast(),
   note = ref('')
 const buyer = computed(() => props.order.myRole === 'requester')
 const step = computed(() =>
-  props.order.status === 'completed' ? 4 : props.order.deliveredAt ? 3 : props.order.paidAt ? 2 : 0
+  props.order.status === 'completed'
+    ? 4
+    : props.order.serviceStage === 'delivered'
+      ? 3
+      : props.order.status === 'paid'
+        ? 2
+        : 1
 )
 const actions = computed(() => {
   const { serviceStage: stage, status, reversalStatus } = props.order
@@ -138,12 +187,20 @@ const actions = computed(() => {
   if (stage === 'refund_requested') return { agree: '同意退款', dispute: '请平台介入' }
   return ['revision', 'working'].includes(stage) ? { deliver: '提交交付' } : {}
 })
+const isRefund = (key) => ['refund', 'agree'].includes(key)
+const warning = computed(() => (action.value === 'accept' ? '' : chatWarning(note.value)))
+const canSubmit = computed(
+  () =>
+    !busy.value &&
+    Object.hasOwn(actions.value, action.value) &&
+    (action.value === 'accept' || (note.value.trim().length >= 4 && !warning.value))
+)
 function begin(key) {
   action.value = key
   note.value = ''
 }
 async function submit() {
-  if (busy.value || !Object.hasOwn(actions.value, action.value)) return
+  if (!canSubmit.value) return
   busy.value = true
   try {
     const res = await changeBuyService(props.order.orderNo, action.value, props.order.revision, note.value)
@@ -161,11 +218,27 @@ async function submit() {
 }
 </script>
 <style scoped>
+.progress {
+  background: linear-gradient(110deg, var(--tint), var(--paper) 70%);
+  border-color: var(--buy-edge);
+  gap: 10px;
+}
+.progress h1 {
+  color: var(--buy-heading);
+}
+aside .b-price {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+aside .b-text {
+  color: var(--muted);
+  margin-top: 4px;
+}
 ol {
   display: flex;
   padding: 0;
   list-style: none;
-  margin: 0;
+  margin: 6px 0 0;
   gap: 6px;
 }
 li {
@@ -175,9 +248,25 @@ li {
   border-top: 4px solid var(--line);
   padding-top: 8px;
 }
-li.passed {
-  color: var(--ink);
-  border-color: var(--accent);
+li.passed,
+li[aria-current] {
+  color: var(--accent);
+  border-color: var(--buy-primary);
   font-weight: 600;
+}
+li[aria-current] {
+  border-color: var(--buy-focus);
+}
+@media (max-width: 767px) {
+  .progress {
+    gap: 8px;
+  }
+  li {
+    font-size: 13px;
+  }
+  section .b-row .b-btn {
+    flex: 1;
+    min-width: 110px;
+  }
 }
 </style>

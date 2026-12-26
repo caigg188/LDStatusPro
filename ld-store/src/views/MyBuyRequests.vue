@@ -1,7 +1,7 @@
 <template>
   <div class="buy-flow b-page b-stack">
     <router-link class="b-back" to="/?section=buy"><ArrowLeft :size="16" />求购广场</router-link>
-    <div class="b-row spread">
+    <div class="b-row spread ordertop">
       <h1>我的求购与订单</h1>
       <router-link class="b-btn primary" to="/buy-requests/new"><Plus :size="16" />发布求购</router-link>
     </div>
@@ -14,10 +14,16 @@
       <input
         type="search"
         v-model="search"
+        @search="!search && load(1)"
         :placeholder="isOrders ? '搜索求购订单号或标题' : '搜索求购标题'"
         aria-label="搜索"
       />
-      <select v-if="tab === 'mine' || tab === 'orders'" v-model="status" aria-label="筛选状态" @change="load(1)">
+      <select
+        v-if="tab === 'mine' || tab === 'orders'"
+        v-model="status"
+        aria-label="筛选状态"
+        @change="load(1)"
+      >
         <option value="">全部状态</option>
         <option
           v-for="s in tab === 'orders'
@@ -35,16 +41,24 @@
     <div v-else-if="error" role="alert" class="b-empty">
       {{ error }} <button class="b-btn" @click="load(page)">重试</button>
     </div>
-    <div v-else-if="!items.length" class="b-empty">
-      暂无相关记录　<router-link to="/?section=buy">逛逛求购广场</router-link>
-    </div>
+    <BuyEmpty
+      v-else-if="!items.length"
+      :filtered="filtered"
+      :title="filtered ? '没有符合条件的记录' : emptyTitles[tab]"
+    >
+      <button v-if="filtered" class="b-btn light" @click="reset">清除筛选</button>
+      <router-link v-else-if="tab === 'mine'" class="b-btn light" to="/buy-requests/new"
+        ><Plus :size="16" />发布求购</router-link
+      >
+      <router-link v-else class="b-btn light" to="/?section=buy">逛逛求购广场</router-link>
+    </BuyEmpty>
     <div v-else class="rows b-panel">
       <div v-for="item in items" :key="item.orderNo || item.id" class="entry request-card">
         <BuyArt class="icon" :category="item.category || item.request?.category || '其他'" />
         <div>
           <div class="b-row">
             <h3 class="request-title">{{ item.title || item.requestTitle || item.request?.title }}</h3>
-            <span class="b-tag">{{ buyLabel(item) }}</span>
+            <span class="b-tag" :data-tone="buyTone(item)">{{ buyLabel(item) }}</span>
           </div>
           <p class="b-muted">
             <template v-if="isOrders"
@@ -53,23 +67,26 @@
             <template v-else-if="tab === 'mine'"
               >{{ item.sessionCount || 0 }} 人洽谈 · {{ item.quoteCount || 0 }} 份有效报价</template
             >
-            <template v-else>{{ item.counterpartyPublicUsername }} · {{ item.unreadCount || 0 }} 条未读</template>
+            <template v-else
+              >{{ item.counterpartyPublicUsername }} · {{ item.unreadCount || 0 }} 条未读</template
+            >
             · {{ formatRelativeTime(item.updatedAt || item.createdAt) }}
           </p>
-          <p v-if="item.reviewReason" class="b-note">审核反馈 · {{ item.reviewReason }}</p>
+          <p v-if="item.reviewReason" class="b-note" data-tone="notice">审核反馈 · {{ item.reviewReason }}</p>
         </div>
         <strong
           >{{
-            item.amount ?? (item.offer ? item.offer.cents / 100 : item.budgetPrice || item.request?.budgetPrice)
+            item.amount ??
+            (item.offer ? item.offer.cents / 100 : item.budgetPrice || item.request?.budgetPrice)
           }}
-          LDC</strong
+          <small>LDC</small></strong
         >
         <div class="b-row">
           <router-link
             v-if="tab === 'mine' && ['rejected', 'closed'].includes(item.status)"
-            class="b-btn primary"
+            class="b-btn light"
             :to="{ path: '/buy-requests/new', query: { edit: item.id } }"
-            >修改重提</router-link
+            ><PencilLine :size="15" />修改重提</router-link
           >
           <router-link class="b-btn" :to="target(item)"
             >{{ isOrders ? '查看订单' : item.sessionCount || tab === 'joined' ? '查看洽谈' : '查看详情'
@@ -79,8 +96,8 @@
       </div>
     </div>
     <div v-if="pages > 1" class="b-pager">
-      <button class="b-btn" :disabled="loading || page === 1" @click="load(page - 1)">上一页</button>{{ page }} /
-      {{ pages
+      <button class="b-btn" :disabled="loading || page === 1" @click="load(page - 1)">上一页</button
+      >{{ page }} / {{ pages
       }}<button class="b-btn" :disabled="loading || page === pages" @click="load(page + 1)">下一页</button>
     </div>
   </div>
@@ -88,9 +105,10 @@
 <script setup>
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { Plus, ArrowLeft, Search, ChevronRight } from '@lucide/vue'
+import { PencilLine, Plus, ArrowLeft, Search, ChevronRight } from '@lucide/vue'
+import BuyEmpty from '@/components/buy/BuyEmpty.vue'
 import BuyArt from '@/components/buy/BuyArt.vue'
-import { buyLabel } from '@/components/buy/presentation'
+import { buyLabel, buyTone } from '@/components/buy/presentation'
 import '@/components/buy/buy.css'
 import { formatRelativeTime } from '@/utils/format'
 import { fetchMyBuyRequestsRequest } from '@/services/shop/buyRequestService'
@@ -108,7 +126,19 @@ const items = ref([]),
   status = ref(''),
   loading = ref(false),
   error = ref('')
+const filtered = ref(false)
+const emptyTitles = {
+  mine: '还没有发布过求购',
+  joined: '还没有参与过洽谈',
+  matched: '还没有达成的求购',
+  orders: '还没有求购订单'
+}
 let controller
+function reset() {
+  status.value = ''
+  search.value = ''
+  load(1)
+}
 function switchTab(id) {
   router.replace({ query: { tab: id } })
 }
@@ -130,6 +160,7 @@ async function load(n) {
         : fetchMyBuyOrdersRequest({ ...options, status: tab.value === 'matched' ? 'matched' : status.value }))
     if (active.signal.aborted) return
     if (!result.success) throw new Error(result.error || '加载失败')
+    filtered.value = Boolean(options.search.trim() || options.status)
     const data = result.data
     items.value = data.requests || data.conversations || data.sessions || data.orders || []
     page.value = n
@@ -143,9 +174,7 @@ async function load(n) {
 watch(
   tab,
   () => {
-    search.value = ''
-    status.value = ''
-    load(1)
+    reset()
   },
   { immediate: true }
 )
@@ -154,38 +183,48 @@ onUnmounted(() => controller?.abort())
 <style scoped>
 nav {
   display: flex;
-  gap: 24px;
+  gap: 32px;
   overflow: auto;
+  scrollbar-width: none;
   border-bottom: 1px solid var(--line);
 }
 nav button {
   background: none;
-  border: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
   color: var(--muted);
   font-weight: 600;
-  padding: 12px 0;
+  font-size: 15px;
+  padding: 8px 2px;
   white-space: nowrap;
   cursor: pointer;
-  min-height: 44px;
+  min-height: 46px;
+}
+nav button:focus-visible {
+  outline-offset: -3px;
+}
+nav button:hover,
+nav button[aria-pressed='true'] {
+  color: var(--accent);
 }
 nav button[aria-pressed='true'] {
-  color: var(--ink);
-  border-bottom: 3px solid var(--accent);
+  border-color: var(--buy-primary);
 }
 .search {
-  display: flex;
-  gap: 10px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
 }
-.search input {
-  flex: 1;
+.search:has(select) {
+  grid-template-columns: minmax(0, 1fr) 154px auto;
 }
-.rows {
-  padding: 0 20px;
+.b-panel.rows {
+  padding: 0 24px;
 }
 .entry {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
-  gap: 20px;
+  grid-template-columns: 44px minmax(0, 1fr) auto auto;
+  gap: 18px;
   align-items: center;
   padding: 20px 0;
 }
@@ -195,17 +234,63 @@ nav button[aria-pressed='true'] {
 .entry .icon {
   width: 44px;
   height: 44px;
+  color: var(--accent);
+  border-radius: 12px;
+  background: var(--tint);
+}
+.entry svg.icon {
+  padding: 10px;
+}
+.entry strong {
+  color: var(--accent);
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-align: right;
+}
+.entry strong small {
+  font-size: 12px;
 }
 .entry p {
   margin-top: 6px;
 }
+.entry > div:last-child {
+  min-width: 226px;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.entry .b-btn {
+  padding: 8px 12px;
+  font-size: 13px;
+}
+@media (max-width: 1023px) {
+  .entry {
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    gap: 10px;
+  }
+  .entry .icon {
+    width: 40px;
+    height: 40px;
+  }
+  .entry > div:last-child {
+    grid-column: 2/-1;
+    min-width: 0;
+  }
+}
 @media (max-width: 767px) {
   nav {
-    gap: 16px;
+    gap: 14px;
+  }
+  nav button {
+    font-size: 14px;
+  }
+  .b-panel.rows {
+    padding: 0 14px;
   }
   .entry {
-    grid-template-columns: 1fr auto;
-    gap: 12px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 16px 0;
+    gap: 12px 6px;
   }
   .entry > div:first-of-type {
     grid-column: 1/-1;
@@ -213,14 +298,55 @@ nav button[aria-pressed='true'] {
   .entry .icon {
     display: none;
   }
+  .entry strong {
+    text-align: left;
+    font-size: 15px;
+  }
   .entry h3 {
     font-size: 15px;
+  }
+  .entry > div:last-child {
+    gap: 6px;
+  }
+  .entry .b-btn {
+    font-size: 12px;
+    gap: 3px;
+    padding: 8px;
   }
   .search {
     gap: 6px;
   }
+  .search:has(select) {
+    grid-template-columns: minmax(0, 1fr) 107px auto;
+  }
   .search select {
-    width: 100px;
+    font-size: 13px;
+    padding: 5px;
+  }
+  .search button {
+    padding-inline: 9px;
+  }
+  .search input::placeholder {
+    font-size: 13px;
+  }
+}
+@media (max-width: 639px) {
+  .entry > div:last-child:has(> :nth-child(2)) {
+    grid-column: 1/-1;
+  }
+  .entry .b-btn {
+    flex: 1;
+    font-size: 13px;
+    padding-inline: 12px;
+  }
+  .search:has(select) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .search input {
+    grid-column: 1/-1;
+  }
+  .ordertop h1 {
+    font-size: 18px;
   }
 }
 </style>

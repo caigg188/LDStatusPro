@@ -1,14 +1,22 @@
 <template>
-  <div class="buy-flow b-stack">
+  <div class="buy-flow b-stack editor">
     <div class="b-row spread">
       <router-link to="/?section=buy" class="b-back"><ArrowLeft :size="16" />求购广场</router-link>
-      <button v-if="!editing" class="b-btn" @click="save"><Save :size="16" />存为草稿</button>
+      <button v-if="!editing" class="b-btn" :disabled="busy" @click="save">
+        <Save :size="16" />存为草稿
+      </button>
+    </div>
+    <div class="edit-heading">
+      <h1>{{ editing ? '修改求购' : '发布求购' }}</h1>
+      <p>审核通过后会展示在求购广场</p>
     </div>
     <div v-if="loading" role="status">正在读取求购…</div>
-    <div v-else-if="unavailable" role="alert" class="b-note">该求购暂时无法编辑，请返回详情核对状态</div>
+    <div v-else-if="unavailable" role="alert" class="b-note" data-tone="notice">
+      该求购暂时无法编辑，请返回详情核对状态
+    </div>
     <div v-else class="b-cols">
       <form ref="editor" class="b-panel b-stack" novalidate @input="onInput" @submit.prevent="submit">
-        <p v-if="reason" class="b-note">审核未通过 · {{ reason }}</p>
+        <p v-if="reason" class="b-note" data-tone="danger">审核未通过 · {{ reason }}</p>
         <BuyRequestField v-slot="field" name="title" label="想找什么服务？" :error="errors.title">
           <input
             v-bind="field"
@@ -24,7 +32,7 @@
             v-bind="field"
             v-model.trim="form.details"
             required
-            rows="4"
+            rows="3"
             minlength="10"
             maxlength="2000"
             placeholder="说明使用场景、预期效果、现有材料与限制条件"
@@ -56,7 +64,12 @@
             </select>
           </BuyRequestField>
         </div>
-        <BuyRequestField v-slot="field" name="deliverables" label="需要交付什么？" :error="errors.deliverables">
+        <BuyRequestField
+          v-slot="field"
+          name="deliverables"
+          label="需要交付什么？"
+          :error="errors.deliverables"
+        >
           <textarea
             v-bind="field"
             v-model.trim="form.deliverables"
@@ -79,49 +92,99 @@
           />
         </BuyRequestField>
         <p v-if="error" role="alert" class="form-error">{{ error }}</p>
-        <div class="b-row spread">
-          <small class="b-muted">{{
-            editing ? '重新提交后须再次审核，原报价失效' : '公开内容请勿填写联系方式，通过人工审核后展示'
-          }}</small>
-          <button type="submit" class="b-btn primary" :disabled="busy">
-            {{ busy ? '提交中…' : '提交审核' }}<ArrowRight :size="16" />
+        <p class="mobile-safety">请在士多内洽谈，公开内容请勿填写联系方式。</p>
+        <div class="formfoot">
+          <div class="stepnote" id="buy-publish-state" aria-live="polite">
+            <button v-if="!ready" class="jump" type="button" @click="jumpTo(nextField)">
+              <CircleDashed :size="17" /><span>{{
+                missing.length === 1
+                  ? '还需完善' + fieldNames[nextField]
+                  : '还有 ' + missing.length + ' 项待完善'
+              }}</span
+              ><span class="goto">去填写<ChevronRight :size="14" /></span>
+            </button>
+            <div v-else class="ok"><CircleCheck :size="17" />已填写完整，可以提交审核</div>
+          </div>
+          <button
+            type="submit"
+            class="b-btn primary go"
+            aria-describedby="buy-publish-state"
+            :disabled="busy || !ready"
+          >
+            <LockKeyhole v-if="!ready" :size="16" /><Send v-else :size="16" />{{
+              busy ? '提交中…' : '提交审核'
+            }}
           </button>
         </div>
       </form>
       <aside class="b-stack">
-        <div class="b-panel b-stack">
-          <h3 class="b-row"><Eye :size="18" />广场预览</h3>
-          <div class="b-row b-muted">
-            <BuyArt :category="form.category" width="44" height="44" />{{ form.category }}
+        <div class="b-panel prebox">
+          <h3><Eye :size="17" />广场预览</h3>
+          <div class="previewContents">
+            <div class="precat">
+              <BuyArt :category="form.category" width="40" height="40" /><b>{{ form.category }}</b
+              ><span><Clock3 :size="14" />{{ form.days ? form.days + ' 天后截止' : '原截止时间' }}</span>
+            </div>
+            <h3>{{ form.title || '你的求购标题' }}</h3>
+            <p class="b-muted preview">{{ form.details || '在这里预览服务方会看到的内容' }}</p>
+            <div class="b-price">{{ form.price || '—' }} <small>LDC</small></div>
           </div>
-          <h3>{{ form.title || '你的求购标题' }}</h3>
-          <p class="b-muted preview">{{ form.details || '在这里预览服务方会看到的内容' }}</p>
-          <div class="b-row spread">
-            <strong class="b-price">{{ form.price || '—' }} <small>LDC</small></strong
-            ><small>{{
-              form.days ? form.days + ' 天后截止' : new Date(originalDeadline).toLocaleString() + ' 截止'
-            }}</small>
-          </div>
-          <div class="b-row b-muted"><ShieldCheck :size="16" />发布免费，士多不抽成</div>
+          <div class="charge"><ShieldCheck :size="16" />发布免费，士多不抽成</div>
         </div>
-        <div class="b-panel b-stack">
-          <h3>什么时候需要支付？</h3>
-          <p class="b-muted">
-            可以同时与多人洽谈。选定一位服务方，确认最新报价、交付内容和验收标准后，再通过 Credit 支付。
-          </p>
+        <div class="b-panel checkcard">
+          <h3>
+            发布前检查 <span>{{ completed }} / {{ requiredItems.length }}</span>
+          </h3>
+          <div class="meter" aria-hidden="true">
+            <span v-for="k in requiredItems" :key="k" :class="{ filled: !issues[k] }"></span>
+          </div>
+          <div class="checks">
+            <button
+              :aria-label="fieldNames[k] + (issues[k] ? '，待完善' : '，已填写')"
+              v-for="k in requiredItems"
+              type="button"
+              @click="jumpTo(k)"
+              :key="k"
+              :class="{ miss: issues[k] }"
+            >
+              <CircleCheck v-if="!issues[k]" :size="15" /><CircleDashed v-else :size="15" />{{
+                fieldNames[k]
+              }}
+            </button>
+          </div>
+          <p>请在士多内洽谈，公开内容请勿填写联系方式。</p>
+        </div>
+        <div class="payline">
+          <Info :size="17" />
+          <div>
+            <b>什么时候需要支付？</b>
+            <p>可与多人洽谈。选定一位服务方并确认最终报价后，再通过 Credit 支付。</p>
+          </div>
         </div>
       </aside>
     </div>
   </div>
 </template>
 <script setup>
-import { computed, nextTick, ref, reactive, onMounted } from 'vue'
+import { computed, nextTick, ref, reactive, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { Save, Eye, ArrowLeft, ArrowRight, ShieldCheck } from '@lucide/vue'
+import {
+  Save,
+  Eye,
+  ArrowLeft,
+  ShieldCheck,
+  LockKeyhole,
+  CircleCheck,
+  CircleDashed,
+  Clock3,
+  Send,
+  Info,
+  ChevronRight
+} from '@lucide/vue'
 import BuyRequestField from './BuyRequestField.vue'
 import { validateBuyRequest } from './buyRequestValidation'
 import BuyArt from '@/components/buy/BuyArt.vue'
-import { categories } from '@/components/buy/presentation'
+import { categories, chatWarning } from '@/components/buy/presentation'
 import '@/components/buy/buy.css'
 import { useToast } from '@/composables/useToast'
 import { useUserStore } from '@/stores/user'
@@ -162,11 +225,59 @@ const deadline = computed(() => {
 })
 const attempted = ref(false)
 const touched = reactive(new Set())
+// 分类和截止时间有默认值。旧草稿的这两项也必须通过校验才能提交。
+const fieldNames = {
+  title: '求购标题',
+  details: '需求说明',
+  category: '服务分类',
+  price: '参考预算',
+  days: '报价截止',
+  deliverables: '交付内容',
+  acceptance: '验收标准'
+}
+const requiredItems = computed(() =>
+  Object.keys(fieldNames).filter((key) => !['category', 'days'].includes(key) || issues.value[key])
+)
+const issues = computed(() => {
+  const validation = validateBuyRequest(form, deadline.value, now.value)
+  for (const key of ['title', 'details', 'deliverables', 'acceptance']) {
+    if (!validation[key]) {
+      const warning = chatWarning(form[key])
+      if (warning) validation[key] = warning
+    }
+  }
+  return validation
+})
+const missing = computed(() => Object.keys(fieldNames).filter((key) => issues.value[key]))
+const ready = computed(() => missing.value.length === 0)
+const completed = computed(() => requiredItems.value.filter((key) => !issues.value[key]).length)
+const nextField = computed(() => missing.value[0])
+
+function jumpTo(key) {
+  if (!key) return
+  touched.add(key)
+  const target = editor.value?.querySelector('[name="' + key + '"]')
+  target?.scrollIntoView?.({ block: 'center' })
+  target?.focus({ preventScroll: true })
+}
+
+// 仅保留原截止时间时需要唤醒校验，长于浏览器计时上限时分段等待。
+watch([originalDeadline, () => form.days], ([original, days], _, onCleanup) => {
+  if (!original || days !== 0) return
+  let timer
+  function refresh() {
+    now.value = Date.now()
+    const left = original - now.value
+    if (left > 0) timer = setTimeout(refresh, Math.min(left, 2147483647))
+    else touched.add('days')
+  }
+  refresh()
+  onCleanup(() => clearTimeout(timer))
+})
 const errors = computed(() => {
   if (!attempted.value && !touched.size) return {}
-  const issues = validateBuyRequest(form, deadline.value, now.value)
-  if (attempted.value) return issues
-  return Object.fromEntries(Object.entries(issues).filter(([field]) => touched.has(field)))
+  if (attempted.value) return issues.value
+  return Object.fromEntries(Object.entries(issues.value).filter(([field]) => touched.has(field)))
 })
 function onInput(event) {
   touched.add(event.target.name)
@@ -223,11 +334,9 @@ async function submit() {
   error.value = ''
   now.value = Date.now()
   attempted.value = true
-  if (Object.keys(errors.value).length) {
+  if (!ready.value) {
     await nextTick()
-    const first = editor.value?.querySelector('[aria-invalid="true"]')
-    first?.scrollIntoView?.({ block: 'center' })
-    first?.focus({ preventScroll: true })
+    jumpTo(nextField.value)
     return
   }
   busy.value = true
@@ -235,7 +344,9 @@ async function submit() {
   try {
     const { days: _days, ...payload } = form
     payload.deadline = deadline.value
-    const result = await (editing ? editBuyRequest(String(editing), payload) : createBuyRequestRequest(payload))
+    const result = await (editing
+      ? editBuyRequest(String(editing), payload)
+      : createBuyRequestRequest(payload))
     if (!result.success) {
       error.value = result.error || '请检查填写的内容'
       return
@@ -277,8 +388,6 @@ async function submit() {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
-  border-bottom: 1px solid var(--line);
-  padding-bottom: 20px;
 }
 .preview {
   display: -webkit-box;
@@ -286,12 +395,225 @@ async function submit() {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-@media (max-width: 767px) {
+.edit-heading,
+.formfoot,
+.jump,
+.ok,
+.goto,
+.precat,
+.precat span,
+.charge,
+.checks,
+.checks button,
+.prebox > h3,
+.checkcard h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.mobile-safety {
+  display: none;
+}
+.edit-heading {
+  align-items: baseline;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+.edit-heading p,
+.charge,
+.precat span,
+.checkcard p,
+.payline {
+  font-size: 13px;
+  color: var(--muted);
+}
+.formfoot {
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.formfoot .go {
+  min-width: 132px;
+}
+.stepnote,
+.checks button {
+  font-size: 13px;
+}
+.jump,
+.checks button {
+  padding: 0;
+  border: none;
+  cursor: pointer;
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  min-height: 44px;
+}
+.jump,
+.checks button.miss,
+.checks button.miss svg {
+  color: var(--muted);
+}
+.ok,
+.goto,
+.checks button svg,
+.charge svg,
+.checkcard h3 span,
+.payline b,
+.payline svg {
+  color: var(--accent);
+}
+.goto {
+  gap: 2px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.jump:hover .goto,
+.checks button:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.jump svg,
+.payline svg {
+  flex: none;
+}
+.b-panel.prebox {
+  padding: 0;
+  overflow: hidden;
+}
+.prebox > h3 {
+  color: var(--buy-heading);
+  background: var(--buy-banner);
+  font-size: 15px;
+  padding: 14px 20px;
+}
+.previewContents {
+  padding: 16px 20px;
+}
+.precat {
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+.precat span {
+  margin-left: auto;
+  gap: 4px;
+}
+.previewContents .preview {
+  margin: 6px 0 16px;
+  min-height: 42px;
+}
+.charge {
+  margin: 0 20px;
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+}
+.b-panel.checkcard {
+  padding: 18px 20px;
+}
+.checkcard h3 {
+  justify-content: space-between;
+  font-size: 15px;
+}
+.checkcard h3 span {
+  font-size: 13px;
+}
+.meter {
+  height: 5px;
+  display: flex;
+  gap: 5px;
+  margin: 12px 0 6px;
+}
+.meter span {
+  flex: 1;
+  background: var(--line);
+  border-radius: 6px;
+}
+.meter .filled {
+  background: var(--buy-primary);
+}
+.checks {
+  gap: 0 16px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+.checks button {
+  color: var(--ink);
+  gap: 4px;
+}
+.checkcard p {
+  margin-top: 6px;
+}
+.payline {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 15px 16px;
+  background: var(--tint);
+  border-radius: 14px;
+  color: var(--buy-heading);
+}
+.payline svg {
+  margin-top: 3px;
+}
+.payline b {
+  font-weight: 600;
+  font-size: 14px;
+}
+.payline p {
+  margin-top: 4px;
+}
+@media (max-width: 1023px) {
   .fields {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .fields > :first-child {
     grid-column: 1/-1;
+  }
+}
+@media (max-width: 767px) {
+  .checkcard,
+  .edit-heading p {
+    display: none;
+  }
+  .editor .mobile-safety {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .formfoot {
+    gap: 6px;
+    padding-top: 10px;
+    flex-wrap: wrap;
+  }
+  .formfoot .go {
+    min-width: 106px;
+    padding-inline: 10px;
+    margin-left: auto;
+  }
+  .jump {
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .jump > svg {
+    display: none;
+  }
+  .stepnote {
+    font-size: 12px;
+  }
+  .editor form {
+    padding: 16px 14px;
+    gap: 14px;
+  }
+  .editor .fields {
+    gap: 10px;
+  }
+}
+@media (max-width: 359px) {
+  .formfoot .go {
+    width: 100%;
+  }
+  .formfoot .stepnote {
+    margin-inline: auto;
   }
 }
 </style>

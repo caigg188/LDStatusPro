@@ -47,6 +47,43 @@ afterEach(() => {
 })
 
 describe('发布求购的逐项校验', () => {
+  it('提交随校验状态切换，定位缺项并阻止站外信息，草稿仍能保存', async () => {
+    await open()
+    const submitButton = () => wrapper.get('button[type="submit"]').element
+    expect(submitButton().disabled).toBe(true)
+    await fill({ ...valid, acceptance: '' })
+    expect(wrapper.get('.jump').text()).toContain('还需完善验收标准')
+    await wrapper.get('.jump').trigger('click')
+    expect(document.activeElement).toBe(input('acceptance').element)
+    await fill({ acceptance: valid.acceptance })
+    expect(submitButton().disabled).toBe(false)
+    await fill({ details: valid.details + '，加 微 信 详谈' })
+    expect(submitButton().disabled).toBe(true)
+    expect(invalid()).toEqual(['details'])
+    await submit()
+    expect(createBuyRequestRequest).not.toHaveBeenCalled()
+    await fill({ details: valid.details, price: 1.005 })
+    expect(submitButton().disabled).toBe(true)
+    await fill({ price: 1.01 })
+    expect(submitButton().disabled).toBe(false)
+  })
+
+  it('编辑页停留到原截止时间时主动禁用，重新选择期限后恢复', async () => {
+    vi.useFakeTimers({toFake:['Date','setTimeout','clearTimeout']})
+    query.edit = '23'
+    fetchBuyRequestDetailRequest.mockResolvedValueOnce({
+      success: true, data: { canEdit: true, request: { ...valid, budgetPrice: 1000, deadline: Date.now() + 5000 } }
+    })
+    await open()
+    const submitButton = wrapper.get('button[type="submit"]').element
+    expect(submitButton.disabled).toBe(false)
+    await vi.advanceTimersByTimeAsync(5000)
+    expect(submitButton.disabled).toBe(true)
+    expect(invalid()).toEqual(['days'])
+    await fill({ days: 7 })
+    expect(submitButton.disabled).toBe(false)
+  })
+
   it('只标出重复填写的三个字段，逐项改正后才能提交', async () => {
     await open()
     const repeated = '测试'.repeat(12)

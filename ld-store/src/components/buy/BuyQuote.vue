@@ -1,11 +1,15 @@
 <template>
-  <section v-if="canNegotiate(request, session) && (quote || editing || mayQuote)" class="b-panel b-stack quote" aria-label="报价">
+  <section
+    v-if="canNegotiate(request, session) && (quote || editing || mayQuote)"
+    class="b-panel b-stack quote"
+    aria-label="报价"
+  >
     <form v-if="editing" @submit.prevent="submit" class="b-stack">
       <div class="b-row spread">
         <h3>{{ provider ? '提出报价' : '向服务方还价' }}</h3>
-        <button type="button" class="b-btn" @click="editing = false">取消</button>
+        <button type="button" class="b-btn" :disabled="busy" @click="editing = false">取消</button>
       </div>
-      <div class="b-row">
+      <div class="numbers">
         <label
           >成交价（LDC）<input
             v-model.number="draft.amount"
@@ -24,24 +28,30 @@
       <label
         >验收标准<textarea v-model.trim="draft.acceptance" required minlength="4" maxlength="500" rows="2" />
       </label>
-      <p v-if="draft.expectedVersion !== (quote?.version || null)" role="alert">
+      <p v-if="stale" role="alert" class="b-note" data-tone="notice">
         对方已更新报价，请取消并核对最新版本。
       </p>
-      <button class="b-btn primary" :disabled="busy || draft.expectedVersion !== (quote?.version || null)">
-        发送{{ provider ? '报价' : '还价' }}
-      </button>
+      <p v-else-if="!mayQuote" role="alert" class="b-note" data-tone="notice">
+        当前无法报价，请核对求购状态。
+      </p>
+      <p v-else-if="warning" role="alert" class="b-note" data-tone="danger">{{ warning }}</p>
+      <button class="b-btn primary" :disabled="!canSubmit">发送{{ provider ? '报价' : '还价' }}</button>
     </form>
     <template v-else>
       <template v-if="quote">
         <div class="b-row spread">
           <b>{{ quote.role === 'provider' ? '最新报价' : '买家还价' }}</b
-          ><span class="b-tag">{{
-            expired ? '已过期' : quote.role === session.role ? '等待对方确认' : '待我确认'
-          }}</span>
+          ><span
+            class="b-tag"
+            :data-tone="expired ? 'neutral' : quote.role === session.role ? 'positive' : 'notice'"
+            >{{ expired ? '已过期' : quote.role === session.role ? '等待对方确认' : '待我确认' }}</span
+          >
         </div>
         <div class="b-row">
           <strong class="b-price">{{ quote.cents / 100 }} <small>LDC</small></strong
-          ><del v-if="quote.previousCents && quote.previousCents !== quote.cents" class="b-muted">{{ quote.previousCents / 100 }} LDC</del>
+          ><del v-if="quote.previousCents && quote.previousCents !== quote.cents" class="b-muted"
+            >{{ quote.previousCents / 100 }} LDC</del
+          >
         </div>
         <div class="term"><span>交付周期</span>付款后 {{ quote.days }} 天</div>
         <div class="term">
@@ -54,7 +64,9 @@
       </template>
       <p v-else>沟通清楚后，发一份包含报价、工期和验收标准的方案。</p>
       <div v-if="mayQuote" class="b-row">
-        <button class="b-btn" @click="edit">{{ provider ? (quote ? '调整报价' : '我要报价') : '还价' }}</button>
+        <button class="b-btn light" :disabled="busy || saving" @click="edit">
+          {{ provider ? (quote ? '调整报价' : '我要报价') : '还价' }}
+        </button>
         <button
           v-if="!expired && quote && quote.role !== session.role"
           :disabled="busy || saving"
@@ -69,7 +81,7 @@
 </template>
 <script setup>
 import { computed, ref, onUnmounted } from 'vue'
-import { canNegotiate } from './presentation'
+import { canNegotiate, chatWarning } from './presentation'
 import { submitBuyOffer } from '@/services/shop/buyRequestService'
 import { useToast } from '@/composables/useToast'
 const props = defineProps({
@@ -97,6 +109,18 @@ const mayQuote = computed(
     (!props.request.deadline || props.request.deadline > now.value) &&
     (provider.value || quote.value)
 )
+const stale = computed(() => draft.value.expectedVersion !== (quote.value?.version || null))
+const warning = computed(() => {
+  const { amount, days, scope = '', acceptance = '' } = draft.value
+  if (!(amount >= 0.01 && amount <= 99999.99) || !/^\d+(?:\.\d{1,2})?$/.test(String(amount)))
+    return '请填写 0.01 到 99999.99 LDC 的成交价，最多两位小数'
+  if (!Number.isInteger(days) || days < 1 || days > 90) return '交付天数须为 1 到 90 之间的整数'
+  if (scope.trim().length < 4 || acceptance.trim().length < 4) return '服务范围和验收标准各至少填写 4 个字'
+  return chatWarning(scope) || chatWarning(acceptance)
+})
+const canSubmit = computed(
+  () => !busy.value && !props.saving && mayQuote.value && !stale.value && !warning.value
+)
 function edit() {
   const q = quote.value
   draft.value = {
@@ -109,18 +133,32 @@ function edit() {
   editing.value = true
 }
 function confirm() {
+  now.value = Date.now()
+  if (
+    busy.value ||
+    props.saving ||
+    !mayQuote.value ||
+    expired.value ||
+    !quote.value ||
+    quote.value.role === props.session.role
+  )
+    return
   if (provider.value) {
     edit()
     submit()
   } else emit('order', quote.value)
 }
 async function submit() {
-  if (busy.value) return
+  now.value = Date.now()
+  if (!canSubmit.value) return
   busy.value = true
   try {
     const res = await submitBuyOffer(String(props.session.id), { ...draft.value })
     if (!res.success) toast.error(res.error || '请刷新后核对报价')
     else editing.value = false
+    emit('sync')
+  } catch {
+    toast.error('暂时无法确认结果，请核对最新报价')
     emit('sync')
   } finally {
     busy.value = false
@@ -128,10 +166,24 @@ async function submit() {
 }
 </script>
 <style scoped>
-.quote {
-  max-width: 510px;
+.b-panel.quote {
+  width: min(100%, 510px);
+  border-color: var(--buy-edge);
+  background: linear-gradient(155deg, var(--tint), var(--paper) 38%);
   padding: 18px;
   gap: 10px;
+}
+.numbers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.quote .b-row > b {
+  color: var(--buy-heading);
+  font-size: 16px;
+}
+.quote form .b-row .b-btn {
+  flex: none;
 }
 .term {
   display: flex;
@@ -147,9 +199,21 @@ async function submit() {
 }
 .term b {
   font-weight: 500;
+  min-width: 0;
 }
 .quote .b-btn,
 .quote label {
   flex: 1;
+}
+@media (max-width: 767px) {
+  .b-panel.quote {
+    padding: 14px 12px;
+  }
+  .quote .b-btn {
+    padding-inline: 8px;
+  }
+  .term {
+    gap: 12px;
+  }
 }
 </style>

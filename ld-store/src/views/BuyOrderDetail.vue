@@ -1,35 +1,49 @@
 <template>
-  <div class="buy-order-detail-page">
-    <div class="page-container">
+  <div class="buy-order-detail-page buy-flow b-page">
+    <div class="b-stack">
       <div class="top-nav">
-        <button class="back-btn" @click="goBack">← 返回</button>
+        <button class="b-back" @click="goBack"><ArrowLeft :size="16" />返回</button>
       </div>
 
-      <div v-if="loading" class="state-block">加载中...</div>
-      <div v-else-if="!order" class="state-block">订单不存在或无权限查看</div>
+      <div v-if="loading" class="b-empty">加载中...</div>
+      <div v-else-if="!order" class="b-empty">订单不存在或无权限查看</div>
 
-      <BuyFulfillment v-else-if="order.agreement" :key="order.orderNo" :order="order" :can-pay="canRepay && order.canPay" :paying="paying" :refreshing="refreshing" :maintenance="isPaymentMaintenanceBlocked" @pay="handleRepay" @refresh="handleRefresh" @reload="loadOrderDetail" @chat="goChat"/>
+      <BuyFulfillment
+        v-else-if="order.agreement"
+        :key="order.orderNo"
+        :order="order"
+        :can-pay="canRepay"
+        :paying="paying"
+        :refreshing="refreshing"
+        :maintenance="isPaymentMaintenanceBlocked"
+        @pay="handleRepay"
+        @refresh="handleRefresh"
+        @reload="loadOrderDetail"
+        @chat="goChat"
+      />
       <template v-else>
-        <section class="order-card">
-          <div class="order-head">
+        <section class="b-panel b-stack order-card">
+          <div class="b-row spread">
             <div>
               <h1 class="order-title">{{ order.requestTitle || '求购订单' }}</h1>
-              <p class="order-meta">
+              <p class="b-row b-muted">
                 <span>订单号 {{ order.orderNo }}</span>
                 <span>·</span>
                 <span>{{ formatDate(order.createdAt || order.created_at) }}</span>
               </p>
             </div>
-            <span class="status-badge" :class="statusClass(order.status)">
+            <span class="b-tag" :data-tone="buyTone(order)">
               {{ buyLabel(order) }}
             </span>
           </div>
 
-          <p v-if="order.reversalStatus" role="status">资金状态 · {{ buyLabel(order) }}，请以原交易退款记录为准。</p>
+          <p v-if="order.reversalStatus" role="status" class="b-note" :data-tone="buyTone(order)">
+            资金状态 · {{ buyLabel(order) }}，请以原交易退款记录为准。
+          </p>
           <div class="info-grid">
             <div class="info-item">
               <span class="label">订单金额</span>
-              <span class="value amount">{{ formatPrice(order.amount || 0) }} LDC</span>
+              <span class="b-price">{{ formatPrice(order.amount || 0) }} LDC</span>
             </div>
             <div class="info-item">
               <span class="label">我的身份</span>
@@ -46,45 +60,45 @@
           </div>
         </section>
 
-        <section class="action-card">
-          <p v-if="order.receiptPending || order.paymentOverdue" role="status">
+        <section class="b-panel b-stack">
+          <p
+            v-if="order.receiptPending || order.paymentOverdue"
+            role="status"
+            class="b-note"
+            :data-tone="buyTone(order)"
+          >
             支付结果待核实，请勿重复付款。请刷新状态或联系平台核账。
           </p>
-          <p v-else-if="order.paymentBlocked" role="status">同一求购存在其他在途订单，当前链接已暂停。</p>
-          <div class="action-list">
+          <p v-else-if="order.paymentBlocked" role="status" class="b-note" :data-tone="buyTone(order)">
+            同一求购存在其他在途订单，当前链接已暂停。
+          </p>
+          <div class="b-row action-list">
             <a
               v-if="order.counterpartyContactLink"
               :href="order.counterpartyContactLink"
               target="_blank"
-              rel="noopener"
-              class="action-btn primary"
+              rel="noopener noreferrer"
+              class="b-btn primary"
             >
               联系对方（L站）
             </a>
-            <button class="action-btn" @click="goChat">查看对应会话</button>
+            <button class="b-btn" @click="goChat">查看对应会话</button>
             <button
               v-if="canRepay"
-              class="action-btn primary"
-              :disabled="paying"
+              class="b-btn primary"
+              :disabled="paying || refreshing"
               @click="handleRepay"
             >
               {{ paying ? '跳转中...' : '立即支付' }}
             </button>
-            <button
-              v-if="canRefresh"
-              class="action-btn"
-              :disabled="refreshing"
-              @click="handleRefresh"
-            >
+            <button v-if="canRefresh" class="b-btn" :disabled="paying || refreshing" @click="handleRefresh">
               {{ refreshing ? '刷新中...' : '刷新状态' }}
             </button>
           </div>
-          <p v-if="isPaymentMaintenanceBlocked" class="action-hint">
+          <p v-if="isPaymentMaintenanceBlocked" class="b-muted">
             因 LinuxDo Credit 积分服务维护中，当前仅开放订单查看，支付与补查已暂时关闭。
           </p>
-          <p v-if="!order.counterpartyContactLink" class="action-hint">
-            联系方式将在订单完成后自动开放
-          </p>
+          <p v-if="!order.counterpartyContactLink" class="b-muted">联系方式将在订单完成后自动开放</p>
         </section>
       </template>
     </div>
@@ -92,7 +106,9 @@
 </template>
 
 <script setup>
-import { buyLabel } from '@/components/buy/presentation'
+import { ArrowLeft } from '@lucide/vue'
+import '@/components/buy/buy.css'
+import { buyLabel, buyTone, canPayBuyOrder } from '@/components/buy/presentation'
 import BuyFulfillment from '@/components/buy/BuyFulfillment.vue'
 import { computed, watch, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -113,20 +129,16 @@ const loading = ref(true)
 const order = ref(null)
 const paying = ref(false)
 const refreshing = ref(false)
-const isPaymentMaintenanceBlocked = computed(() =>
-  isRestrictedMaintenanceMode() && !isMaintenanceFeatureEnabled('orderPayment')
+const isPaymentMaintenanceBlocked = computed(
+  () => isRestrictedMaintenanceMode() && !isMaintenanceFeatureEnabled('orderPayment')
 )
 
 const isSellerView = computed(() => route.meta.orderRole === 'seller' || route.meta.layout === 'seller')
 const orderNo = computed(() => String(route.params.orderNo || route.params.id || '').trim())
-const canRepay = computed(() => {
-  return !isPaymentMaintenanceBlocked.value
-    && order.value?.status === 'pending'
-    && order.value?.canPay !== false
-    && !order.value?.receiptPending && !order.value?.paymentBlocked && !order.value?.paymentOverdue
-    && order.value?.orderNo === orderNo.value
-    && order.value?.myRole === 'requester'
-})
+const canRepay = computed(
+  () =>
+    !isPaymentMaintenanceBlocked.value && canPayBuyOrder(order.value) && order.value.orderNo === orderNo.value
+)
 const canRefresh = computed(() => {
   const status = String(order.value?.status || '')
   return !isPaymentMaintenanceBlocked.value && (status === 'pending' || status === 'paid')
@@ -168,17 +180,6 @@ function requestStatusText(status) {
   return map[status] || status || '未知'
 }
 
-function statusClass(status) {
-  const map = {
-    pending: 'status-pending',
-    paid: 'status-paid',
-    completed: 'status-completed',
-    cancelled: 'status-cancelled',
-    expired: 'status-expired'
-  }
-  return map[status] || 'status-pending'
-}
-
 function formatDate(timestamp) {
   return formatStandardDateTime(timestamp) || '-'
 }
@@ -217,7 +218,7 @@ async function handleRepay() {
     return
   }
 
-  if (!canRepay.value || !orderNo.value || paying.value) return
+  if (!canRepay.value || !orderNo.value || paying.value || refreshing.value) return
   const target = orderNo.value
   paying.value = true
 
@@ -263,7 +264,7 @@ async function handleRefresh() {
     return
   }
 
-  if (!orderNo.value || refreshing.value) return
+  if (!orderNo.value || refreshing.value || paying.value) return
   refreshing.value = true
   try {
     const target = orderNo.value
@@ -275,7 +276,11 @@ async function handleRefresh() {
     }
 
     const status = result?.data?.status || result?.data?.order?.status
-    if (result.data?.order?.reversalStatus || result.data?.order?.receiptPending || result.data?.order?.paymentOverdue) {
+    if (
+      result.data?.order?.reversalStatus ||
+      result.data?.order?.receiptPending ||
+      result.data?.order?.paymentOverdue
+    ) {
       toast.show(buyLabel(result.data.order))
     } else if (status === 'completed') {
       toast.success('订单已完成')
@@ -295,175 +300,52 @@ async function handleRefresh() {
   }
 }
 
-watch(orderNo, () => {
-  order.value = null
-  void loadOrderDetail()
-}, { immediate: true })
+watch(
+  orderNo,
+  () => {
+    order.value = null
+    void loadOrderDetail()
+  },
+  { immediate: true }
+)
 </script>
 
 <style scoped>
-.buy-order-detail-page {
-  min-height: 100vh;
-}
-
-.page-container {
-  max-width: 860px;
-  padding-bottom: var(--page-end);
-}
-
-.top-nav {
-  margin-bottom: var(--space-4);
-}
-
-.back-btn {
-  padding: 10px 16px;
-  background: var(--bg-card);
-  border: 1px solid var(--border-light);
-  border-radius: 12px;
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--text-primary);
+.top-nav button {
+  background: none;
+  border: none;
+  padding: 0;
   cursor: pointer;
-  transition: color var(--motion-duration-fast) var(--motion-ease-standard), background-color var(--motion-duration-fast) var(--motion-ease-standard), border-color var(--motion-duration-fast) var(--motion-ease-standard), box-shadow var(--motion-duration-fast) var(--motion-ease-standard), opacity var(--motion-duration-fast) var(--motion-ease-standard), transform var(--motion-duration-fast) var(--motion-ease-standard);
-  min-height: var(--touch-target);
+  font-size: 14px;
 }
-
-.back-btn:hover {
-  background: var(--bg-secondary);
-  border-color: var(--border-hover);
+.order-card {
+  background: linear-gradient(135deg, var(--tint), var(--paper) 70%);
+  border-color: var(--buy-edge);
 }
-
-.state-block,
-.order-card,
-.action-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border-light);
-  border-radius: 14px;
-  padding: 16px;
-  color: var(--text-secondary);
-  margin-bottom: var(--space-4);
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px 16px;
 }
-
-.order-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: var(--space-3);
+.info-item {
+  display: grid;
+  gap: 4px;
+  align-content: start;
 }
-
-.order-title {
-  margin: 0;
-  font-size: var(--text-subtitle);
-  color: var(--text-primary);
+.label {
+  font-size: 13px;
+  color: var(--muted);
 }
-
-.order-meta {
-  margin: 6px 0 0;
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  color: var(--text-tertiary);
-  font-size: 12px;
-}
-
-.status-badge {
-  display: inline-flex;
-  align-items: center;
-  border-radius: 999px;
-  padding: 4px 10px;
-  font-size: 12px;
+.value {
+  font-size: 16px;
   font-weight: 600;
 }
-
-.status-pending {
-  background: var(--palette-rgba-245-158-11-0p12);
-  color: var(--palette-hex-b45309);
-}
-
-.status-paid {
-  background: var(--palette-rgba-59-130-246-0p12);
-  color: var(--palette-hex-1d4ed8);
-}
-
-.status-completed {
-  background: var(--color-success-bg);
-  color: var(--color-success);
-}
-
-.status-cancelled,
-.status-expired {
-  background: var(--bg-secondary);
-  color: var(--text-tertiary);
-}
-
-.info-grid {
-  margin-top: 12px;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.info-item {
-  border: 1px solid var(--border-light);
-  border-radius: 10px;
-  padding: 10px;
-  background: var(--bg-secondary);
-}
-
-.label {
-  display: block;
-  font-size: 12px;
-  color: var(--text-tertiary);
-}
-
-.value {
-  display: block;
-  margin-top: 4px;
-  color: var(--text-primary);
-}
-
-.value.amount {
-  color: var(--color-success);
-  font-weight: 700;
-}
-
-.action-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
-.action-btn {
-  border: 1px solid var(--border-color);
-  border-radius: 10px;
-  background: var(--bg-secondary);
-  color: var(--text-secondary);
-  padding: 8px 12px;
-  font-size: 13px;
-  cursor: pointer;
-  text-decoration: none;
-  min-height: var(--touch-target);
-}
-
-.action-btn.primary {
-  background: var(--color-success);
-  border-color: var(--color-success);
-  color: var(--palette-hex-ffffff);
-}
-
-.action-hint {
-  margin: 12px 0 0;
-  color: var(--text-tertiary);
-  font-size: 12px;
-}
-
 @media (max-width: 767px) {
-  .order-head {
-    flex-direction: column;
-  }
-
   .info-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .action-list .b-btn {
+    flex: 1;
   }
 }
 </style>

@@ -1,11 +1,11 @@
 .buy-flow {
   --ink: var(--text-primary-semantic);
-  --muted: var(--text-muted-semantic);
-  --line: var(--border-default-semantic);
+  --muted: var(--buy-muted);
+  --line: var(--buy-border);
   --paper: var(--surface-card);
   --soft: var(--surface-subtle);
-  --accent: var(--action-primary);
-  --tint: color-mix(in srgb, var(--action-primary) 8%, var(--surface-card));
+  --accent: var(--buy-emphasis);
+  --tint: var(--buy-surface);
   color: var(--ink);
   font-size: 14px;
   line-height: 1.65;
@@ -16,8 +16,8 @@
   margin: auto;
   padding: 24px var(--page-gutter) var(--page-end);
 }
-.buy-flow :is(input, textarea, select, .b-btn) {
-  border-radius: 10px;
+.buy-flow :where(input, textarea, select, .b-btn) {
+  border-radius: 12px;
   border: 1px solid var(--line);
   padding: 10px 14px;
   min-width: 0;
@@ -37,26 +37,69 @@
   white-space: nowrap;
   text-decoration: none;
 }
-.buy-flow .b-btn:hover,
-.buy-flow .b-btn[aria-pressed='true'] {
+
+.buy-flow .b-btn.light,
+.buy-flow .b-btn[aria-pressed='true'],
+.buy-flow .b-btn:not(:disabled):hover {
   background: var(--tint);
-  border-color: var(--accent);
+  color: var(--accent);
+  border-color: var(--buy-edge);
 }
-.buy-flow .b-btn.primary {
-  color: var(--action-primary-text);
-  background: var(--accent);
-  border-color: var(--accent);
+.buy-flow .b-btn.light:not(:disabled):hover {
+  border-color: var(--buy-focus);
 }
-.buy-flow .b-btn.primary:hover {
-  background: var(--action-primary-hover);
+.buy-flow .b-btn.primary,
+.buy-flow .b-btn.primary:not(:disabled):hover {
+  color: var(--buy-on-primary);
+  background: var(--buy-primary);
+  border-color: transparent;
+  box-shadow: 0 4px 10px color-mix(in srgb, var(--buy-focus) 14%, transparent);
+}
+.buy-flow .b-btn.primary:not(:disabled):hover {
+  background: var(--buy-primary-hover);
+}
+.buy-flow .b-btn.danger,
+.buy-flow .b-btn.danger:not(:disabled):hover {
+  background: var(--status-danger-surface);
+  color: var(--status-danger);
+  border-color: transparent;
+}
+.buy-flow .b-btn.danger:not(:disabled):hover {
+  border-color: currentColor;
 }
 .buy-flow button:disabled {
-  opacity: 0.55;
-  cursor: default;
+  cursor: not-allowed;
+}
+.buy-flow button.b-btn:disabled {
+  color: var(--buy-on-disabled);
+  background: var(--buy-disabled);
+  border-color: transparent;
+  opacity: 1;
+  box-shadow: none;
 }
 .buy-flow :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--buy-focus);
   outline-offset: 2px;
+}
+.buy-flow :is(input, textarea, select):focus-visible {
+  outline-offset: 0;
+}
+.buy-flow :is(input, textarea)::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+.buy-flow :is(input, textarea, select) {
+  scroll-margin-block: 100px;
+}
+.buy-flow :is(input, textarea, select)[aria-invalid='true'] {
+  border-color: var(--status-danger);
+  outline-color: var(--status-danger);
+}
+.buy-flow .b-back:hover,
+.buy-flow .b-note a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .buy-flow :is(h1, h2, h3, p) {
   margin: 0;
@@ -88,7 +131,7 @@
   color: var(--muted);
   font-size: 13px;
 }
-.buy-flow .b-panel {
+:where(.buy-flow) .b-panel {
   background: var(--paper);
   border-radius: 16px;
   border: 1px solid var(--line);
@@ -96,12 +139,25 @@
   min-width: 0;
 }
 .buy-flow .b-tag {
-  border-radius: 6px;
-  color: var(--ink);
+  border-radius: 20px;
+  color: var(--accent);
+  font-weight: 600;
   font-size: 12px;
   background: var(--tint);
   padding: 4px 10px;
   white-space: nowrap;
+}
+.buy-flow [data-tone='neutral'] {
+  color: var(--muted);
+  background: var(--soft);
+}
+.buy-flow [data-tone='notice'] {
+  color: var(--buy-notice);
+  background: var(--buy-notice-surface);
+}
+.buy-flow [data-tone='danger'] {
+  color: var(--status-danger);
+  background: var(--status-danger-surface);
 }
 .buy-flow.b-stack,
 .buy-flow .b-stack {
@@ -130,13 +186,14 @@
 .buy-flow .b-text {
   white-space: pre-wrap;
 }
-.buy-flow .b-note {
+:where(.buy-flow) .b-note {
   background: var(--tint);
   padding: 12px 16px;
-  border-radius: 10px;
+  border-radius: 12px;
   font-size: 13px;
 }
 .buy-flow .b-price {
+  color: var(--accent);
   font-size: 23px;
   font-weight: 700;
   line-height: 1.3;
@@ -155,7 +212,7 @@
   gap: 6px;
   align-items: center;
   color: var(--muted);
-  min-height: 40px;
+  min-height: 44px;
   text-decoration: none;
 }
 .buy-flow .b-pager {
@@ -172,6 +229,11 @@
   .buy-flow.b-page {
     padding-top: 12px;
   }
+  .buy-flow :is(input, textarea, select) {
+    font-size: 16px;
+    line-height: 1.5;
+    padding: 9px 10px;
+  }
   .buy-flow h1 {
     font-size: 20px;
   }
@@ -182,7 +244,7 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;
   }
-  .buy-flow .b-panel {
+  :where(.buy-flow) .b-panel {
     padding: 16px;
     border-radius: 14px;
   }

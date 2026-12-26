@@ -1,0 +1,59 @@
+// @vitest-environment jsdom
+import { mount, flushPromises } from '@vue/test-utils'
+import { it, expect, vi, afterEach } from 'vitest'
+import BuyRequestMarketplace from '@/components/home/BuyRequestMarketplace.vue'
+import { fetchMarketplaceBuyRequests } from '@/services/homeMarketplaceService'
+
+vi.mock('@/services/homeMarketplaceService', () => ({ fetchMarketplaceBuyRequests: vi.fn() }))
+const empty = { success: true, data: { requests: [], pagination: { total: 0, totalPages: 0 } } }
+let wrapper
+const button = (text) => wrapper.findAll('button').find((b) => b.text() === text)
+async function open() {
+  fetchMarketplaceBuyRequests.mockResolvedValue(empty)
+  wrapper = mount(BuyRequestMarketplace, {
+    global: { stubs: { RouterLink: { props: ['to'], template: '<a :href="to"><slot /></a>' } } }
+  })
+  await flushPromises()
+}
+afterEach(() => {
+  wrapper.unmount()
+  vi.useRealTimers()
+  vi.resetAllMocks()
+})
+it('广场无数据时可发布，收藏或其他筛选无结果时支持清除', async () => {
+  await open()
+  expect(button('清除筛选')).toBeUndefined()
+  expect(wrapper.get('[role="status"] a').attributes('href')).toBe('/buy-requests/new')
+  await button('已收藏').trigger('click')
+  await flushPromises()
+  expect(wrapper.text()).toContain('还没有可接单的收藏')
+  await button('清除筛选').trigger('click')
+  await flushPromises()
+  expect(button('已收藏').attributes('aria-pressed')).toBe('false')
+  expect(fetchMarketplaceBuyRequests).toHaveBeenLastCalledWith(
+    expect.objectContaining({ category: '', quick: '', search: '' })
+  )
+})
+it('按回车搜索取消延后请求，之前的慢请求不能覆盖新筛选', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+  await open()
+  let resolve
+  fetchMarketplaceBuyRequests.mockReturnValueOnce(
+    new Promise((done) => {
+      resolve = done
+    })
+  )
+  await wrapper.get('input').setValue('  博客 ')
+  await wrapper.get('form').trigger('submit')
+  expect(fetchMarketplaceBuyRequests).toHaveBeenLastCalledWith(expect.objectContaining({ search: '博客' }))
+  await button('设计创作').trigger('click')
+  resolve({
+    success: true,
+    data: { requests: [{ id: 34, title: '旧结果' }], pagination: { total: 1, totalPages: 1 } }
+  })
+  await vi.advanceTimersByTimeAsync(500)
+  await flushPromises()
+  expect(fetchMarketplaceBuyRequests).toHaveBeenCalledTimes(3)
+  expect(wrapper.text()).not.toContain('旧结果')
+  expect(wrapper.text()).toContain('没有符合条件')
+})

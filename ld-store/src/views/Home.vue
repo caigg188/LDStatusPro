@@ -24,7 +24,7 @@
         </div>
       </section>
 
-      <div class="section-tabs-wrapper">
+      <div class="section-tabs-wrapper" :class="{ 'buy-tabs': activeSection === 'buy' }">
         <LiquidTabs
           :model-value="activeSection"
           :tabs="sectionTabs"
@@ -182,4 +182,9 @@ onDeactivated(() => {
   .banner-stats { grid-template-columns: repeat(2, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) { .link-credit, .link-linuxdo { transition: none; } }
+.buy-tabs {
+  --liquid-tab-active-text: var(--buy-emphasis);
+  --liquid-indicator-bg: var(--buy-surface);
+  --liquid-indicator-border: var(--buy-edge);
+}
 </style>
