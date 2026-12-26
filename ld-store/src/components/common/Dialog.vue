@@ -11,7 +11,11 @@
             <h3 id="app-dialog-title" class="dialog-title">{{ dialog.title }}</h3>
           </div>
           
-          <div id="app-dialog-content" class="dialog-body">{{ dialog.content }}</div>
+          <div
+            id="app-dialog-content"
+            class="dialog-body"
+            :tabindex="dialog.content.includes('\n\n') ? 0 : undefined"
+          >{{ dialog.content }}</div>
           
           <div class="dialog-footer">
             <button
@@ -122,6 +126,9 @@ function handleSecondary() {
 }
 
 .dialog-container {
+  display: flex;
+  flex-direction: column;
+  max-height: 100%;
   background: var(--dropdown-bg);
   border-radius: 20px;
   width: 100%;
@@ -156,6 +163,9 @@ function handleSecondary() {
 }
 
 .dialog-body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 12px 24px 24px;
   font-size: 14px;
   color: var(--text-secondary);
@@ -163,6 +173,15 @@ function handleSecondary() {
   line-height: 1.6;
   white-space: pre-line;
   overflow-wrap: anywhere;
+}
+
+.dialog-body[tabindex] {
+  text-align: start;
+}
+
+.dialog-body:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -3px;
 }
 
 .dialog-footer {
@@ -278,7 +297,8 @@ function handleSecondary() {
 
   .dialog-container {
     max-width: 100%;
-    margin-bottom: env(safe-area-inset-bottom, 0);
+    max-height: calc(100% - env(safe-area-inset-bottom, 0px));
+    margin-bottom: env(safe-area-inset-bottom, 0px);
   }
 }
 @media (prefers-reduced-motion: reduce) {

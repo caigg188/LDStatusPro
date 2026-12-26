@@ -177,7 +177,7 @@ import Skeleton from '@/components/common/Skeleton.vue'
 import LoadMore from '@/components/common/LoadMore.vue'
 import { MAINTENANCE_STATE, isMaintenanceFeatureEnabled, isRestrictedMaintenanceMode } from '@/config/maintenance'
 import { createTtlLruCache } from '@/utils/ttlLruCache'
-import { normalizePriceFilterInput, normalizePriceFilterRange } from '@/utils/catalogFilters'
+import { marketCategoriesFor, normalizePriceFilterInput, normalizePriceFilterRange } from '@/utils/catalogFilters'
 import { catalogColumns, isMobileNav } from '@/config/breakpoints'
 
 defineOptions({ name: 'ProductsMarketplace' })
@@ -295,10 +295,7 @@ function saveCache(categoryId, sortKey, filters = buildCatalogFilters()) {
 }
 
 const categories = computed(() => toSafeArray(shopStore.categories))
-const marketCategories = computed(() => categories.value.filter((category) => {
-  const name = String(category?.name || '')
-  return name && name !== '小店' && name !== '友情小店'
-}))
+const marketCategories = computed(() => marketCategoriesFor(categories.value))
 const marketProducts = computed(() => toSafeArray(shopStore.products).filter((product) => product?.productType !== 'store'))
 const priorityImageIds = computed(() => new Set(
   marketProducts.value.filter((product) => !!product?.imageUrl).slice(0, 4).map((product) => product.id)

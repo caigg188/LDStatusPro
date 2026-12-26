@@ -46,6 +46,15 @@ describe('求购服务成交', () => {
     expect(buyTone({ ...order, receiptPending: true })).toBe('notice')
   })
 
+  it('修改中向服务方展示修改要求，重新交付后不再显示旧要求', async () => {
+    const revising = { ...order, myRole: 'provider', delivery: '初版图标', serviceStage: 'revision', revisionNote: '请缩短箭头' }
+    const w = mount(BuyFulfillment, { props: { order: revising } })
+    expect(w.text()).toContain('请缩短箭头')
+    expect(w.text()).toContain('上一版交付')
+    await w.setProps({ order: { ...revising, serviceStage: 'delivered' } })
+    expect(w.text()).not.toContain('请缩短箭头')
+  })
+
   it('退款走二次确认，说明不完整时不能提交，退款处理中隐藏验收', async () => {
     const w = mount(BuyFulfillment, { props: { order } })
     await button(w,'申请退款').trigger('click')
@@ -105,6 +114,19 @@ describe('求购服务成交', () => {
     await w.setProps({ session: { ...session, offer: { ...offer, version: 'second' } } })
     expect(w.get('[role="alert"]').text()).toContain('已更新')
     expect(button(w, '发送还价').element.disabled).toBe(true)
+    w.unmount()
+  })
+  it('长还价按版本展开，服务方核对条款后才可直接同意', async () => {
+    const counter = { ...offer, role: 'requester', scope: '交付可编辑源文件及完整说明'.repeat(6) }
+    const peer = { ...session, role: 'provider', offer: counter }
+    const w = mount(BuyQuote, { props: { session: peer, request: { status: 'negotiating' } } })
+    expect(w.text()).not.toContain(counter.scope)
+    expect(button(w, '同意并重新报价')).toBeUndefined()
+    await button(w, '展开服务范围和验收标准').trigger('click')
+    expect(w.text()).toContain(counter.scope)
+    expect(button(w, '同意并重新报价')).toBeDefined()
+    await w.setProps({ session: { ...peer, offer: { ...counter, version: 'updated' } } })
+    expect(button(w, '同意并重新报价')).toBeUndefined()
     w.unmount()
   })
   it('占用、买家自己还价、过期报价都不显示买家确认入口', async () => {

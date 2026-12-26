@@ -1,4 +1,3 @@
-export const categories = ['设计创作', '开发调试', '部署运维', '内容翻译', '音视频', '数据处理', '其他']
 export function remaining(time, now = Date.now()) {
   if (!time) return '长期有效'
   const hours = (Number(time) - now) / 3600000

@@ -54,7 +54,11 @@
     </BuyEmpty>
     <div v-else class="rows b-panel">
       <div v-for="item in items" :key="item.orderNo || item.id" class="entry request-card">
-        <BuyArt class="icon" :category="item.category || item.request?.category || '其他'" />
+        <BuyArt
+          class="icon"
+          :category="item.category || item.request?.category || '其他'"
+          :symbol="item.categoryIcon || item.request?.categoryIcon"
+        />
         <div>
           <div class="b-row">
             <h3 class="request-title">{{ item.title || item.requestTitle || item.request?.title }}</h3>

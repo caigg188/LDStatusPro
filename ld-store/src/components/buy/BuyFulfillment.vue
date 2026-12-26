@@ -27,7 +27,12 @@
     <div class="b-cols">
       <section class="b-panel b-stack">
         <h2>交付与验收</h2>
+        <div v-if="order.serviceStage === 'revision'" class="b-note" data-tone="notice">
+          <b>买家修改要求</b>
+          <p class="b-text">{{ order.revisionNote || '请在站内洽谈记录中查看修改要求。' }}</p>
+        </div>
         <p v-if="order.delivery" class="b-note b-text">
+          <template v-if="order.serviceStage === 'revision'"><b>上一版交付</b><br /></template>
           {{ order.delivery }}<br /><small>{{ date(order.deliveredAt) }}</small>
         </p>
         <p

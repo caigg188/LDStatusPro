@@ -88,7 +88,8 @@
   color: var(--muted);
   opacity: 1;
 }
-.buy-flow :is(input, textarea, select) {
+/* Leave room for the sticky header and mobile navigation on focus. */
+.buy-flow :is(input, textarea, select, button, a) {
   scroll-margin-block: 100px;
 }
 .buy-flow :is(input, textarea, select)[aria-invalid='true'] {

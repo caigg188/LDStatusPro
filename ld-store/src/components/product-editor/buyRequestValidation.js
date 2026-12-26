@@ -1,5 +1,3 @@
-import { categories } from '@/components/buy/presentation'
-
 // 与 API 的 requestSchema 保持一致。内容审核仍由服务端执行。
 function compact(value) {
   return value.normalize('NFKC').toLowerCase().replace(/[\p{Cf}\p{M}\p{P}\p{S}\s]/gu, '')
@@ -13,7 +11,7 @@ const textRules = {
 }
 const placeholder = /^(?:详聊|私聊|如题|见标题|同上|随便|测试|待定|不知道|无|暂无)+$/u
 
-export function validateBuyRequest(form, deadline, now) {
+export function validateBuyRequest(form, deadline, now, categories) {
   const errors = {}
   const normalized = {}
   for (const [key, [label, min, max, hint]] of Object.entries(textRules)) {
@@ -31,7 +29,7 @@ export function validateBuyRequest(form, deadline, now) {
   if (!errors.acceptance && normalized.acceptance === normalized.deliverables)
     errors.acceptance = '验收标准与交付内容相同，请说明怎样才算合格'
 
-  if (!categories.includes(form.category)) errors.category = '请选择服务分类'
+  if (!categories.some(item => item.name === form.category)) errors.category = '请选择服务分类'
   const price = String(form.price ?? '').trim()
   if (!price) errors.price = '请填写参考预算'
   else if (!Number.isFinite(Number(price)) || Number(price) < 0.01 || Number(price) > 99999.99)

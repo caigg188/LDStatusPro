@@ -41,7 +41,7 @@
           v-model="keyword"
           @input="typeSearch"
           aria-label="搜索求购标题或内容"
-          placeholder="搜索求购标题、关键词…"
+          placeholder="搜索求购…"
           maxlength="100"
         />
       </div>
@@ -62,14 +62,15 @@
         <option value="deadline">最早截止</option>
       </select>
     </form>
-    <div class="categories" aria-label="服务分类">
-      <button
-        v-for="name in ['全部', ...categories]"
-        :key="name"
-        :aria-pressed="category === name"
-        @click="chooseCategory(name)"
-      >
-        {{ name }}
+    <div class="categories">
+      <CategoryFilter
+        :categories="categories"
+        :current-category="category"
+        aria-label="求购分类"
+        @select="chooseCategory"
+      />
+      <button v-if="catalog.categoriesError" type="button" class="shuffle" @click="catalog.fetchCategories(true)">
+        重试加载分类
       </button>
       <span class="b-muted"
         >可接单 <b>{{ pagination.total }}</b> 条</span
@@ -110,7 +111,11 @@
           class="buy-card-link"
           :aria-label="`查看求购：${item.title}`"
         >
-          <BuyArt :category="item.category || '其他'" class="stamp" />
+          <BuyArt
+            :category="item.category || '其他'"
+            :symbol="item.categoryIcon"
+            class="stamp"
+          />
           <div class="meta">
             <b>{{ item.category }}</b
             ><small>{{ formatRelativeTime(item.createdAt) }}</small>
@@ -130,7 +135,7 @@
         <button
           class="save"
           :aria-pressed="saved.includes(String(item.id))"
-          :aria-label="'收藏 ' + item.title"
+          :aria-label="(saved.includes(String(item.id)) ? '取消收藏 ' : '收藏 ') + item.title"
           @click="bookmark(String(item.id))"
         >
           <Bookmark :size="17" />
@@ -158,7 +163,7 @@
 </template>
 <script setup>
 import BuyEmpty from '@/components/buy/BuyEmpty.vue'
-import { computed, ref, onActivated, onDeactivated, onMounted, onUnmounted } from 'vue'
+import { computed, ref, watch, onActivated, onDeactivated, onMounted, onUnmounted } from 'vue'
 import {
   RotateCcw,
   Shuffle,
@@ -174,14 +179,22 @@ import {
 import { formatRelativeTime } from '@/utils/format'
 import { fetchMarketplaceBuyRequests } from '@/services/homeMarketplaceService'
 import BuyArt from '@/components/buy/BuyArt.vue'
-import { categories, remaining } from '@/components/buy/presentation'
+import CategoryFilter from '@/components/product/CategoryFilter.vue'
+import { marketCategoriesFor } from '@/utils/catalogFilters'
+import { useCatalogStore } from '@/stores/catalog'
+import { useUserStore } from '@/stores/user'
+import { remaining } from '@/components/buy/presentation'
 import '@/components/buy/buy.css'
 defineOptions({ name: 'BuyRequestMarketplace' })
+const catalog = useCatalogStore()
+const user = useUserStore()
+const categories = computed(() => marketCategoriesFor(catalog.categories))
 const items = ref([]),
   pagination = ref({ page: 1, total: 0, totalPages: 0 }),
   keyword = ref(''),
-  category = ref('全部'),
+  category = ref(''),
   sort = ref('latest')
+const selectedCategory = computed(() => categories.value.find(item => item.id === category.value))
 const loading = ref(false),
   error = ref(''),
   quick = ref([]),
@@ -193,21 +206,28 @@ const shortcuts = [
   ['saved', '已收藏', Bookmark]
 ]
 const filtered = computed(() =>
-  Boolean(keyword.value.trim() || quick.value.length || category.value !== '全部')
+  Boolean(keyword.value.trim() || quick.value.length || category.value !== '')
 )
 const savedOnly = computed(
   () =>
     !keyword.value.trim() &&
-    category.value === '全部' &&
+    category.value === '' &&
     quick.value.length === 1 &&
     quick.value[0] === 'saved'
 )
 const key = 'ld-store:buy-bookmarks'
-try {
-  const list = JSON.parse(localStorage.getItem(key) || '[]')
-  if (Array.isArray(list)) saved.value = list.slice(0, 100).map(String)
-} catch {
-  /* private browsing */
+function syncBookmarks() {
+  try {
+    const list = JSON.parse(localStorage.getItem(key) || '[]')
+    if (!Array.isArray(list)) return
+    const next = list.slice(0, 100).map(String)
+    if (next.join(',') !== saved.value.join(',')) {
+      saved.value = next
+      if (quick.value.includes('saved')) last = 0
+    }
+  } catch {
+    /* private browsing */
+  }
 }
 function bookmark(id) {
   saved.value = saved.value.includes(id)
@@ -227,7 +247,7 @@ function toggle(id) {
 function reset() {
   keyword.value = ''
   quick.value = []
-  category.value = '全部'
+  category.value = ''
   loadRequests()
 }
 let sortSeed = crypto.randomUUID()
@@ -248,8 +268,9 @@ function typeSearch(event) {
   loading.value = true
   searchTimer = setTimeout(() => loadRequests(), 250)
 }
-function chooseCategory(name) {
-  category.value = name
+function chooseCategory(id) {
+  if (category.value === id) return
+  category.value = id
   loadRequests()
 }
 async function loadRequests(page = 1) {
@@ -263,7 +284,7 @@ async function loadRequests(page = 1) {
       page,
       pageSize: 20,
       search: keyword.value.trim(),
-      category: category.value === '全部' ? '' : category.value,
+      category: selectedCategory.value?.name || '',
       sort: sort.value,
       sortSeed,
       quick: quick.value.join(','),
@@ -281,7 +302,28 @@ async function loadRequests(page = 1) {
     if (controller === current && !current.signal.aborted) loading.value = false
   }
 }
+watch([() => user.sessionKey, () => user.trustLevel], () => {
+  stop()
+  category.value = ''
+  items.value = []
+  pagination.value = { page: 1, total: 0, totalPages: 0 }
+  last = 0
+  if (active) start()
+})
+watch(categories, (_, previous) => {
+  if (!category.value) return
+  const oldName = previous.find(item => item.id === category.value)?.name
+  if (oldName === selectedCategory.value?.name) return
+  if (!selectedCategory.value) category.value = ''
+  last = 0
+  if (active) loadRequests()
+})
+let active = false
 function start() {
+  if (timer) return
+  active = true
+  syncBookmarks()
+  catalog.fetchCategories()
   if (!loading.value && Date.now() - last > 30000) loadRequests(pagination.value.page)
   timer ??= setInterval(() => {
     now.value = Date.now()
@@ -297,7 +339,10 @@ function stop() {
 }
 onMounted(start)
 onActivated(start)
-onDeactivated(stop)
+onDeactivated(() => {
+  active = false
+  stop()
+})
 onUnmounted(stop)
 </script>
 <style scoped>
@@ -390,7 +435,7 @@ onUnmounted(stop)
   height: 100%;
 }
 .lookup button,
-.categories button,
+.categories .shuffle,
 .save {
   background: transparent;
   border: 0;
@@ -412,33 +457,17 @@ onUnmounted(stop)
 .categories {
   display: flex;
   align-items: center;
-  overflow: auto;
-  scrollbar-width: none;
-  gap: 4px;
+  gap: 12px;
   margin-bottom: 14px;
   white-space: nowrap;
 }
-.categories button {
-  padding: 0 15px;
-  min-height: 44px;
-  font-size: 14px;
-  font-weight: 600;
-  border-radius: 22px;
+.categories .category-filter {
+  min-width: 0;
+  flex: 1;
 }
-.categories button:focus-visible,
+.categories .shuffle:focus-visible,
 .save:focus-visible {
   outline-offset: -3px;
-}
-.categories button:hover,
-.categories button[aria-pressed='true'] {
-  color: var(--accent);
-  background: var(--tint);
-}
-.categories button[aria-pressed='true'] {
-  box-shadow: inset 0 0 0 1px var(--buy-edge);
-}
-.categories span {
-  margin-left: auto;
 }
 .categories b,
 .categories .shuffle {
@@ -447,7 +476,13 @@ onUnmounted(stop)
 .categories .shuffle {
   display: flex;
   gap: 5px;
+  padding: 0 8px;
+  min-height: 44px;
   font-size: 13px;
+}
+.categories .shuffle:hover {
+  background: var(--tint);
+  border-radius: 12px;
 }
 .cards {
   display: grid;
@@ -647,9 +682,8 @@ footer svg:last-child {
     margin-bottom: 10px;
     gap: 0;
   }
-  .categories button {
-    padding: 0 12px;
-    font-size: 13px;
+  .categories .shuffle {
+    padding: 0 4px;
   }
   .cards {
     display: block;

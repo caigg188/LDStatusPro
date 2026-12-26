@@ -54,12 +54,21 @@
           >
         </div>
         <div class="term"><span>交付周期</span>付款后 {{ quote.days }} 天</div>
-        <div class="term">
-          <span>服务范围</span><b class="b-text">{{ quote.scope }}</b>
-        </div>
-        <div class="term">
-          <span>验收标准</span><b class="b-text">{{ quote.acceptance }}</b>
-        </div>
+        <button
+          v-if="longTerms"
+          type="button"
+          class="b-btn light terms-toggle"
+          :aria-expanded="!folded"
+          @click="expandedVersion = folded ? quote.version : null"
+        >{{ folded ? '展开' : '收起' }}服务范围和验收标准</button>
+        <template v-if="!folded">
+          <div class="term" :class="{ long: longTerms }">
+            <span>服务范围</span><b class="b-text">{{ quote.scope }}</b>
+          </div>
+          <div class="term" :class="{ long: longTerms }">
+            <span>验收标准</span><b class="b-text">{{ quote.acceptance }}</b>
+          </div>
+        </template>
         <small class="b-muted">报价有效至 {{ new Date(quote.expiresAt).toLocaleString() }}</small>
       </template>
       <p v-else>沟通清楚后，发一份包含报价、工期和验收标准的方案。</p>
@@ -68,7 +77,7 @@
           {{ provider ? (quote ? '调整报价' : '我要报价') : '还价' }}
         </button>
         <button
-          v-if="!expired && quote && quote.role !== session.role"
+          v-if="!expired && quote && quote.role !== session.role && !(provider && folded)"
           :disabled="busy || saving"
           class="b-btn primary"
           @click="confirm"
@@ -101,6 +110,13 @@ const timer = setInterval(() => {
 onUnmounted(() => clearInterval(timer))
 const provider = computed(() => props.session.role === 'provider')
 const quote = computed(() => props.session.offer)
+const expandedVersion = ref(null)
+const longTerms = computed(() => {
+  if (!quote.value) return false
+  const text = [quote.value.scope, quote.value.acceptance].join('\n')
+  return text.length > 64 || text.split('\n').length > 4
+})
+const folded = computed(() => longTerms.value && expandedVersion.value !== quote.value.version)
 const expired = computed(() => quote.value && quote.value.expiresAt <= now.value)
 const mayQuote = computed(
   () =>
@@ -144,6 +160,8 @@ function confirm() {
   )
     return
   if (provider.value) {
+    // A matching counteroffer is sent immediately, so expose the terms first.
+    if (folded.value) return
     edit()
     submit()
   } else emit('order', quote.value)
@@ -193,6 +211,15 @@ async function submit() {
   text-align: right;
   font-size: 13px;
 }
+.term.long {
+  flex-direction: column;
+  text-align: start;
+  gap: 4px;
+}
+.quote .b-btn.terms-toggle {
+  flex: none;
+  white-space: normal;
+}
 .term span {
   white-space: nowrap;
   color: var(--muted);
@@ -207,7 +234,8 @@ async function submit() {
 }
 @media (max-width: 767px) {
   .b-panel.quote {
-    padding: 14px 12px;
+    padding: 12px;
+    gap: 8px;
   }
   .quote .b-btn {
     padding-inline: 8px;

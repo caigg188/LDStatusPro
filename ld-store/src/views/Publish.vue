@@ -20,7 +20,7 @@
     <!-- 使用说明弹窗 -->
     <Teleport to="body">
       <Transition name="modal" @after-leave="guideClosing = false">
-        <div v-if="showGuideModal" class="guide-modal-overlay" @click.self="closeGuideModal">
+        <div v-if="showGuideModal && publishMode === 'product'" class="guide-modal-overlay" @click.self="closeGuideModal">
           <div class="guide-modal">
             <div class="guide-modal-header">
               <div class="guide-modal-icon">
@@ -412,6 +412,7 @@ import { useFulfillmentReminder } from '@/composables/useFulfillmentReminder'
 import { reactive, ref, computed, nextTick, onBeforeUnmount, onMounted, watch } from 'vue'
 import { ArrowUpRight, KeyRound, PackageCheck, CircleAlert, CircleCheck, Clock3, Cloud, FlaskConical, Image as ImageIcon, ShieldAlert } from '@lucide/vue'
 import { onBeforeRouteLeave, useRouter, useRoute } from 'vue-router'
+import { marketCategoriesFor } from '@/utils/catalogFilters'
 import { useCatalogStore } from '@/stores/catalog'
 import { useInventoryStore } from '@/stores/inventory'
 import { useUserStore } from '@/stores/user'
@@ -700,7 +701,7 @@ async function loadCategories() {
   try {
     const result = await catalogStore.fetchCategories()
     const availableCategories = result.success && Array.isArray(result.data.categories)
-      ? result.data.categories.filter(cat => cat.name !== '小店' && cat.name !== '友情小店')
+      ? marketCategoriesFor(result.data.categories)
       : []
 
     if (availableCategories.length === 0) {
@@ -786,7 +787,7 @@ const productSubmittingBusy = computed(() => submitting.value || submitConfirmin
 const publishOverlayVisible = computed(() => productSubmittingBusy.value || buySubmitting.value)
 
 const publishOverlayTitle = computed(() => {
-  if (publishMode.value === 'buy') return '正在发布求购'
+  if (publishMode.value === 'buy') return '正在提交审核'
   if (submitConfirming.value) return '正在确认发布结果'
   if (submitting.value && form.value.productType === 'cdk' && (form.value.cdkCodes.trim() || form.value.sharedCdkCode.trim())) {
     return '正在发布并上传 CDK'
@@ -1276,6 +1277,9 @@ onMounted(async () => {
   if (!props.lockedMode && (queryType === 'buy' || queryType === 'request')) {
     publishMode.value = 'buy'
   }
+
+  // 独立求购入口只需要买家身份，不能恢复卖家草稿或触发商户引导。
+  if (props.lockedMode && publishMode.value === 'buy') return
 
   // 检查是否需要显示引导弹窗
   const hasSeenGuide = localStorage.getItem(GUIDE_MODAL_KEY)

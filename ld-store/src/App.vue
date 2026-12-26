@@ -220,6 +220,24 @@ onUnmounted(() => {
   bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
 }
 
+/* 求购列表的收藏、报价和履约按钮沿右侧排列。窄屏时为快捷菜单留独立的页尾位置。 */
+@media (max-width: 1439px) {
+  .app-container:has(.corner-menu):has(.buy-flow, .buy-messages, .buy-orders) {
+    position: relative;
+    padding-bottom: calc(2 * var(--space-8));
+  }
+
+  .app-container:has(.buy-flow, .buy-messages, .buy-orders) .corner-menu {
+    position: absolute;
+    bottom: var(--page-end);
+  }
+
+  .app-container:has(.buy-flow, .buy-messages, .buy-orders) .corner-menu:not(.is-open) :deep(.backtop-button) {
+    right: 64px;
+    bottom: var(--space-1);
+  }
+}
+
 /* 普通页面为底部导航留位。详情和结算的吸底操作栏在文档流中自行占位。 */
 @media (max-width: 767px) {
   .app-container:has(.app-footer) {
