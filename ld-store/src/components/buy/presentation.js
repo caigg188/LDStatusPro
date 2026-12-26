@@ -7,6 +7,10 @@ export function remaining(time, now = Date.now()) {
   return hours < 24 ? '还剩 ' + Math.floor(hours) + ' 小时' : '还剩 ' + Math.floor(hours / 24) + ' 天'
 }
 const labels = {
+  payment_review: '支付待核账',
+  payment_blocked: '支付暂停',
+  deadline_passed: '已截止',
+  active: '洽谈中',
   pending_review: '待人工审核',
   rejected: '审核未通过',
   blocked: '已封禁',
@@ -33,14 +37,61 @@ const labels = {
   failed: '退款失败',
   external_dispute: '外部争议'
 }
-export function buyLabel(item) {
+function buyState(item) {
   if (!item.reversalStatus) {
-    if (item.receiptPending || item.paymentOverdue) return '支付待核账'
-    if (item.paymentBlocked) return '支付暂停'
+    if (item.receiptPending || item.paymentOverdue) return 'payment_review'
+    if (item.paymentBlocked) return 'payment_blocked'
   }
   const state = item.reversalStatus || item.serviceStage || item.status
-  if (['open', 'negotiating'].includes(state) && item.deadline && item.deadline <= Date.now()) return '已截止'
+  if (['open', 'negotiating'].includes(state) && item.deadline && item.deadline <= Date.now())
+    return 'deadline_passed'
+  return state
+}
+
+export function buyTone(item) {
+  const state = buyState(item)
+  if (['blocked', 'rejected', 'failed', 'disputed', 'external_dispute', 'payment_blocked'].includes(state))
+    return 'danger'
+  if (
+    [
+      'pending_review',
+      'pending',
+      'delivered',
+      'revision',
+      'refund_requested',
+      'queued',
+      'processing',
+      'review',
+      'unknown',
+      'payment_review'
+    ].includes(state)
+  )
+    return 'notice'
+  if (
+    ['open', 'negotiating', 'matched', 'paid', 'working', 'completed', 'accepted', 'active'].includes(state)
+  )
+    return 'positive'
+  return 'neutral'
+}
+
+export function buyLabel(item) {
+  const state = buyState(item)
   return labels[state] || state
+}
+
+// 历史订单可能没有 canPay。新协议订单要求服务端明确允许支付。
+export function canPayBuyOrder(order) {
+  return (
+    order?.status === 'pending' &&
+    order.myRole === 'requester' &&
+    (order.agreement ? order.canPay === true : order.canPay !== false) &&
+    !order.paidAt &&
+    !(Number(order.receivedAmount) > 0) &&
+    !order.reversalStatus &&
+    !order.receiptPending &&
+    !order.paymentBlocked &&
+    !order.paymentOverdue
+  )
 }
 
 // Paid sessions stay open for delivery messages, even when the agreement has been refunded.
@@ -54,8 +105,15 @@ export function canNegotiate(request, session) {
 
 // Advisory only. Server validation also covers split messages, quotes and service notes.
 export function chatWarning(text) {
-  const value = text.normalize('NFKC').toLowerCase().replace(/[\s\p{Cf}\p{M}]/gu, '')
-  if (/@[\p{L}\d_.-]{2,}|https?:\/\/|微信|加微(?!调|型|小|距|服务|动画|笑|观)|加v(?![a-uw-z])|闲鱼交易|站外交易|1[3-9]\d{9}(?!\d)/u.test(value))
+  const value = text
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/[\s\p{Cf}\p{M}]/gu, '')
+  if (
+    /@[\p{L}\d_.-]{2,}|https?:\/\/|微信|加微(?!调|型|小|距|服务|动画|笑|观)|加v(?![a-uw-z])|闲鱼交易|站外交易|1[3-9]\d{9}(?!\d)/u.test(
+      value
+    )
+  )
     return '请移除联系方式、外部链接或站外交易信息'
   if (/傻逼|去死|你妈的|nmsl|fuckyou/u.test(value)) return '请使用文明用语'
   if (/验证码[:=是]|密码[:=是]|助记词[:=是]|私钥[:=是]/u.test(value)) return '请移除账号凭据或验证码'

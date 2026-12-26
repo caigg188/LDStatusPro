@@ -103,8 +103,8 @@
     </Teleport>
 
     <div class="page-container" :class="{ 'buy-width': publishMode === 'buy' }">
-      <div v-if="publishMode !== 'product' || !lockedMode" class="page-header">
-        <h1 class="page-title">{{ publishMode === 'product' ? '发布物品' : '发布求购' }}</h1>
+      <div v-if="publishMode === 'product' && !lockedMode" class="page-header">
+        <h1 class="page-title">发布物品</h1>
       </div>
       
       <div v-if="!lockedMode" class="publish-mode-switch">
@@ -1322,6 +1322,11 @@ onBeforeUnmount(() => {
 }
 
 .page-container.buy-width { max-width: 1080px; }
+.buy-width .mode-btn.active {
+  color: var(--buy-emphasis);
+  background: var(--buy-surface);
+  border-color: var(--buy-edge);
+}
 
 .page-header {
   margin-bottom: var(--space-4);

@@ -1,5 +1,5 @@
 <template>
-  <div class="orders-page" :class="{ 'seller-orders-page': sellerMode }">
+  <div class="orders-page" :class="{ 'seller-orders-page': sellerMode, 'buy-orders': currentRole === 'buy' }">
     <template v-if="sellerMode">
       <SellerPageToolbar eyebrow="交易台账" description="按下单时间从新到旧排列，时间均为北京时间。筛选、页码与来源会保留在地址中。">
         <!-- Tab selection/focus belongs to each control; pending feedback belongs to the list. -->
@@ -162,8 +162,8 @@
         :hint="currentRole === 'buyer' ? '您还没有购买任何物品' : (currentRole === 'seller' ? '您还没有收到任何商品订单' : (sellerMode ? '您还没有作为服务方完成求购交易' : '您还没有求购订单'))"
       >
         <template #action>
-          <router-link to="/" class="browse-btn">
-            浏览物品
+          <router-link :to="currentRole === 'buy' ? '/?section=buy' : '/'" class="browse-btn">
+            {{ currentRole === 'buy' ? '逛逛求购广场' : '浏览物品' }}
           </router-link>
         </template>
       </EmptyState>
@@ -180,7 +180,7 @@
                 {{ getExpireCountdownText(order) }}
               </span>
             </div>
-            <span :class="['order-status', getStatusClass(displayOrderStatus(order))]">
+            <span :class="['order-status', getStatusClass(displayOrderStatus(order))]" :data-tone="isBuyRequestOrder(order) ? buyTone(order) : undefined">
               {{ getStatusText(displayOrderStatus(order), order) }}<small v-if="refundStageText(order)"> · {{ refundStageText(order) }}</small>
             </span>
           </router-link>
@@ -227,10 +227,10 @@
               </template>
               <template v-else-if="isBuyRequestOrder(order)">
                 <button
-                  v-if="order.status === 'pending' && order.canPay!==false && order.myRole === 'requester' && !isPaymentMaintenanceBlocked"
+                  v-if="canRepay(order) && !isPaymentMaintenanceBlocked"
                   class="action-btn pay-btn"
                   @click.stop="handleRepay(order)"
-                  :disabled="payingOrderId === getOrderKey(order)"
+                  :disabled="payingOrderId === getOrderKey(order) || refreshingBuyOrderId === getOrderKey(order)"
                 >
                   {{ payingOrderId === getOrderKey(order) ? '跳转中...' : '立即支付' }}
                 </button>
@@ -238,7 +238,7 @@
                   v-if="(order.status === 'pending' || order.status === 'paid') && !isPaymentMaintenanceBlocked"
                   class="action-btn ghost-btn"
                   @click.stop="handleRefreshBuyOrder(order)"
-                  :disabled="refreshingBuyOrderId === getOrderKey(order)"
+                  :disabled="refreshingBuyOrderId === getOrderKey(order) || payingOrderId === getOrderKey(order)"
                 >
                   {{ refreshingBuyOrderId === getOrderKey(order) ? '刷新中...' : '刷新状态' }}
                 </button>
@@ -312,7 +312,7 @@
 </template>
 
 <script setup>
-import {buyLabel} from '@/components/buy/presentation'
+import { buyLabel, canPayBuyOrder, buyTone } from '@/components/buy/presentation'
 import { normalizeResourceId } from '@/utils/resourceId'
 import FulfillmentDeadline from '@/components/order/FulfillmentDeadline.vue'
 import { computed, ref, onMounted, onUnmounted, watch, nextTick } from 'vue'
@@ -891,7 +891,7 @@ function closeDeliverForm() {
 
 function canRepay(order) {
   if (isBuyRequestOrder(order)) {
-    return order.myRole === 'requester'
+    return canPayBuyOrder(order)
   }
   return currentRole.value === 'buyer' && isPlatformOrder(order)
 }
@@ -1080,6 +1080,7 @@ async function handleRepay(order) {
 
   const orderNo = getOrderKey(order)
   if (!orderNo || orderActions.isBusy('payment', orderNo)) return
+  if (isBuyRequestOrder(order) && (!canPayBuyOrder(order) || orderActions.isBusy('buyRefresh', orderNo))) return
 
   const loadingId = toast.loading('正在获取支付链接...')
   const preparedWindow = preparePaymentPopup()
@@ -1175,7 +1176,7 @@ async function handleRefreshBuyOrder(order) {
   }
 
   const orderNo = getOrderKey(order)
-  if (!orderNo || orderActions.isBusy('buyRefresh', orderNo)) return
+  if (!orderNo || orderActions.isBusy('buyRefresh', orderNo) || orderActions.isBusy('payment', orderNo)) return
 
   try {
     const result = await orderActions.run('buyRefresh', orderNo, () => orderStore.refreshBuyOrderStatus(orderNo))
@@ -2293,4 +2294,26 @@ onUnmounted(() => {
 @media (prefers-reduced-motion: reduce) {
   .seller-order-ledger { transition: none; }
 }
+.buy-orders {
+  --liquid-tab-active-text: var(--buy-emphasis);
+  --liquid-indicator-bg: var(--buy-surface);
+  --liquid-indicator-border: var(--buy-edge);
+}
+.buy-orders :is(.order-amount, .seller-order-amount, .seller-row-detail) { color:var(--buy-emphasis); }
+.buy-orders :is(.action-btn, .seller-row-detail, .seller-row-secondary) { min-height:44px; }
+.buy-orders :is(.action-btn.pay-btn,.browse-btn) {
+  background:var(--buy-primary);
+  color:var(--buy-on-primary);
+}
+.buy-orders :is(.action-btn.enter-btn, .order-status[data-tone="positive"]) {
+  color:var(--buy-emphasis);
+  background:var(--buy-surface);
+}
+.buy-orders :is(.order-expire-chip,.order-status[data-tone="notice"]) {
+  color:var(--buy-notice);
+  background:var(--buy-notice-surface);
+}
+.buy-orders .order-status[data-tone="danger"] { color:var(--status-danger); background:var(--status-danger-surface); }
+.buy-orders .order-status[data-tone="neutral"] { color:var(--buy-muted); background:var(--surface-subtle); }
+.buy-orders .action-btn:disabled { color:var(--buy-on-disabled); background:var(--buy-disabled); opacity:1; }
 </style>

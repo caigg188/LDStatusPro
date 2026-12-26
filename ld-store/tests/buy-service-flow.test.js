@@ -3,7 +3,7 @@ import { mount, flushPromises } from '@vue/test-utils'
 import { describe, it, expect, vi } from 'vitest'
 import BuyQuote from '@/components/buy/BuyQuote.vue'
 import BuyFulfillment from '@/components/buy/BuyFulfillment.vue'
-import { buyLabel, chatWarning } from '@/components/buy/presentation'
+import { buyLabel, buyTone, canPayBuyOrder, chatWarning } from '@/components/buy/presentation'
 import { changeBuyService } from '@/services/shop/buyRequestService'
 
 vi.mock('@/composables/useToast', () => ({ useToast: () => ({ error: vi.fn() }) }))
@@ -32,6 +32,37 @@ const order = {
 }
 const button = (wrapper, label) => wrapper.findAll('button').find((b) => b.text() === label)
 describe('求购服务成交', () => {
+  it('保留历史订单的补付资格，新协议、暂停、核账及退款状态不误导付款', () => {
+    const pending = { status: 'pending', myRole: 'requester' }
+    expect(canPayBuyOrder(pending)).toBe(true)
+    expect(canPayBuyOrder({ ...pending, agreement: offer })).toBe(false)
+    expect(canPayBuyOrder({ ...pending, agreement: offer, canPay: true })).toBe(true)
+    for (const update of [
+      {status:'paid'}, {canPay:false}, {myRole:'provider'}, {paymentBlocked:true}, {receiptPending:true},
+      {paymentOverdue:true}, {reversalStatus:'processing'}, {paidAt:Date.now()}, {receivedAmount:8.52}
+    ]) expect(canPayBuyOrder({...pending,canPay:true,...update})).toBe(false)
+    expect(buyTone({ ...order, reversalStatus: 'failed' })).toBe('danger')
+    expect(buyTone({ ...order, reversalStatus: 'refunded' })).toBe('neutral')
+    expect(buyTone({ ...order, receiptPending: true })).toBe('notice')
+  })
+
+  it('退款走二次确认，说明不完整时不能提交，退款处理中隐藏验收', async () => {
+    const w = mount(BuyFulfillment, { props: { order } })
+    await button(w,'申请退款').trigger('click')
+    const confirm = button(w,'确认申请退款')
+    expect(confirm.classes()).toContain('danger')
+    expect(confirm.element.disabled).toBe(true)
+    await w.get('textarea').setValue('交付数量不足')
+    expect(confirm.element.disabled).toBe(false)
+    await w.setProps({order:{...order,reversalStatus:'processing'}})
+    expect(button(w,'确认申请退款')).toBeUndefined()
+    expect(button(w,'验收完成')).toBeUndefined()
+    expect(w.find('ol').exists()).toBe(false)
+    expect(w.text()).toContain('退款处理中')
+    expect(changeBuyService).not.toHaveBeenCalled()
+    w.unmount()
+  })
+
   it('给显式联系或敏感凭据输入即时提示，正常技术需求可发送', () => {
     expect(chatWarning('联 系 我 Ｖ 信，微 信号是abc')).toContain('联系')
     expect(chatWarning('请增加微调功能')).toBe('')
@@ -48,12 +79,29 @@ describe('求购服务成交', () => {
     expect(button(w, '刷新支付状态')).toBeTruthy()
     w.unmount()
   })
+  it('买家能在正常待付状态发起支付，核账期间不能重复付款', async () => {
+    const pending = { ...order, status:'pending', canPay:true, serviceStage:null }
+    const w = mount(BuyFulfillment, { props: {order:pending,canPay:true} })
+    await button(w, '支付 8.52 LDC').trigger('click')
+    expect(w.emitted('pay')).toHaveLength(1)
+    await w.setProps({refreshing:true})
+    expect(button(w,'支付 8.52 LDC').element.disabled).toBe(true)
+    await w.setProps({refreshing:false,order:{...pending,reversalStatus:'review'}})
+    expect(button(w,'支付 8.52 LDC')).toBeUndefined()
+    w.unmount()
+  })
+
   it('传递实际报价，切换版本后不能发送旧还价', async () => {
     const w = mount(BuyQuote, { props: { session, request: { status: 'negotiating', budgetPrice: 100 } } })
     await button(w, '确认并下单').trigger('click')
     expect(w.emitted('order')[0][0]).toMatchObject({ version: 'first', cents: 852 })
     await button(w, '还价').trigger('click')
     expect(w.get('input').element.value).toBe('8.52')
+    await w.get('input').setValue('0.001')
+    expect(button(w, '发送还价').element.disabled).toBe(true)
+    expect(w.get('[role="alert"]').text()).toContain('两位小数')
+    await w.get('input').setValue('12.50')
+    expect(button(w, '发送还价').element.disabled).toBe(false)
     await w.setProps({ session: { ...session, offer: { ...offer, version: 'second' } } })
     expect(w.get('[role="alert"]').text()).toContain('已更新')
     expect(button(w, '发送还价').element.disabled).toBe(true)

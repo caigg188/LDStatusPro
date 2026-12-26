@@ -6,20 +6,24 @@
     <div v-if="loading" class="b-empty">加载中…</div>
     <div v-else-if="!requestData" class="b-empty">这条求购暂时不可见或已结束</div>
     <template v-else>
-      <div class="b-row spread">
-        <h1>{{ requestData.title }}</h1>
+      <div class="b-row spread request-head">
+        <div class="request-name">
+          <BuyArt :category="requestData.category || '其他'" width="44" height="44" />
+          <h1>{{ requestData.title }}</h1>
+        </div>
         <div class="b-row">
           <span class="b-muted">参考预算</span
           ><strong class="b-price">{{ requestData.budgetPrice }} <small>LDC</small></strong>
         </div>
       </div>
-      <div v-if="requestData.reviewReason" class="b-note">
+      <div v-if="requestData.reviewReason" class="b-note" data-tone="notice">
         {{ buyLabel(requestData) }} · {{ requestData.reviewReason }}
       </div>
       <details class="b-panel summary" :open="!activeSession">
         <summary>
-          {{ requestData.category }} · {{ buyLabel(requestData) }} ·
-          {{ remaining(requestData.deadline) }}　查看需求
+          <span class="b-tag" :data-tone="buyTone(requestData)">{{ buyLabel(requestData) }}</span>
+          {{ requestData.category || '其他' }} · {{ remaining(requestData.deadline) }}
+          <span class="expand">查看需求</span><span class="collapse">收起需求</span>
         </summary>
         <div class="b-cols">
           <div class="b-stack">
@@ -43,7 +47,7 @@
             >
               发起洽谈与报价
             </button>
-            <button class="b-btn" v-if="viewerRole !== 'requester'" @click="bookmark">
+            <button :aria-pressed="saved" class="b-btn" v-if="viewerRole !== 'requester'" @click="bookmark">
               {{ saved ? '取消收藏' : '收藏求购' }}
             </button>
             <router-link
@@ -67,9 +71,9 @@
         <aside v-if="viewerRole === 'requester'" class="roster b-panel">
           <div class="b-row spread">
             <h3>服务方洽谈</h3>
-            <button v-if="canCompare" class="b-btn" @click="compare = !compare">{{ compare ? '收起对比' : '对比报价' }}</button>
+            <button v-if="canCompare" :aria-pressed="compare" class="b-btn light" @click="compare = !compare">{{ compare ? '收起对比' : '对比报价' }}</button>
           </div>
-          <div class="choices">
+          <div class="choices" ref="choices">
             <button
               v-for="s in sessions"
               :key="s.id"
@@ -95,10 +99,12 @@
         </aside>
         <section class="thread b-panel">
           <header class="b-row spread">
-            <b
-              >{{ activeSession.counterpartyPublicUsername }}
-              <span class="b-tag">{{ viewerRole === 'requester' ? '服务方' : '买家' }}</span></b
-            >
+            <b>
+              <span class="counterparty" :title="activeSession.counterpartyPublicUsername">
+                {{ activeSession.counterpartyPublicUsername }}
+              </span>
+              <span class="b-tag">{{ viewerRole === 'requester' ? '服务方' : '买家' }}</span>
+            </b>
             <router-link
               class="b-btn"
               v-if="activeSession.paymentOrderNo"
@@ -107,7 +113,7 @@
             >
             <button
               v-else-if="activeSession.canSendMessage"
-              class="b-btn"
+              class="b-btn end"
               :disabled="actionLoading"
               @click="closeSession"
             >
@@ -170,6 +176,7 @@
                 autocomplete="off"
                 aria-label="私聊消息"
                 aria-describedby="chat-safety"
+                :aria-invalid="warning ? 'true' : undefined"
                 placeholder="输入消息，商量服务细节…"
               />
               <button class="b-btn primary" :disabled="sendingMessage || !messageInput.trim() || !!warning">
@@ -177,7 +184,7 @@
               </button>
             </form>
             <p v-else>本次洽谈已暂停或结束</p>
-            <small id="chat-safety" role="status" :class="{ 'b-muted': !warning }">
+            <small id="chat-safety" role="status" :class="warning ? 'safety-error' : 'b-muted'">
               {{ warning || '请在士多内沟通，请勿发送联系方式或站外收款链接' }}
             </small>
           </footer>
@@ -188,7 +195,8 @@
 </template>
 <script setup>
 import { ArrowLeft, Send } from '@lucide/vue'
-import { buyLabel, canNegotiate, remaining, chatWarning } from '@/components/buy/presentation'
+import { buyTone, buyLabel, canNegotiate, remaining, chatWarning } from '@/components/buy/presentation'
+import BuyArt from '@/components/buy/BuyArt.vue'
 import BuyQuote from '@/components/buy/BuyQuote.vue'
 import '@/components/buy/buy.css'
 import { normalizeResourceId } from '@/utils/resourceId'
@@ -223,6 +231,18 @@ const requestData = ref(null)
 const viewerRole = ref('guest')
 const sessions = ref([])
 const activeSessionId = ref(0)
+const choices = ref(null)
+// 从订单或深链接进入时，横向列表也要让当前服务方可见，不改变页面纵向位置。
+watch([choices, activeSessionId], () => {
+  const list = choices.value
+  if (!list || list.scrollWidth <= list.clientWidth) return
+  const button = list.querySelector('[aria-pressed="true"]')
+  if (!button) return
+  const bounds = list.getBoundingClientRect()
+  const selected = button.getBoundingClientRect()
+  if (selected.left < bounds.left) list.scrollLeft += selected.left - bounds.left
+  else if (selected.right > bounds.right) list.scrollLeft += selected.right - bounds.right
+}, { flush: 'post' })
 const messages = ref([])
 const messageInput = ref('')
 const serverWarning = ref('')
@@ -722,10 +742,13 @@ async function createPaymentOrder(quote) {
   if (
     !(await dialog.confirm(text, { title: '核对成交内容' })) ||
     id !== activeSessionId.value ||
+    !canNegotiate(requestData.value, activeSession.value) ||
+    requestData.value.reserved ||
     actionLoading.value
   )
     return
-  if (quote && (quote.version !== activeSession.value?.offer?.version || quote.expiresAt <= Date.now())) {
+  if ((quote && (quote.version !== activeSession.value?.offer?.version || quote.expiresAt <= Date.now())) ||
+      (!quote && (!activeSession.value?.canCreatePayment || activeSession.value.offer))) {
     toast.error('报价已更新或过期，请重新核对')
     return
   }
@@ -825,13 +848,52 @@ watch(
 )
 </script>
 <style scoped>
+.request-name {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-width: 0;
+  flex: 1 1 56%;
+}
+.request-name > :first-child {
+  flex: none;
+}
+.request-head .b-row {
+  margin-left: auto;
+}
 .summary {
-  padding: 12px 20px;
+  padding: 8px 18px;
 }
 .summary summary {
   cursor: pointer;
-  min-height: 34px;
-  line-height: 34px;
+  min-height: 44px;
+  line-height: 2;
+  padding-block: 8px;
+  color: var(--muted);
+}
+.summary summary::marker {
+  color: var(--accent);
+}
+.summary summary span {
+  margin-inline: 5px;
+}
+.expand,
+.collapse {
+  color: var(--accent);
+  font-weight: 600;
+}
+.summary:not([open]) .collapse,
+.summary[open] .expand {
+  display: none;
+}
+.summary h3 {
+  color: var(--accent);
+}
+.summary .b-cols > * {
+  min-width: 0;
+}
+.summary .b-text {
+  margin-block: 6px 14px;
 }
 .summary .b-cols {
   margin: 18px 0;
@@ -845,8 +907,8 @@ watch(
 .room.single {
   grid-template-columns: minmax(0, 1fr);
 }
-.roster,
-.thread {
+.room .roster,
+.room .thread {
   padding: 0;
   overflow: hidden;
 }
@@ -856,12 +918,14 @@ watch(
 .compare {
   padding: 12px 20px;
 }
-.roster .choices button {
+.choices button {
   display: grid;
   width: 100%;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto;
+  overflow-wrap: anywhere;
   text-align: left;
-  padding: 20px 16px;
+  padding: 16px;
+  font-size: 14px;
   background: var(--paper);
   color: inherit;
   gap: 4px;
@@ -871,7 +935,8 @@ watch(
 }
 .choices button[aria-pressed='true'] {
   background: var(--tint);
-  box-shadow: inset 4px 0 var(--accent);
+  box-shadow: inset 4px 0 var(--buy-primary);
+  color: var(--accent);
 }
 .choices small {
   color: var(--muted);
@@ -881,7 +946,7 @@ watch(
   max-height: clamp(380px, 60dvh, 740px);
   min-height: 340px;
   padding: 18px;
-  background: var(--surface-canvas);
+  background: color-mix(in srgb, var(--tint) 32%, var(--surface-canvas));
   border-block: 1px solid var(--line);
 }
 .history > * + * {
@@ -911,6 +976,8 @@ watch(
 }
 .self p {
   background: var(--tint);
+  border-color: var(--buy-edge);
+  color: var(--buy-heading);
   border-radius: 14px 4px 14px 14px;
 }
 .system {
@@ -929,25 +996,110 @@ watch(
 }
 .composer {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 8px;
 }
-@media (max-width: 767px) {
+.roster > .b-row,
+.thread header {
+  background: linear-gradient(100deg, var(--tint), var(--paper));
+}
+.counterparty {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.thread header b {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  min-width: 0;
+  flex: 1;
+}
+.thread header .b-tag {
+  margin-left: 4px;
+}
+.choices button:focus-visible {
+  outline-offset: -3px;
+}
+.choices button:hover {
+  background: var(--tint);
+}
+.choices button span,
+.compare b {
+  font-weight: 600;
+  color: var(--accent);
+}
+.choices small {
+  grid-column: 1/-1;
+}
+.compare {
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+.compare p {
+  margin-top: 4px;
+}
+.thread .end {
+  font-size: 13px;
+  color: var(--muted);
+}
+.thread .end:hover {
+  color: var(--status-danger);
+  background: var(--status-danger-surface);
+  border-color: currentColor;
+}
+.safety-error {
+  font-size: 13px;
+  color: var(--status-danger);
+  font-weight: 600;
+}
+.history:focus-visible {
+  outline-offset: -3px;
+}
+@media (max-width: 1023px) {
   .room {
     grid-template-columns: minmax(0, 1fr);
     gap: 8px;
   }
+  .summary {
+    padding: 6px 12px;
+  }
+  .summary summary {
+    font-size: 13px;
+  }
+  .request-head .b-row {
+    margin-left: 0;
+  }
+  .request-name {
+    flex-basis: 100%;
+  }
+  .request-name > :first-child {
+    width: 36px;
+    height: 36px;
+  }
   .choices {
+    scroll-snap-type: x proximity;
     display: flex;
     overflow: auto;
   }
-  .roster .choices button {
+  .choices button {
     width: auto;
-    min-width: 150px;
+    flex: 1 0 145px;
+    min-width: 0;
+    scroll-snap-align: start;
     display: flex;
     flex-direction: column;
     padding: 10px 14px;
     font-size: 12px;
+  }
+  .choices button[aria-pressed='true'] {
+    box-shadow: inset 0 -3px var(--buy-primary);
+  }
+  .choices strong {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .choices small {
     display: none;

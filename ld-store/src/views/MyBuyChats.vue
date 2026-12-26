@@ -1,5 +1,5 @@
 <template>
-  <div class="messages-page">
+  <div class="messages-page" :class="{ 'buy-messages':activeTab==='buy' }">
     <div class="page-container">
       <div class="page-header">
         <div>
@@ -999,8 +999,8 @@ onUnmounted(() => {
 }
 
 .session-card.has-unread {
-  border-color: var(--palette-rgba-220-38-38-0p35);
-  box-shadow: 0 10px 28px var(--palette-rgba-220-38-38-0p08);
+  border-color: var(--buy-edge);
+  box-shadow: inset 4px 0 var(--buy-primary);
 }
 
 .card-top {
@@ -1024,8 +1024,8 @@ onUnmounted(() => {
   font-size: 12px;
   border-radius: 999px;
   padding: 2px 10px;
-  background: var(--palette-rgba-220-38-38-0p1);
-  color: var(--palette-hex-dc2626);
+  background: var(--buy-notice-surface);
+  color: var(--buy-notice);
   font-weight: 700;
 }
 
@@ -1065,13 +1065,13 @@ onUnmounted(() => {
 }
 
 .status-paid_pending_confirm {
-  background: var(--palette-rgba-245-158-11-0p14);
-  color: var(--palette-hex-b45309);
+  background: var(--buy-notice-surface);
+  color: var(--buy-notice);
 }
 
 .status-paid {
-  background: var(--color-success-bg);
-  color: var(--color-success);
+  background: var(--buy-surface);
+  color: var(--buy-emphasis);
 }
 
 .status-closed,
@@ -1084,8 +1084,8 @@ onUnmounted(() => {
   font-size: 12px;
   border-radius: 999px;
   padding: 2px 10px;
-  background: var(--palette-rgba-16-185-129-0p16);
-  color: var(--palette-hex-047857);
+  background: var(--buy-surface);
+  color: var(--buy-emphasis);
   font-weight: 600;
 }
 
@@ -1129,8 +1129,8 @@ onUnmounted(() => {
   padding: 4px 10px;
   font-size: 12px;
   font-weight: 600;
-  background: var(--palette-rgba-220-38-38-0p1);
-  color: var(--palette-hex-dc2626);
+  background: var(--buy-notice-surface);
+  color: var(--buy-notice);
 }
 
 .unread-badge.muted {
@@ -1141,8 +1141,8 @@ onUnmounted(() => {
 .enter-btn {
   border: none;
   border-radius: 10px;
-  background: var(--color-success);
-  color: var(--palette-hex-ffffff);
+  background: var(--buy-primary);
+  color: var(--buy-on-primary);
   font-size: 13px;
   padding: 8px 14px;
 }
@@ -1436,4 +1436,15 @@ onUnmounted(() => {
     flex: 1 0 100%;
   }
 }
+.buy-messages {
+  --liquid-tab-active-text: var(--buy-emphasis);
+  --liquid-indicator-bg: var(--buy-surface);
+  --liquid-indicator-border: var(--buy-edge);
+}
+.buy-messages .session-card { overflow-wrap:anywhere; }
+.buy-messages .request-meta span:first-child { color:var(--buy-emphasis); font-weight:600; }
+.buy-messages :is(.enter-btn,.toolbar-search-btn,.pager button) { min-height:44px; }
+.buy-messages .toolbar-input { height:44px; }
+.buy-messages .enter-btn:hover { background:var(--buy-primary-hover); }
+.buy-messages :focus-visible { outline:2px solid var(--buy-focus); outline-offset:2px; }
 </style>
