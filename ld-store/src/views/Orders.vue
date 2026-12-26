@@ -47,7 +47,7 @@
           <SellerOrderPartyIdentity :order="order" :role="isBuyRequestOrder(order) ? 'counterparty' : 'buyer'" />
         </template>
         <template #cell-amount="{ row: order }"><strong class="seller-order-amount">{{ order.totalPrice || order.amount || 0 }}</strong><small class="seller-order-unit">LDC</small></template>
-        <template #cell-status="{ row: order }"><FulfillmentDeadline v-if="!isBuyRequestOrder(order) && ['paid','refund_pending'].includes(order.status)" :order="order" compact /><div class="seller-order-status"><SellerStatusBadge :tone="resolveSellerStatusTone(displayOrderStatus(order))" :label="getStatusText(displayOrderStatus(order), order)" /><small v-if="displayOrderStatus(order) !== order.status || refundStageText(order)" class="seller-order-progress">履约：{{ orderFulfillmentLabel(order) }}<span v-if="refundStageText(order)"> · {{ refundStageText(order) }}</span></small></div><small v-if="order.status === 'pending'" class="seller-order-expiry">{{ getExpireCountdownText(order) }}</small></template>
+        <template #cell-status="{ row: order }"><FulfillmentDeadline v-if="!isBuyRequestOrder(order) && ['paid','refund_pending'].includes(order.status)" :order="order" compact /><div class="seller-order-status"><SellerStatusBadge :tone="sellerOrderTone(order)" :label="getStatusText(displayOrderStatus(order), order)" /><small v-if="displayOrderStatus(order) !== order.status || refundStageText(order)" class="seller-order-progress">履约：{{ orderFulfillmentLabel(order) }}<span v-if="refundStageText(order)"> · {{ refundStageText(order) }}</span></small></div><small v-if="showPaymentCountdown(order)" class="seller-order-expiry">{{ getExpireCountdownText(order) }}</small></template>
         <template #cell-actions="{ row: order }">
           <div class="seller-order-actions">
             <button v-if="showManualDeliver(order)" type="button" class="seller-row-primary" :aria-expanded="isDeliverFormVisible(order)" @click="openDeliverForm(order)"><PackageCheck :size="15" aria-hidden="true" />立即发货</button>
@@ -70,10 +70,10 @@
               <strong v-else>{{ getOrderDisplayName(order) }}</strong>
               <small>{{ getOrderKey(order) }}</small>
             </div>
-            <div class="seller-order-status"><SellerStatusBadge :tone="resolveSellerStatusTone(displayOrderStatus(order))" :label="getStatusText(displayOrderStatus(order), order)" /><small v-if="displayOrderStatus(order) !== order.status || refundStageText(order)" class="seller-order-progress">履约：{{ orderFulfillmentLabel(order) }}<span v-if="refundStageText(order)"> · {{ refundStageText(order) }}</span></small></div>
+            <div class="seller-order-status"><SellerStatusBadge :tone="sellerOrderTone(order)" :label="getStatusText(displayOrderStatus(order), order)" /><small v-if="displayOrderStatus(order) !== order.status || refundStageText(order)" class="seller-order-progress">履约：{{ orderFulfillmentLabel(order) }}<span v-if="refundStageText(order)"> · {{ refundStageText(order) }}</span></small></div>
           </div>
           <dl class="seller-order-mobile-grid"><div><dt>{{ isBuyRequestOrder(order) ? '求购方' : '买家' }}</dt><dd class="seller-order-mobile-party"><SellerOrderPartyIdentity :order="order" :role="isBuyRequestOrder(order) ? 'counterparty' : 'buyer'" /></dd></div><div><dt>金额</dt><dd>{{ order.totalPrice || order.amount || 0 }} LDC</dd></div><div><dt>时间</dt><dd>{{ formatDate(order.createdAt) }}</dd></div><div><dt>来源</dt><dd>{{ currentRole === 'buy' ? '求购服务' : '商品订单' }}</dd></div></dl>
-          <p v-if="order.status === 'pending'" class="seller-order-mobile-expiry">{{ getExpireCountdownText(order) }}</p>
+          <p v-if="showPaymentCountdown(order)" class="seller-order-mobile-expiry">{{ getExpireCountdownText(order) }}</p>
           <FulfillmentDeadline v-if="!isBuyRequestOrder(order) && ['paid','refund_pending'].includes(order.status)" :order="order" compact /><div class="seller-order-mobile-actions"><button v-if="showManualDeliver(order)" type="button" class="seller-row-primary" :aria-expanded="isDeliverFormVisible(order)" @click="openDeliverForm(order)"><PackageCheck :size="15" aria-hidden="true" />立即发货</button><button v-if="isBuyRequestOrder(order) && (order.status === 'pending' || order.status === 'paid') && !isPaymentMaintenanceBlocked" type="button" class="seller-row-secondary" :disabled="refreshingBuyOrderId === getOrderKey(order)" @click="handleRefreshBuyOrder(order)"><RefreshCw :size="15" aria-hidden="true" />刷新</button><button v-if="currentRole === 'seller' && !isBuyRequestOrder(order) && order.status === 'pending'" type="button" class="seller-row-danger" :disabled="cancellingOrderId === getOrderKey(order)" @click="handleCancelOrder(order)">取消订单</button><router-link :to="getOrderDetailTarget(order)" class="seller-row-detail" @click="handleOrderCardClick">订单详情<ArrowUpRight :size="14" aria-hidden="true" /></router-link></div>
         </template>
         <template #expanded="{ row: order }">
@@ -176,7 +176,7 @@
           <router-link :to="getOrderDetailTarget(order)" class="order-header" @click="handleOrderCardClick">
             <div class="order-header-main">
               <span class="order-date">{{ formatDate(order.createdAt) }}</span>
-              <span v-if="order.status === 'pending' && (isPlatformOrder(order) || isBuyRequestOrder(order))" class="order-expire-chip">
+              <span v-if="showPaymentCountdown(order) && (isPlatformOrder(order) || isBuyRequestOrder(order))" class="order-expire-chip">
                 {{ getExpireCountdownText(order) }}
               </span>
             </div>
@@ -312,7 +312,7 @@
 </template>
 
 <script setup>
-import { buyLabel, canPayBuyOrder, buyTone } from '@/components/buy/presentation'
+import { buyLabel, canPayBuyOrder, buyTone, isBuyPaymentPending } from '@/components/buy/presentation'
 import { normalizeResourceId } from '@/utils/resourceId'
 import FulfillmentDeadline from '@/components/order/FulfillmentDeadline.vue'
 import { computed, ref, onMounted, onUnmounted, watch, nextTick } from 'vue'
@@ -832,6 +832,18 @@ function getOrderExpireTimestamp(order) {
   return NaN
 }
 
+function sellerOrderTone(order) {
+  if (!isBuyRequestOrder(order)) return resolveSellerStatusTone(displayOrderStatus(order))
+  const tone = buyTone(order)
+  return tone === 'positive' ? 'success' : tone === 'notice' ? 'warning' : tone
+}
+
+function showPaymentCountdown(order) {
+  if (!isBuyRequestOrder(order)) return order.status === 'pending'
+  if (isPaymentMaintenanceBlocked.value) return false
+  return order.myRole === 'requester' ? canPayBuyOrder(order) : isBuyPaymentPending(order)
+}
+
 function getExpireCountdownText(order) {
   if (order.status !== 'pending') return ''
 
@@ -1015,11 +1027,11 @@ function isNormalOrder(order) {
 }
 
 function isPlatformOrder(order) {
-  return isPlatformOrderProduct(order)
+  return !isBuyRequestOrder(order) && isPlatformOrderProduct(order)
 }
 
 function requiresBuyerContactOrder(order) {
-  return requiresBuyerContact(order)
+  return !isBuyRequestOrder(order) && requiresBuyerContact(order)
 }
 
 function isBuyRequestOrder(order) {
