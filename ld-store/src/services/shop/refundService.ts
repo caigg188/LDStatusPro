@@ -1,5 +1,5 @@
 import { api, type JsonValue } from '@/utils/api'
-import { OrderRefundResponseSchema, SellerRefundListResponseSchema } from '@/contracts/commerce'
+import { AppealReplySchema, OrderRefundResponseSchema, SellerRefundListResponseSchema } from '@/contracts/commerce'
 import { validateServiceResult, withServiceFailure } from '@/services/serviceContract'
 
 interface RefundPayload extends Record<string, JsonValue> {
@@ -79,6 +79,13 @@ export async function proactiveRefundRequest(orderNo: string, expected: { mode: 
     await api.post(`${orderPath(orderNo)}/proactive`, { confirm: true, ...expected }, { auth: 'required' }),
     '/api/shop/orders/:orderNo/refund/proactive'
   ), '执行主动退款失败，请查看退款状态')
+}
+
+export function replyToRefundAppeal(orderNo: string, version: string, message: string) {
+  return withServiceFailure(async () => validateServiceResult(
+    await api.post(`${orderPath(orderNo)}/reply`, { version, message }, { auth: 'required' }),
+    AppealReplySchema, '/api/shop/orders/:orderNo/refund/reply', 'AppealReply'
+  ), '发送结果未确认，请刷新会话查看')
 }
 
 export function submitRefundEvidence(orderNo: string, payload:

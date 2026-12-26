@@ -231,10 +231,15 @@ const SellerRefundEligibilitySchema = looseObject({
 export type SellerRefundEligibility = InferOutput<typeof SellerRefundEligibilitySchema>
 
 const EvidenceSchema = looseObject({
+  replyVersion: optional(NonemptyStringSchema), appealId: optional(PositiveIntegerSchema),
   version: string(), original: boolean(), transfer: boolean(), appeal: boolean(),
   pending: boolean(), more: boolean(), expired: boolean()
 })
 export type RefundEvidence = InferOutput<typeof EvidenceSchema>
+
+export const AppealReplySchema = looseObject({
+  reply: looseObject({ id: PositiveIntegerSchema, message: NonemptyStringSchema })
+})
 
 export const OrderRefundResponseSchema = looseObject({
   evidence: optional(EvidenceSchema),

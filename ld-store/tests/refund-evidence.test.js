@@ -14,6 +14,11 @@ function render(options) {
   }, global: { stubs: { RouterLink: true } } })
 }
 describe('人工核对', () => {
+  it('没有会话时联系平台直达管理员论坛主页', () => {
+    const wrapper = render({ appeal: false, original: true })
+    expect(wrapper.get('.links a').attributes('href')).toBe('https://linux.do/u/jackyliii')
+    wrapper.unmount()
+  })
   it('只提交全额转账链接，编辑后必须重新确认', async () => {
     const wrapper = render({ original: true, transfer: true, expired: true })
     const url = wrapper.get('[type=url]')
