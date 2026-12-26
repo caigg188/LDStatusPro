@@ -853,6 +853,11 @@ function handleImageError(e) {
   color: var(--product-featured-title);
 }
 
+.product-card--marketplace .product-name {
+  min-height: 2.8em; /* 旧浏览器按 1.4 倍行高预留两行 */
+  min-height: 2lh;
+}
+
 .product-meta {
   display: flex;
   align-items: center;
@@ -1007,6 +1012,14 @@ function handleImageError(e) {
   color: var(--product-card-price-discounted, var(--palette-hex-ef4444));
 }
 
+/* 极窄卡片优先保留完整金额，放不下时仅将 LDC 换到下一行。 */
+.product-card--marketplace .product-price {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  row-gap: var(--space-1);
+}
+
 .original-price {
   font-size: 11px;
   color: var(--text-tertiary);
@@ -1039,6 +1052,40 @@ function handleImageError(e) {
 
   .product-views {
     justify-self: start;
+  }
+}
+
+/* 同排卡片共享封面、标题、标签、卖家和价格的行高，折扣标签换行也不会推低单个头像。 */
+@supports (grid-template-rows: subgrid) {
+  .product-card--marketplace,
+  .product-card--marketplace .product-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: subgrid;
+    row-gap: 0;
+  }
+
+  .product-card--marketplace {
+    grid-row: span 5;
+    container-type: normal;
+  }
+
+  .product-card--marketplace .product-body { grid-row: span 4; }
+  .product-card--marketplace .product-meta { align-self: start; }
+  .product-card--marketplace .original-price { line-height: 1; }
+
+  /* 卡片自身的尺寸隔离会阻断 subgrid，改在价格区内测量可用宽度。 */
+  .product-card--marketplace .product-footer {
+    container: marketplace-price / inline-size;
+    align-self: start;
+    align-items: start;
+    margin-top: 0;
+  }
+
+  /* 沿用 230px 卡片断点，扣除两侧各 12px 的卡片内边距。 */
+  @container marketplace-price (max-width: 206px) {
+    .price-block, .product-views { grid-column: 1 / -1; }
+    .product-views { justify-self: start; }
   }
 }
 
