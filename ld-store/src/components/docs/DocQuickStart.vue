@@ -17,7 +17,7 @@
       <router-link to="/docs/buy-request" class="task-card">
         <span class="card-kicker">求购路线</span>
         <h3>发布需求或承接服务</h3>
-        <p>公开需求、在线洽谈，确认方案后通过求购订单支付并解锁联系入口。</p>
+        <p>公开需求、在线洽谈，确认方案后通过求购订单支付、交付和验收。</p>
       </router-link>
       <router-link to="/docs/faq" class="task-card">
         <span class="card-kicker">问题处理路线</span>

@@ -10,6 +10,10 @@ interface MarketplaceListOptions {
   page?: number
   pageSize?: number
   tags?: string[]
+  sort?: string
+  category?: string
+  quick?: string
+  saved?: string
   sortSeed?: string
   status?: string
   search?: string
@@ -34,12 +38,15 @@ export async function fetchMarketplaceShops({ page, pageSize, tags = [], search 
   )
 }
 
-export async function fetchMarketplaceBuyRequests({ page, pageSize, status = '', search = '', sortSeed = '', signal }: MarketplaceListOptions = {}) {
+export async function fetchMarketplaceBuyRequests({ page, pageSize, status = '', search = '', sortSeed = '', sort = 'latest', quick = '', saved = '', category = '', signal }: MarketplaceListOptions = {}) {
   const params = new URLSearchParams({
     page: String(page || 1),
     pageSize: String(pageSize || 20),
-    sort: 'random'
+    sort
   })
+  if (category) params.set('category', category)
+  if (quick) params.set('quick', quick)
+  if (saved) params.set('saved', saved)
   if (sortSeed) params.set('sortSeed', sortSeed)
   if (status) params.set('status', status)
   if (search.trim()) params.set('search', search.trim())

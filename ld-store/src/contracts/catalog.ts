@@ -235,6 +235,7 @@ export const MarketplaceShopsResponseSchema = looseObject({
 })
 
 const BuyRequestStatusSchema = union([
+  literal('rejected'),
   literal('pending_review'),
   literal('open'),
   literal('negotiating'),

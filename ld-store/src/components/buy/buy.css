@@ -1,0 +1,193 @@
+.buy-flow {
+  --ink: var(--text-primary-semantic);
+  --muted: var(--text-muted-semantic);
+  --line: var(--border-default-semantic);
+  --paper: var(--surface-card);
+  --soft: var(--surface-subtle);
+  --accent: var(--action-primary);
+  --tint: color-mix(in srgb, var(--action-primary) 8%, var(--surface-card));
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.buy-flow.b-page {
+  max-width: 1200px;
+  margin: auto;
+  padding: 24px var(--page-gutter) var(--page-end);
+}
+.buy-flow :is(input, textarea, select, .b-btn) {
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  padding: 10px 14px;
+  min-width: 0;
+  min-height: 44px;
+  color: var(--ink);
+  background: var(--paper);
+  font: inherit;
+  font-size: 14px;
+}
+.buy-flow .b-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.buy-flow .b-btn:hover,
+.buy-flow .b-btn[aria-pressed='true'] {
+  background: var(--tint);
+  border-color: var(--accent);
+}
+.buy-flow .b-btn.primary {
+  color: var(--action-primary-text);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.buy-flow .b-btn.primary:hover {
+  background: var(--action-primary-hover);
+}
+.buy-flow button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.buy-flow :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.buy-flow :is(h1, h2, h3, p) {
+  margin: 0;
+  color: inherit;
+}
+.buy-flow :is(h1, h2, h3) {
+  font-weight: 600;
+}
+.buy-flow h1 {
+  font-size: 25px;
+  line-height: 1.4;
+}
+.buy-flow h2 {
+  font-size: 18px;
+}
+.buy-flow h3 {
+  font-size: 16px;
+}
+.buy-flow .b-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.buy-flow .spread {
+  justify-content: space-between;
+}
+.buy-flow .b-muted {
+  color: var(--muted);
+  font-size: 13px;
+}
+.buy-flow .b-panel {
+  background: var(--paper);
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  padding: 24px;
+  min-width: 0;
+}
+.buy-flow .b-tag {
+  border-radius: 6px;
+  color: var(--ink);
+  font-size: 12px;
+  background: var(--tint);
+  padding: 4px 10px;
+  white-space: nowrap;
+}
+.buy-flow.b-stack,
+.buy-flow .b-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.buy-flow .b-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(300px, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.buy-flow label {
+  display: grid;
+  font-weight: 600;
+  gap: 6px;
+  min-width: 0;
+}
+.buy-flow label :is(input, textarea, select) {
+  font-weight: 400;
+  width: 100%;
+  resize: vertical;
+}
+.buy-flow .b-text {
+  white-space: pre-wrap;
+}
+.buy-flow .b-note {
+  background: var(--tint);
+  padding: 12px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+.buy-flow .b-price {
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+.buy-flow .b-price small {
+  font-size: 12px;
+}
+.buy-flow .b-empty {
+  padding: 56px 12px;
+  text-align: center;
+  color: var(--muted);
+}
+.buy-flow .b-back {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--muted);
+  min-height: 40px;
+  text-decoration: none;
+}
+.buy-flow .b-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 20px;
+}
+@media (max-width: 767px) {
+  .buy-flow.b-stack {
+    gap: 10px;
+  }
+  .buy-flow.b-page {
+    padding-top: 12px;
+  }
+  .buy-flow h1 {
+    font-size: 20px;
+  }
+  .buy-flow .b-row {
+    gap: 8px;
+  }
+  .buy-flow .b-cols {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .buy-flow .b-panel {
+    padding: 16px;
+    border-radius: 14px;
+  }
+  .buy-flow .b-btn {
+    font-size: 13px;
+    padding: 8px 12px;
+  }
+}

@@ -47,12 +47,12 @@
           <SellerOrderPartyIdentity :order="order" :role="isBuyRequestOrder(order) ? 'counterparty' : 'buyer'" />
         </template>
         <template #cell-amount="{ row: order }"><strong class="seller-order-amount">{{ order.totalPrice || order.amount || 0 }}</strong><small class="seller-order-unit">LDC</small></template>
-        <template #cell-status="{ row: order }"><FulfillmentDeadline v-if="['paid','refund_pending'].includes(order.status)" :order="order" compact /><div class="seller-order-status"><SellerStatusBadge :tone="resolveSellerStatusTone(displayOrderStatus(order))" :label="getStatusText(displayOrderStatus(order), order)" /><small v-if="displayOrderStatus(order) !== order.status || refundStageText(order)" class="seller-order-progress">履约：{{ orderFulfillmentLabel(order) }}<span v-if="refundStageText(order)"> · {{ refundStageText(order) }}</span></small></div><small v-if="order.status === 'pending'" class="seller-order-expiry">{{ getExpireCountdownText(order) }}</small></template>
+        <template #cell-status="{ row: order }"><FulfillmentDeadline v-if="!isBuyRequestOrder(order) && ['paid','refund_pending'].includes(order.status)" :order="order" compact /><div class="seller-order-status"><SellerStatusBadge :tone="resolveSellerStatusTone(displayOrderStatus(order))" :label="getStatusText(displayOrderStatus(order), order)" /><small v-if="displayOrderStatus(order) !== order.status || refundStageText(order)" class="seller-order-progress">履约：{{ orderFulfillmentLabel(order) }}<span v-if="refundStageText(order)"> · {{ refundStageText(order) }}</span></small></div><small v-if="order.status === 'pending'" class="seller-order-expiry">{{ getExpireCountdownText(order) }}</small></template>
         <template #cell-actions="{ row: order }">
           <div class="seller-order-actions">
             <button v-if="showManualDeliver(order)" type="button" class="seller-row-primary" :aria-expanded="isDeliverFormVisible(order)" @click="openDeliverForm(order)"><PackageCheck :size="15" aria-hidden="true" />立即发货</button>
             <button v-if="isBuyRequestOrder(order) && (order.status === 'pending' || order.status === 'paid') && !isPaymentMaintenanceBlocked" type="button" class="seller-row-secondary" :disabled="refreshingBuyOrderId === getOrderKey(order)" @click="handleRefreshBuyOrder(order)"><RefreshCw :size="15" aria-hidden="true" />{{ refreshingBuyOrderId === getOrderKey(order) ? '刷新中' : '刷新' }}</button>
-            <button v-if="currentRole === 'seller' && order.status === 'pending'" type="button" class="seller-row-danger" :disabled="cancellingOrderId === getOrderKey(order)" @click="handleCancelOrder(order)">{{ cancellingOrderId === getOrderKey(order) ? '取消中' : '取消' }}</button>
+            <button v-if="currentRole === 'seller' && !isBuyRequestOrder(order) && order.status === 'pending'" type="button" class="seller-row-danger" :disabled="cancellingOrderId === getOrderKey(order)" @click="handleCancelOrder(order)">{{ cancellingOrderId === getOrderKey(order) ? '取消中' : '取消' }}</button>
             <router-link :to="getOrderDetailTarget(order)" class="seller-row-detail" @click="handleOrderCardClick">详情<ArrowUpRight :size="14" aria-hidden="true" /></router-link>
           </div>
         </template>
@@ -74,7 +74,7 @@
           </div>
           <dl class="seller-order-mobile-grid"><div><dt>{{ isBuyRequestOrder(order) ? '求购方' : '买家' }}</dt><dd class="seller-order-mobile-party"><SellerOrderPartyIdentity :order="order" :role="isBuyRequestOrder(order) ? 'counterparty' : 'buyer'" /></dd></div><div><dt>金额</dt><dd>{{ order.totalPrice || order.amount || 0 }} LDC</dd></div><div><dt>时间</dt><dd>{{ formatDate(order.createdAt) }}</dd></div><div><dt>来源</dt><dd>{{ currentRole === 'buy' ? '求购服务' : '商品订单' }}</dd></div></dl>
           <p v-if="order.status === 'pending'" class="seller-order-mobile-expiry">{{ getExpireCountdownText(order) }}</p>
-          <FulfillmentDeadline v-if="['paid','refund_pending'].includes(order.status)" :order="order" compact /><div class="seller-order-mobile-actions"><button v-if="showManualDeliver(order)" type="button" class="seller-row-primary" :aria-expanded="isDeliverFormVisible(order)" @click="openDeliverForm(order)"><PackageCheck :size="15" aria-hidden="true" />立即发货</button><button v-if="isBuyRequestOrder(order) && (order.status === 'pending' || order.status === 'paid') && !isPaymentMaintenanceBlocked" type="button" class="seller-row-secondary" :disabled="refreshingBuyOrderId === getOrderKey(order)" @click="handleRefreshBuyOrder(order)"><RefreshCw :size="15" aria-hidden="true" />刷新</button><button v-if="currentRole === 'seller' && order.status === 'pending'" type="button" class="seller-row-danger" :disabled="cancellingOrderId === getOrderKey(order)" @click="handleCancelOrder(order)">取消订单</button><router-link :to="getOrderDetailTarget(order)" class="seller-row-detail" @click="handleOrderCardClick">订单详情<ArrowUpRight :size="14" aria-hidden="true" /></router-link></div>
+          <FulfillmentDeadline v-if="!isBuyRequestOrder(order) && ['paid','refund_pending'].includes(order.status)" :order="order" compact /><div class="seller-order-mobile-actions"><button v-if="showManualDeliver(order)" type="button" class="seller-row-primary" :aria-expanded="isDeliverFormVisible(order)" @click="openDeliverForm(order)"><PackageCheck :size="15" aria-hidden="true" />立即发货</button><button v-if="isBuyRequestOrder(order) && (order.status === 'pending' || order.status === 'paid') && !isPaymentMaintenanceBlocked" type="button" class="seller-row-secondary" :disabled="refreshingBuyOrderId === getOrderKey(order)" @click="handleRefreshBuyOrder(order)"><RefreshCw :size="15" aria-hidden="true" />刷新</button><button v-if="currentRole === 'seller' && !isBuyRequestOrder(order) && order.status === 'pending'" type="button" class="seller-row-danger" :disabled="cancellingOrderId === getOrderKey(order)" @click="handleCancelOrder(order)">取消订单</button><router-link :to="getOrderDetailTarget(order)" class="seller-row-detail" @click="handleOrderCardClick">订单详情<ArrowUpRight :size="14" aria-hidden="true" /></router-link></div>
         </template>
         <template #expanded="{ row: order }">
           <ManualDeliveryEditor v-model="deliverContent" variant="seller" :input-id="`delivery-${getOrderKey(order)}`" :placeholder="getDeliverPlaceholder(order)" :hint="getDeliverHint(order)" :submitting="deliveringOrderId === getOrderKey(order)" @cancel="closeDeliverForm" @submit="submitManualDeliver(order)" />
@@ -227,7 +227,7 @@
               </template>
               <template v-else-if="isBuyRequestOrder(order)">
                 <button
-                  v-if="order.status === 'pending' && order.myRole === 'requester' && !isPaymentMaintenanceBlocked"
+                  v-if="order.status === 'pending' && order.canPay!==false && order.myRole === 'requester' && !isPaymentMaintenanceBlocked"
                   class="action-btn pay-btn"
                   @click.stop="handleRepay(order)"
                   :disabled="payingOrderId === getOrderKey(order)"
@@ -312,6 +312,7 @@
 </template>
 
 <script setup>
+import {buyLabel} from '@/components/buy/presentation'
 import { normalizeResourceId } from '@/utils/resourceId'
 import FulfillmentDeadline from '@/components/order/FulfillmentDeadline.vue'
 import { computed, ref, onMounted, onUnmounted, watch, nextTick } from 'vue'
@@ -957,6 +958,9 @@ function viewOrderDetail(order) {
 
 // 状态文字（求购订单状态体系不同，paid 语义为「已支付」；商城/图床订单 paid 即「待发货」）
 function getStatusText(status, orderData) {
+  if (orderData && isBuyRequestOrder(orderData) &&
+    (orderData.agreement || orderData.reversalStatus || orderData.receiptPending || orderData.paymentOverdue || orderData.paymentBlocked))
+    return buyLabel(orderData)
   if (orderData && isBuyRequestOrder(orderData)) {
     const buyMap = {
       pending: '待支付',
@@ -1088,6 +1092,11 @@ async function handleRepay(order) {
       cleanupPreparedTab(preparedWindow)
       return
     }
+    if (isBuyRequestOrder(order) && result.data?.orderNo && result.data.orderNo !== orderNo) {
+      cleanupPreparedTab(preparedWindow)
+      toast.error('支付订单不匹配，请刷新核对')
+      return
+    }
     const paymentUrl = result?.data?.paymentUrl
 
     if (!result?.success || !paymentUrl) {
@@ -1177,10 +1186,13 @@ async function handleRefreshBuyOrder(order) {
     }
 
     const status = result?.data?.status || result?.data?.order?.status
-    if (status === 'completed') {
-      toast.success('订单已完成，联系方式已开放')
+    const updated = result?.data?.order
+    if (updated?.reversalStatus || updated?.receiptPending || updated?.paymentOverdue || updated?.paymentBlocked) {
+      toast.show(buyLabel(updated))
+    } else if (status === 'completed') {
+      toast.success('订单已完成')
     } else if (status === 'expired') {
-      toast.warning('订单已过期，请重新发起支付')
+      toast.warning('原订单已过期，请核对求购进度')
     } else {
       toast.show(result?.data?.message || '订单尚未完成')
     }
