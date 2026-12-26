@@ -421,6 +421,7 @@ onUnmounted(() => {
   --seller-shadow-md: var(--elevation-paper-md);
   --seller-on-navy: var(--palette-hex-ffffff);
   --seller-dock-offset: 0px;
+  --seller-gutter: var(--space-4);
   --bg-primary: var(--seller-paper);
   --bg-secondary: var(--seller-surface-soft);
   --bg-tertiary: var(--palette-hex-e5e1d8);
@@ -550,7 +551,7 @@ html.dark .seller-shell {
   scrollbar-gutter: stable;
   overscroll-behavior: contain;
 }
-.seller-topbar { position: sticky; top: 0; z-index: 40; justify-content: space-between; min-height: 72px; padding: 10px clamp(18px, 3vw, 38px); border-bottom: 1px solid color-mix(in srgb, var(--seller-border) 78%, transparent); background: color-mix(in srgb, var(--seller-paper) 90%, transparent); backdrop-filter: blur(14px); }
+.seller-topbar { position: sticky; top: 0; z-index: 40; justify-content: space-between; min-height: 72px; padding: var(--space-3) var(--seller-gutter); border-bottom: 1px solid color-mix(in srgb, var(--seller-border) 78%, transparent); background: color-mix(in srgb, var(--seller-paper) 90%, transparent); backdrop-filter: blur(14px); }
 .seller-topbar-title { gap: 10px; }
 .seller-topbar-title p { margin: 0 0 2px; color: var(--seller-jade); font-size: 11px; font-weight: 700; letter-spacing: .14em; }
 .seller-topbar-title h1 { margin: 0; color: var(--seller-ink); font-family: var(--font-sans); font-size: 20px; font-weight: 600; }
@@ -562,10 +563,10 @@ html.dark .seller-shell {
 .seller-topbar-actions :deep(.theme-btn) { width: 44px; height: 44px; }
 .mobile-menu { display: none; color: var(--seller-ink); }
 
-.seller-maintenance { gap: 10px; margin: 18px clamp(18px, 3vw, 38px) 0; padding: 13px 16px; border: 1px solid color-mix(in srgb, var(--seller-warning) 45%, var(--seller-border)); border-radius: 12px; color: var(--seller-warning); background: color-mix(in srgb, var(--seller-warning) 9%, var(--seller-surface)); }
+.seller-maintenance { gap: 10px; margin: var(--space-4) var(--seller-gutter) 0; padding: 13px 16px; border: 1px solid color-mix(in srgb, var(--seller-warning) 45%, var(--seller-border)); border-radius: 12px; color: var(--seller-warning); background: color-mix(in srgb, var(--seller-warning) 9%, var(--seller-surface)); }
 .seller-maintenance p { margin: 2px 0 0; color: var(--seller-muted); font-size: 13px; }
 .seller-fulfillment-gate,
-.seller-fulfillment-load-error { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; margin: 18px clamp(18px, 3vw, 38px) 0; padding: 14px 16px; border: 1px solid color-mix(in srgb, var(--seller-warning) 48%, var(--seller-border)); border-radius: 12px; color: var(--seller-warning); background: color-mix(in srgb, var(--seller-warning) 9%, var(--seller-surface)); }
+.seller-fulfillment-load-error { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; margin: var(--space-4) var(--seller-gutter) 0; padding: 14px 16px; border: 1px solid color-mix(in srgb, var(--seller-warning) 48%, var(--seller-border)); border-radius: 12px; color: var(--seller-warning); background: color-mix(in srgb, var(--seller-warning) 9%, var(--seller-surface)); }
 .seller-fulfillment-gate strong { display: block; color: var(--seller-ink); font-size: 14px; }
 .seller-fulfillment-gate p,
 .seller-fulfillment-load-error p { margin: 3px 0 0; color: var(--seller-muted); font-size: 13px; line-height: 1.6; }
@@ -575,12 +576,12 @@ html.dark .seller-fulfillment-gate a,
 html.dark .seller-fulfillment-load-error a { border-color: var(--seller-jade); color: var(--palette-hex-0d151d); background: var(--seller-jade); }
 .seller-fulfillment-gate a:focus-visible,
 .seller-fulfillment-load-error a:focus-visible { outline: 3px solid var(--seller-jade-strong); outline-offset: 3px; }
-.seller-enforcement { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 12px; margin: 18px clamp(18px, 3vw, 38px) 0; padding: 14px 16px; border: 1px solid color-mix(in srgb, var(--seller-danger) 52%, var(--seller-border)); border-radius: 12px; color: var(--seller-danger); background: color-mix(in srgb, var(--seller-danger) 10%, var(--seller-surface)); }
+.seller-enforcement { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 12px; margin: var(--space-4) var(--seller-gutter) 0; padding: 14px 16px; border: 1px solid color-mix(in srgb, var(--seller-danger) 52%, var(--seller-border)); border-radius: 12px; color: var(--seller-danger); background: color-mix(in srgb, var(--seller-danger) 10%, var(--seller-surface)); }
 .seller-enforcement strong { display: block; font-size: 14px; }
 .seller-enforcement p { max-width: 78ch; margin: 3px 0 0; color: var(--seller-ink); font-size: 13px; line-height: 1.65; }
 .seller-enforcement a { min-height: 44px; display: inline-flex; align-items: center; padding: 0 12px; border: 1px solid color-mix(in srgb, var(--seller-danger) 45%, var(--seller-border)); border-radius: 10px; color: var(--seller-danger); background: var(--seller-surface); font-size: 13px; font-weight: 600; }
 .seller-enforcement a:focus-visible { outline: 3px solid var(--seller-danger); outline-offset: 2px; }
-.seller-main { width: min(100%, 1480px); margin: 0 auto; padding: clamp(20px, 3vw, 38px); outline: none; }
+.seller-main { width: min(100%, 1480px); margin: 0 auto; padding: var(--seller-gutter); outline: none; }
 .seller-main > :deep(.announcement-bar),
 .seller-main > :deep(.announcement-refresh-status) { width: 100%; margin: 0 0 var(--space-5); }
 /* Only outgoing/incoming route views share a grid cell during transitions. */
@@ -592,6 +593,13 @@ html.dark .seller-fulfillment-load-error a { border-color: var(--seller-jade); c
 .seller-route-leave-to { opacity: 0; }
 .seller-backdrop { display: none; }
 .seller-dock { display: none; }
+
+@media (min-width: 1024px) {
+  .seller-shell { --seller-gutter: var(--space-6); }
+}
+@media (min-width: 1280px) {
+  .seller-shell { --seller-gutter: var(--space-8); }
+}
 
 @media (max-width: 1023px) and (min-width: 768px) {
   .seller-shell { grid-template-columns: 72px minmax(0, 1fr); }
@@ -672,9 +680,9 @@ html.dark .seller-fulfillment-load-error a { border-color: var(--seller-jade); c
     /* 1px border + 8px padding + 48px item + bottom inset. Keep in sync with .seller-dock. */
     --seller-dock-offset: calc(57px + max(8px, env(safe-area-inset-bottom)));
   }
-  .seller-topbar { min-height: 56px; padding: 8px 14px; }
+  .seller-topbar { min-height: 56px; padding: var(--space-2) var(--seller-gutter); }
   .seller-topbar-title p { display: none; }
-  .seller-main { padding: 18px 14px calc(var(--seller-dock-offset) + 24px); }
+  .seller-main { padding-bottom: calc(var(--seller-dock-offset) + var(--space-4)); }
   .seller-view-stage { min-height: calc(100dvh - 168px); }
   .seller-maintenance { margin: 14px 14px 0; }
   .seller-fulfillment-gate,

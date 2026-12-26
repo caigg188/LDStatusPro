@@ -149,11 +149,11 @@ onMounted(loadCoupon)
 </script>
 
 <style scoped>
-.coupon-claim-page { min-height: calc(100vh - 72px); padding: 40px 16px 96px; }
+.coupon-claim-page { min-height: calc(100vh - 72px); padding: var(--space-8) var(--page-gutter) var(--page-end); }
 .claim-shell { width: min(100%, 620px); margin: 0 auto; }
 .back-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-bottom: 16px; color: var(--text-secondary); font-size: 14px; }
 .back-link svg { width: 20px; fill: none; stroke: currentColor; stroke-width: 2; }
-.coupon-card { position: relative; overflow: hidden; padding: clamp(28px, 6vw, 48px); border: 1px solid var(--border-light); border-radius: 28px; background: var(--glass-bg-heavy); box-shadow: var(--shadow-lg); text-align: center; }
+.coupon-card { position: relative; overflow: hidden; padding: var(--space-6); border: 1px solid var(--border-light); border-radius: 28px; background: var(--glass-bg-heavy); box-shadow: var(--shadow-lg); text-align: center; }
 .coupon-card::before, .coupon-card::after { content: ''; position: absolute; top: 42%; width: 28px; height: 28px; border-radius: 50%; background: var(--bg-primary); border: 1px solid var(--border-light); }
 .coupon-card::before { left: -15px; }.coupon-card::after { right: -15px; }
 .ticket-mark { width: 72px; height: 72px; margin: 0 auto 20px; display: grid; place-items: center; border-radius: 22px; color: var(--color-primary-hover); background: var(--color-primary-light); }
@@ -162,12 +162,12 @@ onMounted(loadCoupon)
 h1 { margin: 0; font-size: clamp(24px, 5vw, 34px); line-height: 1.25; }
 .coupon-value { margin: 12px 0 0; color: var(--color-danger); font-size: clamp(22px, 5vw, 30px); font-weight: 750; }
 .description { margin: 12px auto 0; max-width: 460px; color: var(--text-secondary); line-height: 1.7; }
-.rule-list { margin: 28px 0 0; padding: 8px 20px; border-radius: 18px; background: var(--bg-secondary); text-align: left; }
-.rule-list div { display: grid; grid-template-columns: 92px 1fr; gap: 16px; padding: 13px 0; border-bottom: 1px solid var(--border-light); }
+.rule-list { margin: var(--space-6) 0 0; padding: 8px 20px; border-radius: 18px; background: var(--bg-secondary); text-align: left; }
+.rule-list div { display: grid; grid-template-columns: 92px 1fr; gap: 16px; padding: var(--space-3) 0; border-bottom: 1px solid var(--border-light); }
 .rule-list div:last-child { border-bottom: 0; }.rule-list dt { color: var(--text-tertiary); }.rule-list dd { margin: 0; text-align: right; color: var(--text-primary); font-weight: 550; overflow-wrap: anywhere; }
 .notice { margin: 18px 0 0; padding: 14px 16px; border-radius: 14px; color: var(--color-warning); background: var(--color-warning-bg); font-size: 13px; line-height: 1.65; text-align: left; }
 .pause-notice { display: grid; gap: 4px; margin: 14px 0 0; padding: 14px 16px; border: 1px solid var(--color-warning-light); border-radius: 14px; color: var(--text-secondary); background: var(--color-warning-bg); font-size: 13px; line-height: 1.6; text-align: left; }.pause-notice strong { color: var(--color-warning); }
-.claim-actions { display: grid; gap: 10px; margin-top: 28px; }
+.claim-actions { display: grid; gap: var(--space-2); margin-top: var(--space-6); }
 .primary-button, .secondary-button { min-height: 48px; display: inline-flex; align-items: center; justify-content: center; border-radius: 14px; font-weight: 650; transition: transform .2s ease, opacity .2s ease, box-shadow .2s ease; }
 .primary-button { padding: 0 22px; background: var(--publish-btn-bg); color: var(--publish-btn-color); box-shadow: var(--publish-btn-shadow); }
 .primary-button:hover:not(:disabled) { transform: translateY(-1px); box-shadow: var(--publish-btn-hover-shadow); }.primary-button:disabled { cursor: not-allowed; opacity: .55; }
@@ -177,6 +177,6 @@ h1 { margin: 0; font-size: clamp(24px, 5vw, 34px); line-height: 1.25; }
 .state-card { padding-block: 56px; }.state-icon { width: 64px; fill: none; stroke: var(--color-warning); stroke-width: 1.6; }.state-card p { margin: 12px 0 0; color: var(--text-secondary); }
 .skeleton { border-radius: 10px; background: var(--skeleton-gradient); background-size: 200% 100%; animation: shimmer 1.4s infinite; }.skeleton-icon { width: 72px; height: 72px; margin: 0 auto 20px; }.skeleton-title { width: 58%; height: 30px; margin: 0 auto 14px; }.skeleton-line { width: 82%; height: 18px; margin: 0 auto 32px; }.skeleton-button { width: 100%; height: 48px; }
 @keyframes shimmer { to { background-position: -200% 0; } }
-@media (max-width: 639px) { .coupon-claim-page { padding-top: 20px; }.coupon-card { border-radius: 22px; }.rule-list { padding-inline: 14px; }.rule-list div { grid-template-columns: 78px 1fr; gap: 10px; font-size: 13px; } }
+@media (max-width: 639px) { .coupon-claim-page { padding-top: var(--space-4); }.coupon-card { border-radius: 22px; }.rule-list { padding-inline: 14px; }.rule-list div { grid-template-columns: 78px 1fr; gap: var(--space-2); font-size: 13px; } }
 @media (prefers-reduced-motion: reduce) { .primary-button, .skeleton { transition: none; animation: none; } }
 </style>

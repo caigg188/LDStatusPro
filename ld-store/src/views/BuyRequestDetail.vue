@@ -916,16 +916,16 @@ watch(
 <style scoped>
 .buy-request-detail-page {
   min-height: 100vh;
-  padding-bottom: 80px;
   background: var(--bg-primary);
 }
 
 .page-container {
   max-width: 980px;
+  padding-bottom: var(--page-end);
 }
 
 .top-nav {
-  margin-bottom: 12px;
+  margin-bottom: var(--space-4);
 }
 
 .back-btn {
@@ -938,6 +938,7 @@ watch(
   color: var(--text-primary);
   cursor: pointer;
   transition: color var(--motion-duration-fast) var(--motion-ease-standard), background-color var(--motion-duration-fast) var(--motion-ease-standard), border-color var(--motion-duration-fast) var(--motion-ease-standard), box-shadow var(--motion-duration-fast) var(--motion-ease-standard), opacity var(--motion-duration-fast) var(--motion-ease-standard), transform var(--motion-duration-fast) var(--motion-ease-standard);
+  min-height: var(--touch-target);
 }
 
 .back-btn:hover {
@@ -961,7 +962,7 @@ watch(
   border: 1px solid var(--border-light);
   border-radius: 14px;
   padding: 16px;
-  margin-bottom: 12px;
+  margin-bottom: var(--space-4);
   isolation: isolate;
 }
 
@@ -1047,6 +1048,7 @@ watch(
   padding: 8px 12px;
   font-size: 13px;
   cursor: pointer;
+  min-height: var(--touch-target);
 }
 
 .small-btn.primary {
@@ -1139,7 +1141,7 @@ watch(
 }
 
 .chat-subtitle {
-  margin: 6px 0 0;
+  margin: var(--space-2) 0 0;
   color: var(--text-tertiary);
   font-size: 12px;
 }
@@ -1157,7 +1159,7 @@ watch(
   overflow-y: auto;
   border: 1px solid var(--border-light);
   border-radius: 12px;
-  padding: 10px;
+  padding: var(--space-3);
   background: var(--bg-secondary);
   display: flex;
   flex-direction: column;
@@ -1178,6 +1180,7 @@ watch(
   color: var(--text-secondary);
   padding: 6px 12px;
   font-size: 12px;
+  min-height: var(--touch-target);
 }
 
 .history-btn:disabled {
@@ -1254,7 +1257,7 @@ watch(
 }
 
 .chat-input-row {
-  margin-top: 10px;
+  margin-top: var(--space-3);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -1277,6 +1280,7 @@ watch(
   color: var(--palette-hex-ffffff);
   font-size: 13px;
   padding: 8px 14px;
+  min-height: var(--touch-target);
 }
 
 @media (max-width: 767px) {

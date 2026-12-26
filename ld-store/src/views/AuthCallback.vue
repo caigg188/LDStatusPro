@@ -203,7 +203,9 @@ onBeforeUnmount(() => {
 
 .callback-container {
   text-align: center;
-  padding: 40px;
+  padding: var(--section-gap) var(--page-gutter);
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .callback-loading {

@@ -123,10 +123,10 @@ onBeforeUnmount(() => generation++);
   </main>
 </template>
 <style scoped>
-.my-reports { max-width: 1088px; padding-block: 32px 80px; color: var(--text-primary); }
+.my-reports { max-width: 1088px; padding-block: var(--section-gap) var(--page-end); color: var(--text-primary); }
 .overview, .counts, .counts div, .toolbar, .types, .filter, .state, .pages { display: flex; align-items: center; }
 .overview, .toolbar, .pages { justify-content: space-between; gap: 16px; }
-.overview { margin-bottom: 24px; }
+.overview { margin-bottom: var(--section-gap); }
 h1 { font-size: clamp(28px, 3vw, 36px); font-weight: 600; letter-spacing: -.04em; }
 .overview p, .reason, .decision { color: var(--text-secondary); font-size: 14px; }
 .counts div { align-items: baseline; gap: 9px; padding-inline: 16px; border-inline-start: 1px solid var(--border-light); }
@@ -136,7 +136,7 @@ h1 { font-size: clamp(28px, 3vw, 36px); font-weight: 600; letter-spacing: -.04em
 .counts dd { font-size: 20px; font-variant-numeric: tabular-nums; }
 .sheet { border: 1px solid var(--border-light); background: var(--bg-card); box-shadow: var(--shadow-sm); border-radius: 16px; }
 .toolbar { padding-inline: 24px; border-bottom: 1px solid var(--border-light); }
-.types { gap: 22px; }
+.types { gap: var(--space-4); }
 .types button { min-height: 56px; font-size: 14px; color: var(--text-secondary); border-bottom: 2px solid transparent; }
 .types button[aria-pressed=true] { border-color: var(--action-paper-accent-strong); color: var(--text-primary); font-weight: 600; }
 .filter { gap: 5px; padding-inline: 8px; border: 1px solid var(--border-light); border-radius: 8px; background: var(--bg-secondary); color: var(--text-secondary); }
@@ -176,7 +176,6 @@ time { font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap;
 .preview-row .tile { width: 42px; height: 44px; border-radius: 12px; }
 .preview-row .state { width: 68px; height: 22px; border-radius: 99px; background-color: var(--skeleton-base); }
 @media (max-width: 767px) {
-  .my-reports { padding-top: 22px; }
   .overview { align-items: flex-start; flex-direction: column; margin-bottom: 16px; gap: 12px; }
   .counts dd { font-size: 17px; }
   .toolbar, .records { padding-inline: 13px; }

@@ -1313,17 +1313,16 @@ onBeforeUnmount(() => {
 <style scoped>
 .publish-page {
   min-height: 100vh;
-  padding-bottom: 100px;
 }
 
 .page-container {
   max-width: 600px;
   margin: 0 auto;
-  padding: 16px;
+  padding: var(--page-gutter) var(--page-gutter) var(--page-end);
 }
 
 .page-header {
-  margin-bottom: 20px;
+  margin-bottom: var(--space-4);
 }
 
 .page-title {
@@ -1335,7 +1334,7 @@ onBeforeUnmount(() => {
 
 .publish-mode-switch {
   display: flex;
-  gap: 10px;
+  gap: var(--space-2);
   margin-bottom: 16px;
 }
 
@@ -1350,6 +1349,7 @@ onBeforeUnmount(() => {
   font-weight: 600;
   cursor: pointer;
   transition: color var(--motion-duration-fast) var(--motion-ease-standard), background-color var(--motion-duration-fast) var(--motion-ease-standard), border-color var(--motion-duration-fast) var(--motion-ease-standard), box-shadow var(--motion-duration-fast) var(--motion-ease-standard), opacity var(--motion-duration-fast) var(--motion-ease-standard), transform var(--motion-duration-fast) var(--motion-ease-standard);
+  min-height: var(--touch-target);
 }
 
 .mode-btn.active {
@@ -1359,7 +1359,6 @@ onBeforeUnmount(() => {
 }
 
 .draft-panel {
-  margin-bottom: 16px;
   overflow: hidden;
   color: var(--text-secondary);
   background: var(--bg-card);
@@ -1635,15 +1634,6 @@ onBeforeUnmount(() => {
 
 .form-row .form-group {
   flex: 1;
-}
-
-.form-counter {
-  position: absolute;
-  right: 12px;
-  bottom: -20px;
-  font-size: 12px;
-  color: var(--text-tertiary);
-  margin: 0;
 }
 
 .form-hint {

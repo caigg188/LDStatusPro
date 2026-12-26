@@ -97,9 +97,9 @@ html.dark .help-page {
 .help-brand {
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: var(--space-3);
   width: fit-content;
-  margin: 0 8px 22px;
+  margin: 0 var(--space-2) var(--space-6);
   text-decoration: none;
 }
 
@@ -116,7 +116,7 @@ html.dark .help-page {
 
 .help-brand > span:last-child {
   display: grid;
-  gap: 2px;
+  gap: var(--space-1);
 }
 
 .help-brand strong {
@@ -134,7 +134,7 @@ html.dark .help-page {
 .help-search {
   position: relative;
   z-index: 12;
-  margin: 0 8px 18px;
+  margin: 0 var(--space-2) var(--space-4);
 }
 
 .help-search__field {
@@ -142,7 +142,7 @@ html.dark .help-page {
   align-items: center;
   min-height: 44px;
   gap: 8px;
-  padding: 0 10px 0 13px;
+  padding: 0 var(--space-3);
   border: 1px solid var(--help-line);
   border-radius: 13px;
   color: var(--help-muted);
@@ -211,7 +211,7 @@ html.dark .help-page {
   z-index: 30;
   width: min(440px, calc(100vw - 32px));
   max-height: min(480px, 68vh);
-  padding: 7px;
+  padding: var(--space-2);
   overflow-y: auto;
   border: 1px solid var(--help-line);
   border-radius: 16px;
@@ -225,8 +225,8 @@ html.dark .help-page {
   align-items: center;
   width: 100%;
   min-height: 54px;
-  gap: 9px;
-  padding: 9px 10px;
+  gap: var(--space-2);
+  padding: var(--space-2);
   border: 0;
   border-radius: 10px;
   color: var(--help-muted);
@@ -244,7 +244,7 @@ html.dark .help-page {
 .help-search__results button span {
   display: grid;
   min-width: 0;
-  gap: 2px;
+  gap: var(--space-1);
 }
 
 .help-search__results button strong,
@@ -274,7 +274,7 @@ html.dark .help-page {
 }
 
 .help-search__empty p {
-  margin: 7px 0 12px;
+  margin: var(--space-2) 0 var(--space-3);
   color: var(--help-muted);
   font-size: 12px;
   line-height: 1.6;
@@ -282,7 +282,7 @@ html.dark .help-page {
 
 .help-search__empty div {
   display: flex;
-  gap: 10px;
+  gap: var(--space-2);
 }
 
 .help-search__empty a {
@@ -323,12 +323,12 @@ html.dark .help-page {
 }
 
 .help-nav__group {
-  margin: 0 0 19px;
+  margin: 0 0 var(--space-5);
 }
 
 .help-nav__group h2 {
-  margin: 0 0 6px;
-  padding: 0 10px;
+  margin: 0 0 var(--space-2);
+  padding: 0 var(--space-2);
   color: var(--help-muted);
   font-size: 11px;
   font-weight: 750;
@@ -338,10 +338,9 @@ html.dark .help-page {
 .help-nav__item {
   display: flex;
   align-items: center;
-  min-height: 42px;
-  gap: 10px;
-  margin: 2px 0;
-  padding: 9px 10px;
+  min-height: var(--touch-target);
+  gap: var(--space-2);
+  padding: var(--space-2);
   border-radius: 11px;
   color: var(--help-muted) !important;
   text-decoration: none;
@@ -368,7 +367,7 @@ html.dark .help-page {
 .help-nav__item.is-active::before {
   width: 3px;
   height: 18px;
-  margin-left: -10px;
+  margin-left: calc(-1 * var(--space-2));
   border-radius: 0 3px 3px 0;
   background: var(--help-jade-dark);
   content: "";
@@ -376,7 +375,7 @@ html.dark .help-page {
 
 .help-sidebar__footer {
   display: grid;
-  gap: 2px;
+  gap: var(--space-1);
   margin-top: auto;
   padding: 12px 8px 0;
   border-top: 1px solid var(--help-line);
@@ -385,9 +384,9 @@ html.dark .help-page {
 .help-sidebar__footer a {
   display: flex;
   align-items: center;
-  min-height: 42px;
-  gap: 9px;
-  padding: 8px 10px;
+  min-height: var(--touch-target);
+  gap: var(--space-2);
+  padding: var(--space-2);
   border-radius: 10px;
   color: var(--help-muted);
   text-decoration: none;
@@ -401,15 +400,15 @@ html.dark .help-page {
 
 .help-main {
   min-width: 0;
-  padding: 28px 0 72px;
+  padding: var(--space-6) 0 var(--space-8);
 }
 
 .help-breadcrumb {
   display: flex;
   align-items: center;
   min-height: 32px;
-  gap: 5px;
-  margin: 0 0 14px;
+  gap: var(--space-1);
+  margin: 0;
   color: var(--help-muted);
   font-size: 12px;
   white-space: nowrap;
@@ -480,7 +479,7 @@ html.dark .help-page {
 }
 
 .help-hero__copy > p:last-child {
-  margin: 13px 0 0;
+  margin: var(--space-3) 0 0;
   color: var(--help-muted);
   font-size: 15px;
   line-height: 1.75;
@@ -489,12 +488,12 @@ html.dark .help-page {
 .help-search--hero {
   z-index: 20;
   max-width: 650px;
-  margin: 28px 0 22px;
+  margin: var(--space-6) 0;
 }
 
 .help-search--hero .help-search__field {
   min-height: 58px;
-  padding: 0 15px 0 18px;
+  padding: 0 var(--space-4);
   border-radius: 17px;
   background: var(--help-white);
   box-shadow: 0 12px 30px var(--palette-rgba-16-36-62-0p11);
@@ -520,7 +519,7 @@ html.dark .help-page {
   z-index: 2;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
+  gap: var(--space-3);
 }
 
 .help-route {
@@ -528,7 +527,7 @@ html.dark .help-page {
   grid-template-columns: 36px minmax(0, 1fr) 18px;
   align-items: center;
   min-height: 78px;
-  gap: 10px;
+  gap: var(--space-2);
   padding: 12px;
   border: 1px solid var(--help-line);
   border-radius: 16px;
@@ -557,7 +556,7 @@ html.dark .help-page {
 .help-route > span:nth-child(2) {
   display: grid;
   min-width: 0;
-  gap: 3px;
+  gap: var(--space-1);
 }
 
 .help-route strong {
@@ -575,7 +574,7 @@ html.dark .help-page {
 
 .help-article {
   min-width: 0;
-  margin-top: 18px;
+  margin-top: var(--space-4);
   padding: clamp(24px, 4.2vw, 48px);
   border: 1px solid var(--help-line);
   border-radius: 24px 24px 24px 8px;
@@ -584,15 +583,15 @@ html.dark .help-page {
 }
 
 .help-hero + .help-article {
-  margin-top: 22px;
+  margin-top: var(--space-6);
 }
 
 .help-article-header {
   display: grid;
   grid-template-columns: 54px minmax(0, 1fr);
-  gap: 18px;
-  margin-bottom: 34px;
-  padding-bottom: 30px;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+  padding-bottom: var(--space-4);
   border-bottom: 1px solid var(--help-line);
 }
 
@@ -612,7 +611,7 @@ html.dark .help-page {
 
 .help-article-header__summary {
   max-width: 650px;
-  margin: 12px 0 0;
+  margin: var(--space-2) 0 0;
   color: var(--help-muted);
   font-size: 15px;
   line-height: 1.72;
@@ -621,13 +620,13 @@ html.dark .help-page {
 .help-article-header__meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 7px;
-  margin-top: 16px;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
 }
 
 .help-article-header__meta span {
   min-height: 26px;
-  padding: 5px 9px;
+  padding: var(--space-1) var(--space-2);
   border: 1px solid var(--help-line);
   border-radius: 999px;
   color: var(--help-muted);
@@ -697,14 +696,14 @@ html.dark .help-page {
 
 .help-toc__feedback {
   display: block;
-  margin-top: 18px;
+  margin-top: var(--space-4);
   color: var(--help-jade-dark) !important;
   font-size: 10px;
   font-weight: 700;
 }
 
 .help-related {
-  margin-top: 22px;
+  margin-top: var(--space-6);
   padding: 24px;
   border: 1px solid var(--help-line);
   border-radius: 20px 20px 20px 7px;
@@ -721,7 +720,7 @@ html.dark .help-page {
 .help-related__grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 9px;
+  gap: var(--space-3);
 }
 
 .help-related__grid a {
@@ -730,7 +729,7 @@ html.dark .help-page {
   align-items: start;
   min-height: 80px;
   gap: 8px;
-  padding: 13px;
+  padding: var(--space-3);
   border: 1px solid var(--help-line);
   border-radius: 13px;
   color: var(--help-jade-dark);
@@ -765,16 +764,16 @@ html.dark .help-page {
 .help-pagination {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin-top: 18px;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
 }
 
 .help-pagination > a {
   display: flex;
   align-items: center;
   min-height: 66px;
-  gap: 10px;
-  padding: 12px 15px;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
   border: 1px solid var(--help-line);
   border-radius: 14px;
   color: var(--help-jade-dark);
@@ -793,7 +792,7 @@ html.dark .help-page {
 
 .help-pagination span {
   display: grid;
-  gap: 3px;
+  gap: var(--space-1);
 }
 
 .help-pagination small {
@@ -867,7 +866,7 @@ html.dark .help-page {
 
 .help-drawer__header > div {
   display: grid;
-  gap: 2px;
+  gap: var(--space-1);
 }
 
 .help-drawer__header small {
@@ -930,8 +929,7 @@ html.dark .help-page {
 }
 
 .doc-content h2 {
-  margin: 42px 0 15px;
-  padding-top: 3px;
+  margin: var(--space-8) 0 var(--space-4);
   font-family: "Songti SC", STSong, SimSun, serif;
   font-size: 25px;
   line-height: 1.35;
@@ -939,7 +937,7 @@ html.dark .help-page {
 }
 
 .doc-content h3 {
-  margin: 28px 0 10px;
+  margin: var(--space-6) 0 var(--space-2);
   font-size: 17px;
   line-height: 1.45;
 }
@@ -950,7 +948,7 @@ html.dark .help-page {
 }
 
 .doc-content p {
-  margin: 0 0 15px;
+  margin: 0 0 var(--space-4);
 }
 
 .doc-content .lead {
@@ -989,12 +987,12 @@ html.dark .help-page {
 
 .doc-content ul,
 .doc-content ol {
-  margin: 0 0 18px;
-  padding-left: 22px;
+  margin: 0 0 var(--space-4);
+  padding-left: var(--space-6);
 }
 
 .doc-content li {
-  margin: 7px 0;
+  margin: var(--space-2) 0;
   padding-left: 2px;
 }
 
@@ -1003,7 +1001,7 @@ html.dark .help-page {
 }
 
 .doc-content hr {
-  margin: 34px 0;
+  margin: var(--space-8) 0;
   border: 0;
   border-top: 1px solid var(--help-line);
 }
@@ -1013,9 +1011,9 @@ html.dark .help-page {
   align-items: center;
   min-height: 48px;
   flex-wrap: wrap;
-  gap: 6px;
-  margin: 16px 0 22px;
-  padding: 10px 13px;
+  gap: var(--space-2);
+  margin: var(--space-4) 0 var(--space-6);
+  padding: var(--space-2) var(--space-3);
   border: 1px solid var(--help-line);
   border-radius: 12px;
   color: var(--help-muted);
@@ -1042,7 +1040,7 @@ html.dark .help-page {
   grid-template-columns: 22px minmax(0, 1fr);
   gap: 12px;
   margin: 20px 0;
-  padding: 16px 18px;
+  padding: var(--space-4);
   border: 1px solid var(--help-line);
   border-left-width: 4px;
   border-radius: 13px;
@@ -1081,7 +1079,7 @@ html.dark .help-page {
 .help-callout strong,
 .highlight-box strong {
   display: block;
-  margin-bottom: 3px;
+  margin-bottom: var(--space-1);
   color: var(--help-navy);
   font-size: 13px;
 }
@@ -1107,7 +1105,7 @@ html.dark .help-page {
 .help-steps {
   display: grid;
   gap: 0;
-  margin: 22px 0;
+  margin: var(--space-6) 0;
   padding: 0;
   list-style: none;
 }
@@ -1116,10 +1114,15 @@ html.dark .help-page {
   position: relative;
   display: grid;
   grid-template-columns: 36px minmax(0, 1fr);
-  gap: 14px;
+  gap: var(--space-3);
   min-height: 82px;
   margin: 0;
-  padding: 0 0 22px;
+  padding: 0 0 var(--space-6);
+}
+
+.help-steps > li:last-child {
+  min-height: 0;
+  padding-bottom: 0;
 }
 
 .help-steps > li:not(:last-child)::before {
@@ -1149,7 +1152,7 @@ html.dark .help-page {
 }
 
 .help-steps h3 {
-  margin: 2px 0 5px;
+  margin: 0 0 var(--space-2);
   color: var(--help-navy);
   font-size: 15px;
 }
@@ -1162,7 +1165,7 @@ html.dark .help-page {
 }
 
 .help-steps .help-steps__result {
-  margin-top: 6px;
+  margin-top: var(--space-2);
   color: var(--help-jade-dark);
   font-weight: 650;
 }
@@ -1189,7 +1192,7 @@ html.dark .help-page {
 
 .help-table caption,
 .doc-table caption {
-  padding: 13px 15px;
+  padding: var(--space-3) var(--space-4);
   color: var(--help-muted);
   text-align: left;
   font-size: 11px;
@@ -1199,7 +1202,7 @@ html.dark .help-page {
 .help-table td,
 .doc-table th,
 .doc-table td {
-  padding: 12px 14px;
+  padding: var(--space-3) var(--space-4);
   border-bottom: 1px solid var(--help-line);
   text-align: left;
   vertical-align: top;
@@ -1248,7 +1251,7 @@ html.dark .help-page {
 .status-card,
 .mini-card {
   min-width: 0;
-  padding: 18px;
+  padding: var(--space-4);
   border: 1px solid var(--help-line);
   border-radius: 15px;
   color: var(--help-ink);
@@ -1270,7 +1273,7 @@ a.decision-card:hover {
 .decision-card h3,
 .status-card h3,
 .mini-card h3 {
-  margin: 0 0 7px;
+  margin: 0 0 var(--space-2);
   color: var(--help-navy);
   font-size: 15px;
 }
@@ -1299,7 +1302,7 @@ a.decision-card:hover {
 .status-list {
   display: grid;
   gap: 0;
-  margin: 18px 0;
+  margin: var(--space-4) 0;
   border: 1px solid var(--help-line);
   border-radius: 14px;
   overflow: hidden;
@@ -1309,8 +1312,8 @@ a.decision-card:hover {
 .status-list > div {
   display: grid;
   grid-template-columns: minmax(110px, 0.32fr) minmax(0, 1fr);
-  gap: 18px;
-  padding: 13px 15px;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
   border-bottom: 1px solid var(--help-line);
   background: color-mix(in srgb, var(--help-white) 75%, transparent);
 }
@@ -1339,7 +1342,7 @@ a.decision-card:hover {
 .inline-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 9px;
+  gap: var(--space-2);
   margin: 20px 0;
 }
 
@@ -1349,7 +1352,7 @@ a.decision-card:hover {
   align-items: center;
   justify-content: center;
   min-height: 44px;
-  padding: 10px 15px;
+  padding: var(--space-2) var(--space-4);
   border: 1px solid var(--help-navy);
   border-radius: 11px;
   color: var(--help-paper);
@@ -1372,8 +1375,8 @@ html.dark .inline-actions a {
 
 .faq-list {
   display: grid;
-  gap: 9px;
-  margin: 18px 0;
+  gap: var(--space-2);
+  margin: var(--space-4) 0;
 }
 
 .faq-list details {
@@ -1384,7 +1387,7 @@ html.dark .inline-actions a {
 
 .faq-list summary {
   min-height: 48px;
-  padding: 13px 42px 13px 15px;
+  padding: var(--space-3) 44px var(--space-3) var(--space-4);
   color: var(--help-navy);
   font-size: 13px;
   font-weight: 750;
@@ -1392,7 +1395,7 @@ html.dark .inline-actions a {
 }
 
 .faq-list details > div {
-  padding: 0 15px 14px;
+  padding: 0 var(--space-4) var(--space-4);
   color: var(--help-muted);
   font-size: 13px;
   line-height: 1.72;
@@ -1418,7 +1421,7 @@ html.dark .inline-actions a {
   counter-increment: help-number;
   display: grid;
   grid-template-columns: 28px minmax(0, 1fr);
-  gap: 10px;
+  gap: var(--space-2);
 }
 
 .numbered-list li::before {
@@ -1458,7 +1461,7 @@ html.dark .inline-actions a {
     grid-template-columns: minmax(76px, 1fr) auto minmax(76px, 1fr);
     align-items: center;
     min-height: 52px;
-    padding: 4px 10px;
+    padding: var(--space-1) var(--page-gutter);
     border-bottom: 1px solid var(--help-line);
     background: color-mix(in srgb, var(--help-paper) 92%, transparent);
     backdrop-filter: blur(18px);
@@ -1470,8 +1473,8 @@ html.dark .inline-actions a {
     min-width: 44px;
     min-height: 44px;
     width: fit-content;
-    gap: 7px;
-    padding: 0 10px;
+    gap: var(--space-2);
+    padding: 0 var(--space-2);
     border: 0;
     border-radius: 10px;
     color: var(--help-navy);
@@ -1506,15 +1509,11 @@ html.dark .inline-actions a {
   .help-main {
     width: min(100%, 820px);
     margin: 0 auto;
-    padding: 14px 14px 56px;
-  }
-
-  .help-breadcrumb {
-    margin: 0 2px 9px;
+    padding: var(--space-4) var(--page-gutter) var(--space-8);
   }
 
   .help-hero {
-    padding: 26px 20px 22px;
+    padding: var(--space-6) var(--space-5);
     border-radius: 21px 21px 21px 7px;
   }
 
@@ -1527,7 +1526,7 @@ html.dark .inline-actions a {
   }
 
   .help-search--hero {
-    margin: 22px 0 18px;
+    margin: var(--space-5) 0 var(--space-4);
   }
 
   .help-search--hero .help-search__field {
@@ -1543,20 +1542,20 @@ html.dark .inline-actions a {
   }
 
   .help-article {
-    margin-top: 12px;
-    padding: 25px 20px;
+    margin-top: var(--space-3);
+    padding: var(--space-5);
     border-radius: 20px 20px 20px 7px;
   }
 
   .help-hero + .help-article {
-    margin-top: 14px;
+    margin-top: var(--space-4);
   }
 
   .help-article-header {
     grid-template-columns: 44px minmax(0, 1fr);
-    gap: 13px;
-    margin-bottom: 26px;
-    padding-bottom: 24px;
+    gap: var(--space-3);
+    margin-bottom: var(--space-3);
+    padding-bottom: var(--space-3);
   }
 
   .help-article-header__icon {
@@ -1589,7 +1588,7 @@ html.dark .inline-actions a {
   }
 
   .doc-content h2 {
-    margin-top: 36px;
+    margin-top: var(--space-6);
     font-size: 22px;
     scroll-margin-top: 122px;
   }
@@ -1600,10 +1599,6 @@ html.dark .inline-actions a {
 }
 
 @media (max-width: 639px) {
-  .help-main {
-    padding-right: 10px;
-    padding-left: 10px;
-  }
 
   .help-breadcrumb {
     padding: 0 3px;
@@ -1611,8 +1606,8 @@ html.dark .inline-actions a {
 
   .help-hero,
   .help-article {
-    padding-right: 17px;
-    padding-left: 17px;
+    padding-right: var(--space-4);
+    padding-left: var(--space-4);
   }
 
   .help-search__field kbd {
@@ -1622,8 +1617,8 @@ html.dark .inline-actions a {
   .help-search__results {
     position: fixed;
     top: calc(116px + env(safe-area-inset-top, 0px));
-    right: 10px;
-    left: 10px;
+    right: var(--page-gutter);
+    left: var(--page-gutter);
     width: auto;
     max-height: calc(100vh - 140px);
   }
@@ -1633,7 +1628,7 @@ html.dark .inline-actions a {
   }
 
   .help-article-header__icon {
-    margin-bottom: 13px;
+    margin-bottom: var(--space-3);
   }
 
   .help-pagination {
@@ -1652,7 +1647,7 @@ html.dark .inline-actions a {
 
   .help-callout,
   .highlight-box {
-    padding: 14px;
+    padding: var(--space-3);
   }
 }
 

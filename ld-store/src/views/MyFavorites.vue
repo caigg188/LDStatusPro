@@ -520,16 +520,16 @@ onUnmounted(stopLists)
 </script>
 
 <style scoped>
-.collections-page { min-height: 100vh; padding-bottom: 80px; background: var(--bg-primary); }
-.page-container { max-width: 960px; }
-.page-header { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 18px; padding-left: 18px; }
+.collections-page { min-height: 100vh; background: var(--bg-primary); }
+.page-container { max-width: 960px; padding-bottom: var(--page-end); }
+.page-header { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: var(--space-4); padding-left: var(--space-4); }
 .page-header::before { position: absolute; inset: 2px auto 2px 0; width: 4px; border-radius: 999px; background: linear-gradient(180deg, var(--color-warning) 0 48%, var(--color-danger) 52% 100%); content: ''; }
 .page-eyebrow { margin: 0 0 4px; color: var(--text-tertiary); font-size: 11px; font-weight: 700; letter-spacing: .14em; }
 .page-title { margin: 0; color: var(--text-primary); font-size: var(--text-display); line-height: 1.2; }
-.page-subtitle { margin: 7px 0 0; color: var(--text-tertiary); font-size: 13px; text-wrap: balance; }
+.page-subtitle { margin: var(--space-2) 0 0; color: var(--text-tertiary); font-size: 13px; text-wrap: balance; }
 .browse-link { min-height: 44px; display: inline-flex; align-items: center; padding: 0 16px; border: 1px solid var(--border-color); border-radius: 999px; background: var(--bg-card); color: var(--text-secondary); font-size: 13px; text-decoration: none; }
 .collection-workspace { overflow: hidden; border: 1px solid var(--border-light); border-radius: 18px; background: var(--bg-card); box-shadow: var(--shadow-sm); }
-.collection-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 7px; border-bottom: 1px solid var(--border-light); background: var(--bg-secondary); }
+.collection-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); padding: var(--space-2); border-bottom: 1px solid var(--border-light); background: var(--bg-secondary); }
 .collection-tab { min-height: 46px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid transparent; border-radius: 12px; background: transparent; color: var(--text-tertiary); font: inherit; font-size: 14px; font-weight: 650; cursor: pointer; transition: background .2s, border-color .2s, color .2s, transform .2s; }
 .collection-tab:hover { color: var(--text-primary); }
 .collection-workspace[data-mode='favorites'] .collection-tab.is-active { border-color: var(--palette-rgba-217-119-6-p24); background: var(--bg-card); color: var(--color-warning); }
@@ -540,7 +540,7 @@ onUnmounted(stopLists)
 .search-field { min-height: 44px; display: flex; align-items: center; gap: 10px; padding: 0 13px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-primary); color: var(--text-tertiary); }
 .search-field input { min-width: 0; flex: 1; border: 0; outline: 0; background: transparent; color: var(--text-primary); font: inherit; font-size: 14px; }
 .search-button { min-width: 72px; min-height: 44px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-card); color: var(--text-secondary); font-weight: 650; cursor: pointer; }
-.collection-list { display: grid; gap: 12px; padding: 14px; }
+.collection-list { display: grid; gap: 12px; padding: var(--space-4); }
 .collection-card { overflow: hidden; border: 1px solid var(--border-light); border-radius: 14px; background: var(--bg-card); transition: border-color .2s, transform .2s; }
 .collection-card:hover { border-color: var(--border-hover); transform: translateY(-1px); }
 .card-main { display: flex; gap: 14px; padding: 14px; }
@@ -559,7 +559,7 @@ onUnmounted(stopLists)
 .meta-status.status-ai_approved, .meta-status.status-manual_approved { background: var(--color-success-bg); color: var(--color-success); }
 .meta-status.status-offline_manual, .meta-status.status-ai_rejected, .meta-status.status-manual_rejected { background: var(--palette-rgba-220-38-38-p1); color: var(--color-danger); }
 .meta-time { margin-left: auto; }
-.card-actions { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--border-light); background: var(--bg-secondary); }
+.card-actions { display: flex; justify-content: flex-end; gap: 8px; padding: var(--space-3) var(--space-4); border-top: 1px solid var(--border-light); background: var(--bg-secondary); }
 .action-btn { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 14px; border: 1px solid var(--border-color); border-radius: 11px; background: var(--bg-card); color: var(--text-secondary); font-size: 13px; text-decoration: none; cursor: pointer; }
 .action-btn.quiet-danger { border-color: var(--palette-rgba-220-38-38-p22); color: var(--color-danger); }
 .action-btn.restore { border-color: var(--palette-rgba-34-197-94-p28); color: var(--color-success); }
@@ -583,18 +583,18 @@ onUnmounted(stopLists)
 .placeholder-card .action-btn:nth-child(2) span, .placeholder-card .action-btn:only-child span { width: 104px; }
 
 @media (max-width: 639px) {
-  .page-header { align-items: flex-start; gap: 12px; padding-left: 14px; }
+  .page-header { align-items: flex-start; gap: 12px; padding-left: var(--space-3); }
   .page-subtitle { max-width: 240px; font-size: 12px; }
   .browse-link { min-width: 44px; padding: 0 12px; white-space: nowrap; }
   .collection-workspace { border-radius: 15px; }
   .collection-search { padding: 10px; }
-  .collection-list { gap: 9px; padding: 10px; }
+  .collection-list { gap: var(--space-3); padding: var(--space-3); }
   .card-main { gap: 10px; padding: 11px; }
   .card-cover { width: 66px; height: 66px; border-radius: 9px; }
   .card-title { font-size: 14px; }
   .card-desc { margin: 4px 0; font-size: 12px; -webkit-line-clamp: 1; }
   .meta-time { width: 100%; margin-left: 0; }
-  .card-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 9px 10px; }
+  .card-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: var(--space-2) var(--space-3); }
   .placeholder-card .card-main { min-height: 140px; }
   [data-mode="favorites"] .placeholder-card .card-main { min-height: 142px; }
   .placeholder-card .card-meta { min-height: 73px; }

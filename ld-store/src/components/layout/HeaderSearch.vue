@@ -203,16 +203,16 @@ function clearHistory() {
   background: var(--input-bg);
   border: 1px solid var(--input-border);
   border-radius: 11px;
-  padding: 0 40px 0 13px;
+  padding: 0 var(--header-control-size) 0 var(--space-3);
   font-size: 14px;
   color: var(--text-primary);
 }
-.search-input.filled { padding-right: 76px; background: var(--bg-card); border-color: var(--border-medium); }
+.search-input.filled { padding-right: calc(2 * var(--header-control-size)); background: var(--bg-card); border-color: var(--border-medium); }
 .search-input:focus { background: var(--input-focus-bg); border-color: var(--border-interactive); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 14%, transparent); }
 .search-input::placeholder { color: var(--text-muted-semantic); }
 .search-btn, .clear-btn { position: absolute; top: 0; right: 0; display: grid; place-items: center; color: var(--text-link); border-radius: 10px; }
 .search-btn { width: var(--header-control-size); height: var(--header-control-size); }
-.clear-btn { right: var(--header-control-size); width: 32px; height: 100%; }
+.clear-btn { right: var(--header-control-size); width: var(--header-control-size); height: 100%; }
 .clear-btn svg { background: var(--bg-tertiary); color: var(--text-secondary); padding: 2px; width: 18px; height: 18px; border-radius: 50%; }
 button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
 .search-panel {
@@ -234,7 +234,7 @@ button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px
 .section-title, .suggestion, .tags { display: flex; align-items: center; }
 .section-title { gap: 7px; font-size: 13px; font-weight: 600; margin-bottom: 10px; }
 .section-title button { margin-left: auto; font-size: 12px; }
-section + section { border-top: 1px solid var(--border-light); margin-top: 15px; padding-top: 14px; }
+section + section { border-top: 1px solid var(--border-light); margin-top: var(--space-3); padding-top: var(--space-3); }
 .tags { gap: 7px; flex-wrap: wrap; }
 .tags button { padding: 6px 11px; border-radius: 8px; color: var(--text-secondary); font-size: 13px; background: var(--bg-secondary); overflow-wrap: anywhere; }
 .tags button:hover { background: var(--bg-tertiary); }
@@ -243,7 +243,8 @@ section + section { border-top: 1px solid var(--border-light); margin-top: 15px;
 .label { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-primary); }
 .kind { font-size: 12px; }
 @media (max-width: 767px) {
+  .tags button, .suggestion { min-height: var(--touch-target); }
   .search-input { font-size: 16px; }
-  .search-panel { position: fixed; top: calc(62px + env(safe-area-inset-top, 0px)); left: 10px; width: calc(100% - 20px); }
+  .search-panel { position: fixed; top: calc(62px + env(safe-area-inset-top, 0px)); left: var(--page-gutter); width: calc(100% - 2 * var(--page-gutter)); }
 }
 </style>

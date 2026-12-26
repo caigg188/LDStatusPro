@@ -148,15 +148,15 @@ onBeforeUnmount(() => generation++);
   </main>
 </template>
 <style scoped>
-.report-detail { max-width: 1040px; padding-block: 24px 80px; color: var(--text-primary); }
+.report-detail { max-width: 1040px; padding-block: var(--section-gap) var(--page-end); color: var(--text-primary); }
 .back-btn { display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 12px; font-size: 14px; font-weight: 500; color: var(--text-primary); margin-bottom: 16px; }
 .back-btn:hover { background: var(--bg-secondary); border-color: var(--border-hover); }
-.file { --inset: clamp(18px, 3vw, 32px); border: 1px solid var(--border-light); border-radius: 18px; box-shadow: var(--shadow-sm); background: var(--bg-card); overflow-wrap: anywhere; }
-.file-head { padding: 26px var(--inset) 20px; }
+.file { --inset: var(--section-gap); border: 1px solid var(--border-light); border-radius: 18px; box-shadow: var(--shadow-sm); background: var(--bg-card); overflow-wrap: anywhere; }
+.file-head { padding: var(--space-6) var(--inset) var(--space-4); }
 .kind, .result-heading, .seal, .toggle, .snapshot summary { display: flex; align-items: center; }
 .kind { gap: 6px; font-size: 13px; color: var(--text-secondary); }
 h1 { font-size: clamp(22px, 2.7vw, 30px); font-weight: 600; letter-spacing: -.035em; line-height: 1.4; margin-top: 6px; }
-.result { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 10px 18px; margin-inline: var(--inset); padding: 20px 24px; border: 1px solid var(--border-light); border-radius: 12px; background: var(--surface-paper-muted); }
+.result { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: var(--space-2) var(--space-4); margin-inline: var(--inset); padding: 20px 24px; border: 1px solid var(--border-light); border-radius: 12px; background: var(--surface-paper-muted); }
 .result-heading { gap: 12px; }
 .seal { flex: none; justify-content: center; width: 40px; height: 40px; border-radius: 50%; color: var(--text-link); background: var(--surface-paper-soft); }
 .result-heading p { color: var(--text-secondary); font-size: 12px; }
@@ -177,7 +177,7 @@ h1 { font-size: clamp(22px, 2.7vw, 30px); font-weight: 600; letter-spacing: -.03
 .snapshot summary svg:last-child { margin-left: auto; }
 .snapshot[open] summary svg:last-child { transform: rotate(180deg); }
 .snapshot > :last-child:not(summary) { padding: 0 12px 12px; }
-.history, .order-note { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border-light); }
+.history, .order-note { margin-top: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--border-light); }
 .history > p, .event, .order-note { font-size: 13px; line-height: 1.65; color: var(--text-secondary); }
 .history > p, .event { margin-top: 9px; }
 .event { border-left: 2px solid var(--border-light); padding-left: 12px; }
@@ -194,6 +194,7 @@ time { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .result {
   --skeleton-base: var(--surface-paper-soft);
   --skeleton-gradient: linear-gradient(90deg, var(--surface-paper-soft) 25%, var(--border-paper-default) 50%, var(--surface-paper-soft) 75%);
+  gap: var(--space-2) var(--space-4);
 }
 .result-heading .seal.report-placeholder { border-radius: 50%; background-color: var(--surface-paper-soft); }
 .result-heading h2 { --bar-width: 84px; }
@@ -209,14 +210,14 @@ time { font-variant-numeric: tabular-nums; white-space: nowrap; }
   .back-btn span { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .file-head h1 { min-block-size: 2lh; }
   .file { --inset: 15px; border-radius: 14px; }
-  .file-head { padding-top: 18px; padding-bottom: 14px; }
-  .result { padding: 14px; margin-inline: 12px; gap: 8px; }
+  .file-head { padding-top: var(--space-4); }
+  .result { padding: var(--space-3); margin-inline: var(--inset); gap: 8px; }
   .result-heading { gap: 8px; }
   .seal { width: 32px; height: 32px; }
   .result-heading h2 { font-size: 21px; }
   .toggle { grid-row: 1; padding: 8px; min-height: 44px; font-size: 13px; }
   .result-copy { grid-column: 1/-1; font-size: 13px; }
-  .file-body { grid-template-columns: minmax(0,1fr); gap: 18px; padding-block: 18px 20px; }
+  .file-body { grid-template-columns: minmax(0,1fr); gap: var(--space-4); padding-block: var(--space-4); }
   .metadata { border-left: 0; padding-left: 0; border-top: 1px solid var(--border-light); padding-top: 16px; }
 }
 @media (max-width: 359px) {

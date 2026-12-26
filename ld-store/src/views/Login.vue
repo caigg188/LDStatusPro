@@ -67,7 +67,7 @@
       <!-- 提示 -->
       <p class="login-tip">
         <span class="tip-icon">📋</span>
-        请仔细阅读<router-link to="/docs/terms" class="terms-link-inline">服务条款</router-link>，了解平台规则和使用须知
+        <span>请仔细阅读<router-link to="/docs/terms" class="terms-link-inline">服务条款</router-link>，了解平台规则和使用须知</span>
       </p>
       
       <!-- CF 拦截提示 -->
@@ -164,7 +164,7 @@ async function handleLogin() {
 }
 
 .login-header {
-  margin-bottom: 32px;
+  margin-bottom: var(--space-6);
 }
 
 .login-logo-wrapper {
@@ -175,7 +175,7 @@ async function handleLogin() {
   height: 88px;
   background: var(--bg-card);
   border-radius: 24px;
-  margin-bottom: 20px;
+  margin-bottom: var(--space-4);
   box-shadow: var(--shadow-lg);
   border: 1px solid var(--border-light);
 }
@@ -203,8 +203,8 @@ async function handleLogin() {
 .login-info {
   background: var(--bg-card);
   border-radius: var(--card-radius);
-  padding: var(--detail-pad);
-  margin-bottom: 24px;
+  padding: var(--section-gap);
+  margin-bottom: var(--space-4);
   text-align: left;
   box-shadow: var(--shadow-md);
   border: 1px solid var(--border-light);
@@ -229,7 +229,7 @@ async function handleLogin() {
   gap: 12px;
   font-size: 14px;
   color: var(--text-primary);
-  padding: 10px 0;
+  padding: var(--space-2) 0;
   border-bottom: 1px solid var(--border-light);
 }
 
@@ -253,7 +253,7 @@ async function handleLogin() {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: var(--space-2);
   width: 100%;
   padding: 16px 24px;
   background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-hover) 100%);
@@ -299,9 +299,10 @@ async function handleLogin() {
 .checkbox-wrapper {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-2);
   cursor: pointer;
   user-select: none;
+  min-height: var(--touch-target);
 }
 
 .checkbox-input {
@@ -309,6 +310,11 @@ async function handleLogin() {
   opacity: 0;
   width: 0;
   height: 0;
+}
+
+.checkbox-input:focus-visible + .checkbox-custom {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
 }
 
 .checkbox-custom {
@@ -368,12 +374,13 @@ async function handleLogin() {
 
 .login-tip {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
-  gap: 6px;
+  gap: var(--space-1);
   font-size: 12px;
   color: var(--text-tertiary);
   margin: 0 0 16px;
+  text-align: left;
 }
 
 .tip-icon {
@@ -415,11 +422,12 @@ async function handleLogin() {
 .back-link {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-1);
   font-size: 14px;
   color: var(--color-primary);
   text-decoration: none;
   transition: color 0.2s;
+  min-height: var(--touch-target);
 }
 
 .back-link:hover {

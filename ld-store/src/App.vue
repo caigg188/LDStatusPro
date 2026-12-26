@@ -210,17 +210,58 @@ onUnmounted(() => {
   padding-bottom: env(safe-area-inset-bottom, 0);
 }
 
+/* 登录表单可能比屏幕高，快捷菜单跟随页尾，避免遮挡协议和登录按钮。 */
+.app-container:has(.login-page) {
+  position: relative;
+}
+
+.app-container:has(.login-page) .corner-menu {
+  position: absolute;
+  bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+}
+
+/* 普通页面为底部导航留位。详情和结算的吸底操作栏在文档流中自行占位。 */
+@media (max-width: 767px) {
+  .app-container:has(.app-footer) {
+    --page-end: calc(var(--mobile-nav-height) + var(--space-4));
+  }
+
+  .main-content:has(.action-bottom, .mobile-confirm-bar, .order-detail-page .actions) {
+    padding-bottom: 0;
+  }
+
+  /* 小屏交易操作条为快捷菜单预留独立触控位。菜单展开后仍可回顶。 */
+  .app-container:has(.corner-menu):has(.action-bottom, .mobile-confirm-bar, .order-detail-page .actions) {
+    --transaction-menu-size: var(--touch-target);
+    --transaction-menu-space: calc(var(--transaction-menu-size) + var(--space-3));
+    --corner-offset: calc(var(--space-3) + var(--corner-lift, 0px) + env(safe-area-inset-bottom, 0px));
+  }
+
+  .app-container:has(.action-bottom, .mobile-confirm-bar, .order-detail-page .actions) .corner-menu {
+    right: var(--page-gutter);
+  }
+
+  .app-container:has(.action-bottom, .mobile-confirm-bar, .order-detail-page .actions) .corner-menu:not(.is-open) :deep(.backtop-button) {
+    visibility: hidden;
+  }
+
+  .app-container:has(.action-bottom .purchase-next-step-hint) {
+    /* 给购买按钮下方的一行提示留位，使菜单与按钮中心对齐。 */
+    --corner-lift: var(--space-8);
+  }
+}
+
 .maintenance-banner {
-  width: min(100% - 24px, 1180px);
-  margin: 18px auto 0;
-  padding: 24px 26px;
+  width: min(100% - 2 * var(--page-gutter), var(--page-max) - 2 * var(--page-gutter));
+  margin: var(--section-gap) auto 0;
+  padding: var(--space-6);
   border: 1px solid color-mix(in srgb, var(--palette-hex-f59e0b) 28%, var(--border-color));
   border-radius: 26px;
   background:
     linear-gradient(135deg, var(--palette-rgba-255-248-235-0p96), var(--palette-rgba-255-255-255-0p92));
   box-shadow: 0 18px 42px var(--palette-rgba-217-119-6-0p12);
   display: flex;
-  gap: 24px;
+  gap: var(--space-4);
   align-items: flex-start;
   justify-content: space-between;
 }
@@ -228,7 +269,7 @@ onUnmounted(() => {
 .maintenance-banner--standalone {
   margin-top: 28px;
   min-height: clamp(320px, 58vh, 520px);
-  padding: 36px 34px;
+  padding: var(--space-8);
   align-items: center;
 }
 
@@ -246,7 +287,7 @@ onUnmounted(() => {
 }
 
 .maintenance-banner__eyebrow {
-  margin: 0 0 6px;
+  margin: 0 0 var(--space-2);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -269,7 +310,7 @@ onUnmounted(() => {
 .maintenance-banner__actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: var(--space-2);
   justify-content: flex-end;
 }
 
@@ -278,12 +319,13 @@ onUnmounted(() => {
   align-items: center;
   justify-content: center;
   min-width: 96px;
-  padding: 10px 14px;
+  padding: var(--space-2) var(--space-3);
   border-radius: 999px;
   background: var(--palette-hex-111827);
   color: var(--palette-hex-ffffff);
   font-weight: 600;
   text-decoration: none;
+  min-height: var(--touch-target);
 }
 
 .maintenance-banner__link.secondary {
@@ -311,16 +353,15 @@ onUnmounted(() => {
 
 @media (max-width: 767px) {
   .maintenance-banner {
-    width: min(100% - 20px, 1180px);
-    margin-top: 12px;
-    padding: 20px 18px;
+    margin-top: var(--space-3);
+    padding: var(--space-4);
     border-radius: 18px;
     flex-direction: column;
   }
 
   .maintenance-banner--standalone {
     min-height: calc(100vh - 120px);
-    padding: 28px 22px;
+    padding: var(--space-6) var(--space-5);
     justify-content: center;
   }
 
@@ -335,6 +376,9 @@ onUnmounted(() => {
 
   .maintenance-banner__link {
     flex: 1 1 0;
+    min-width: 0;
+    padding-inline: var(--space-2);
+    text-align: center;
   }
 }
 </style>

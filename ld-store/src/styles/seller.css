@@ -35,6 +35,13 @@ html.seller-console .main-content {
   padding: 0;
 }
 
+/* 订单详情与买家共用，卖家工作台已在导航栏内计入底部安全区。 */
+.seller-shell .order-detail-page .actions {
+  bottom: var(--seller-dock-offset);
+  margin-inline: calc(-1 * var(--seller-gutter));
+  padding: var(--space-3) var(--seller-gutter);
+}
+
 .seller-shell .page-header .page-title,
 .seller-shell .page-title {
   font-family: var(--font-sans);
@@ -43,7 +50,7 @@ html.seller-console .main-content {
 }
 
 .seller-shell .page-header {
-  margin-bottom: 22px;
+  margin-bottom: var(--space-4);
 }
 
 .seller-shell .page-title,
@@ -78,7 +85,7 @@ html.seller-console .main-content {
 .seller-shell .order-detail-page,
 .seller-shell .buy-order-detail-page {
   min-height: auto;
-  padding-bottom: 24px;
+  padding-bottom: 0;
   background: transparent;
 }
 
@@ -106,7 +113,7 @@ html.seller-console .main-content {
   width: 100%;
   max-width: 100%;
   min-width: 0;
-  gap: 18px;
+  gap: var(--space-4);
   align-items: start;
 }
 
@@ -117,7 +124,7 @@ html.seller-console .main-content {
   max-width: 100%;
   box-sizing: border-box;
   margin: 0;
-  padding: clamp(20px, 2.3vw, 28px);
+  padding: var(--space-6);
   border: 1px solid var(--seller-border);
   border-radius: 14px;
   background: var(--seller-surface);
@@ -126,7 +133,7 @@ html.seller-console .main-content {
 
 .seller-shell .seller-product-form .card-title,
 .seller-shell .seller-edit-form .card-title {
-  margin: 0 0 22px;
+  margin: 0 0 var(--space-4);
   color: var(--seller-ink);
   font-family: var(--font-sans);
   font-size: 16px;
@@ -135,7 +142,7 @@ html.seller-console .main-content {
 
 .seller-shell .seller-product-form .form-row,
 .seller-shell .seller-edit-form .form-row {
-  gap: 18px;
+  gap: var(--space-4);
 }
 
 .seller-shell .seller-product-form .form-input,
@@ -268,9 +275,9 @@ html.seller-console .main-content {
 
 .seller-shell .seller-product-summary .submit-btn {
   max-width: none;
-  min-height: 46px;
+  min-height: var(--seller-submit-height, 48px);
   margin: 0;
-  padding: 11px 18px;
+  padding: var(--space-3) var(--space-4);
   border: 0;
   border-radius: 10px;
   background: var(--seller-navy);
@@ -298,14 +305,10 @@ html.seller-console .main-content {
 }
 
 @media (max-width: 640px) {
-  .seller-shell .page-header { margin-bottom: 16px; }
   .seller-shell .page-title { font-size: 24px; }
 
-  .seller-shell .seller-product-form,
-  .seller-shell .seller-edit-form { gap: 14px; }
-
   .seller-shell .seller-product-form > .form-card,
-  .seller-shell .seller-edit-form > .form-card { padding: 18px 16px; }
+  .seller-shell .seller-edit-form > .form-card { padding: var(--space-4); }
 }
 
 /* Dock is position:fixed at z-index 45 and paints above this column. */
@@ -313,7 +316,11 @@ html.seller-console .main-content {
   .seller-shell .seller-product-summary.seller-sticky-summary { overflow: visible; }
 
   .seller-shell .seller-main .publish-page,
-  .seller-shell .seller-main .edit-page { padding-bottom: 104px; }
+  .seller-shell .seller-main .edit-page {
+    /* 保留提交按钮、上下内距和分隔线，导航栏由工作台统一留位。 */
+    --seller-submit-height: 48px;
+    padding-bottom: calc(var(--seller-submit-height) + 2 * var(--space-3) + 1px);
+  }
 
   .seller-shell .seller-product-summary .seller-summary-action {
     position: fixed;
@@ -321,7 +328,7 @@ html.seller-console .main-content {
     right: 0;
     bottom: var(--seller-dock-offset, 0px);
     left: 0;
-    padding: 12px 14px;
+    padding: var(--space-3) var(--seller-gutter);
     border-top: 1px solid var(--seller-border);
     background: color-mix(in srgb, var(--seller-bg) 94%, transparent);
     backdrop-filter: blur(12px);

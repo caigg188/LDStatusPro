@@ -361,9 +361,9 @@ const router = createRouter({
   }
 })
 
-function enforceCurrentMaintenanceRoute() {
-  const currentRoute = router.currentRoute.value
-  if (!currentRoute?.name) return
+function enforceCurrentMaintenanceRoute(currentRoute) {
+  // 跳转途中 currentRoute 仍指向旧页，不能让旧页的重定向打断正在进入的页面。
+  if (!currentRoute?.name || currentRoute !== router.currentRoute.value) return
 
   const redirect = resolveMaintenanceRedirect(currentRoute.name, MAINTENANCE_STATE.mode)
   if (!redirect) return
@@ -373,12 +373,17 @@ function enforceCurrentMaintenanceRoute() {
   router.replace(redirect).catch(() => {})
 }
 
-function refreshMaintenanceStatus() {
+function refreshMaintenanceStatus(to) {
   startBackgroundMaintenanceRefresh(
     () => ensureMaintenanceStatusLoaded(),
-    enforceCurrentMaintenanceRoute
+    () => enforceCurrentMaintenanceRoute(to)
   )
 }
+
+// 如果刷新在导航完成前返回，等新页面成为当前路由后再用最新状态复核。
+router.afterEach((to, _from, failure) => {
+  if (!failure) enforceCurrentMaintenanceRoute(to)
+})
 
 // 路由守卫
 router.beforeEach(async (to) => {
@@ -400,7 +405,7 @@ router.beforeEach(async (to) => {
 
   // 导航只使用当前缓存状态做同步判定；缓存刷新在后台进行，避免网络请求阻塞 URL 更新。
   // 本地强制维护会在 ensureMaintenanceStatusLoaded() 调用时同步写入状态，因此仍能即时拦截。
-  refreshMaintenanceStatus()
+  refreshMaintenanceStatus(to)
 
   const routeName = String(to.name || '')
   const maintenanceRedirect = resolveMaintenanceRedirect(routeName, MAINTENANCE_STATE.mode)

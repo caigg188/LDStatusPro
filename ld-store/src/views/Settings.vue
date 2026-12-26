@@ -835,7 +835,8 @@ html.dark .settings-page {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  margin-bottom: 8px;
+  margin-bottom: var(--space-3);
+  padding-bottom: var(--space-3);
 }
 
 .config-status {
@@ -890,7 +891,7 @@ html.dark .settings-page {
 
 /* 表单 */
 .form-group {
-  margin-bottom: 20px;
+  margin-bottom: var(--space-4);
 }
 
 .form-label {
@@ -945,7 +946,7 @@ html.dark .settings-page {
 .form-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: var(--space-2);
   padding-top: 8px;
 }
 
@@ -1170,7 +1171,7 @@ html.dark .settings-page {
 .form-card,
 .help-card,
 .warning-card { padding: 0; margin: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
-.form-header { margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--seller-border); }
+.form-header { margin-bottom: var(--space-3); padding-bottom: var(--space-3); border-bottom: 1px solid var(--seller-border); }
 .card-title { margin: 0; color: var(--seller-ink); font-family: "Noto Serif SC", "Source Han Serif SC", serif; font-size: 19px; }
 .card-desc { color: var(--seller-muted); }
 
@@ -1212,7 +1213,7 @@ html.dark .settings-page {
   color: var(--seller-muted);
   cursor: pointer;
 }
-.form-error { margin: 7px 0 0; color: var(--seller-danger); font-size: 12px; line-height: 1.5; }
+.form-error { margin: var(--space-2) 0 0; color: var(--seller-danger); font-size: 12px; line-height: 1.5; }
 
 .save-btn,
 .edit-btn,
@@ -1228,7 +1229,7 @@ html.dark .settings-page {
 .endpoint-row {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-2);
   padding: 12px;
   border: 1px solid var(--seller-border);
   border-radius: 10px;

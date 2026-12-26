@@ -387,7 +387,7 @@ function safePaymentUrl(v) {
   --seller-jade-strong: color-mix(in srgb, var(--action-paper-accent-strong) 85%, var(--text-paper-primary));
   --seller-warning: color-mix(in srgb, var(--status-paper-warning) 75%, var(--text-paper-primary));
   display: grid;
-  gap: 28px;
+  gap: var(--section-gap);
   color: var(--seller-ink);
 }
 .duo-heading {
@@ -505,7 +505,7 @@ function safePaymentUrl(v) {
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 22px;
+  margin-bottom: var(--space-4);
 }
 .duo-section-heading h2 {
   margin: 0;
@@ -519,7 +519,7 @@ function safePaymentUrl(v) {
   font-weight: 650;
 }
 .duo-section-heading p {
-  margin: 6px 0 0;
+  margin: var(--space-2) 0 0;
   color: var(--seller-muted);
   font-size: 13px;
   line-height: 1.65;
@@ -1184,7 +1184,7 @@ progress::-moz-progress-bar {
 }
 @media (max-width: 480px) {
   .duo-page {
-    gap: 24px;
+    gap: var(--section-gap);
   }
   .duo-heading h2 {
     font-size: 23px;

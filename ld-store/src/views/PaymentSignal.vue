@@ -77,7 +77,7 @@ onMounted(() => {
   min-height: 100vh;
   display: grid;
   place-items: center;
-  padding: 28px var(--page-gutter);
+  padding: var(--space-6) var(--page-gutter);
   background: var(--surface-canvas);
 }
 
@@ -85,7 +85,7 @@ onMounted(() => {
   width: min(100%, 440px);
   display: flex;
   flex-direction: column;
-  padding: 28px 28px 24px;
+  padding: var(--space-6);
   border: 1px solid var(--border-default-semantic);
   border-radius: 18px;
   background: var(--surface-card);
@@ -96,7 +96,7 @@ onMounted(() => {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 18px;
+  gap: var(--space-4);
 }
 
 .kicker {
@@ -140,13 +140,13 @@ h1 {
 .seal .orbit { opacity: 0.28; }
 
 .copy {
-  margin-top: 22px;
-  padding-top: 18px;
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
   border-top: 1px solid var(--border-default-semantic);
 }
 
 .copy p {
-  margin: 0 0 10px;
+  margin: 0 0 var(--space-2);
   color: var(--text-secondary-semantic);
   font-size: 15px;
   line-height: 1.65;
@@ -157,7 +157,7 @@ h1 {
   flex-direction: column;
   gap: 4px;
   margin-top: 4px;
-  padding: 12px 14px;
+  padding: var(--space-3);
   border-radius: 10px;
   background: var(--surface-subtle);
   color: var(--text-primary-semantic);
@@ -173,12 +173,12 @@ h1 {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 12px;
-  margin-top: 22px;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
 }
 
 .primary,
-.secondary { text-decoration: none; }
+.secondary { text-decoration: none; display: inline-flex; align-items: center; min-height: var(--touch-target); }
 
 .primary {
   padding: 11px 16px;
@@ -201,7 +201,7 @@ h1 {
 }
 
 @media (max-width: 520px) {
-  .sheet { padding: 24px 20px 20px; }
+  .sheet { padding: var(--space-5) var(--space-4); }
   h1 { font-size: 28px; }
 }
 </style>

@@ -271,13 +271,13 @@ onMounted(() => { void fulfillmentStore.refresh() })
 </script>
 
 <style scoped>
-.seller-fulfillment-page { min-width: 0; display: grid; gap: 20px; color: var(--seller-ink); }
+.seller-fulfillment-page { min-width: 0; display: grid; gap: var(--section-gap); color: var(--seller-ink); }
 .fulfillment-hero,
 .rule-card,
 .history-card,
 .fulfillment-overview article,
 .fulfillment-load-error { border: 1px solid var(--seller-border); border-radius: 14px; background: var(--seller-surface); box-shadow: var(--seller-shadow-sm); }
-.fulfillment-hero { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; min-height: 0; padding: 18px 20px; overflow: hidden; }
+.fulfillment-hero { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-4); min-height: 0; padding: var(--space-4) var(--space-5); overflow: hidden; }
 .fulfillment-hero::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--seller-jade); }
 .fulfillment-hero.is-warning::before { background: var(--seller-warning); }
 .fulfillment-hero.is-neutral::before { background: var(--seller-border-strong); }
@@ -311,7 +311,7 @@ onMounted(() => { void fulfillmentStore.refresh() })
 .status-refresh-error button:disabled { opacity: .55; cursor: not-allowed; }
 
 .rule-card { padding: 20px; }
-.section-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; }
+.section-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); }
 .section-heading h2 { font-size: 16px; }
 .rule-details { margin-top: 16px; }
 .rule-details summary { min-height: 44px; display: flex; align-items: center; color: var(--seller-jade-strong); font-size: 13px; font-weight: 650; cursor: pointer; }
@@ -384,7 +384,7 @@ input:focus-visible { outline: 3px solid var(--seller-jade-strong); outline-offs
 }
 @media (max-width: 640px) {
   .seller-fulfillment-page { gap: 16px; }
-  .fulfillment-hero { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 21px 18px 21px 25px; }
+  .fulfillment-hero { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); padding: var(--space-4) var(--space-4) var(--space-4) var(--space-6); }
   .hero-mark { width: 44px; height: 44px; }
   .hero-order-link { grid-column: 1; width: 100%; }
   .restriction-card { grid-template-columns: auto minmax(0, 1fr); align-items: start; padding: 14px; }
@@ -392,7 +392,7 @@ input:focus-visible { outline: 3px solid var(--seller-jade-strong); outline-offs
   .status-refresh-error { grid-template-columns: auto minmax(0, 1fr); }
   .status-refresh-error button { grid-column: 1 / -1; width: 100%; }
   .rule-card { padding: 18px 16px; }
-  .section-heading { align-items: stretch; flex-direction: column; gap: 7px; }
+  .section-heading { align-items: stretch; flex-direction: column; gap: var(--space-2); }
   .section-heading a { align-self: flex-start; }
   .rule-timeline li { padding: 15px; }
   .confirmation-form,

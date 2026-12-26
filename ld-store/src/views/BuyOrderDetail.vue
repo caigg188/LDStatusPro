@@ -285,15 +285,15 @@ onMounted(loadOrderDetail)
 <style scoped>
 .buy-order-detail-page {
   min-height: 100vh;
-  padding-bottom: 80px;
 }
 
 .page-container {
   max-width: 860px;
+  padding-bottom: var(--page-end);
 }
 
 .top-nav {
-  margin-bottom: 12px;
+  margin-bottom: var(--space-4);
 }
 
 .back-btn {
@@ -306,6 +306,7 @@ onMounted(loadOrderDetail)
   color: var(--text-primary);
   cursor: pointer;
   transition: color var(--motion-duration-fast) var(--motion-ease-standard), background-color var(--motion-duration-fast) var(--motion-ease-standard), border-color var(--motion-duration-fast) var(--motion-ease-standard), box-shadow var(--motion-duration-fast) var(--motion-ease-standard), opacity var(--motion-duration-fast) var(--motion-ease-standard), transform var(--motion-duration-fast) var(--motion-ease-standard);
+  min-height: var(--touch-target);
 }
 
 .back-btn:hover {
@@ -321,14 +322,14 @@ onMounted(loadOrderDetail)
   border-radius: 14px;
   padding: 16px;
   color: var(--text-secondary);
-  margin-bottom: 12px;
+  margin-bottom: var(--space-4);
 }
 
 .order-head {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 10px;
+  gap: var(--space-3);
 }
 
 .order-title {
@@ -410,7 +411,7 @@ onMounted(loadOrderDetail)
 .action-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: var(--space-2);
 }
 
 .action-btn {
@@ -422,6 +423,7 @@ onMounted(loadOrderDetail)
   font-size: 13px;
   cursor: pointer;
   text-decoration: none;
+  min-height: var(--touch-target);
 }
 
 .action-btn.primary {

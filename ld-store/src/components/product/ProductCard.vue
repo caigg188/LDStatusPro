@@ -840,9 +840,8 @@ function handleImageError(e) {
   font-size: 14px;
   font-weight: 600;
   color: var(--text-primary);
-  margin: 0 0 8px;
+  margin: 0 0 var(--space-2);
   line-height: 1.4;
-  min-height: 2.8em;
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -922,8 +921,8 @@ function handleImageError(e) {
 .product-seller {
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin-bottom: 10px;
+  gap: var(--space-1);
+  margin-bottom: var(--space-3);
 }
 
 .seller-avatar {
@@ -963,10 +962,9 @@ function handleImageError(e) {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: flex-end;
-  gap: 8px 10px;
+  gap: var(--space-2);
   min-width: 0;
   margin-top: auto;
-  padding-top: 2px;
 }
 
 .price-block {
@@ -1036,7 +1034,7 @@ function handleImageError(e) {
   .product-footer {
     grid-template-columns: minmax(0, 1fr);
     align-items: start;
-    gap: 7px;
+    gap: var(--space-2);
   }
 
   .product-views {

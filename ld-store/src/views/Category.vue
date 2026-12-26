@@ -420,9 +420,10 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
+.page-container { padding-bottom: var(--page-end); }
+
 .category-page {
   min-height: 100vh;
-  padding-bottom: 80px;
 }
 
 .page-container {
@@ -431,7 +432,7 @@ onUnmounted(() => {
 
 .page-header {
   text-align: center;
-  padding: var(--section-gap) 0;
+  padding: 0 0 var(--space-4);
 }
 
 .page-title {
@@ -463,7 +464,7 @@ onUnmounted(() => {
 }
 
 .filter-bar {
-  margin-bottom: 20px;
+  margin-bottom: var(--space-4);
   padding: 12px 16px;
   background: var(--bg-card);
   border-radius: 16px;
@@ -569,6 +570,13 @@ onUnmounted(() => {
   }
 }
 
+@media (max-width: 767px) {
+  .price-filter-input,
+  .price-filter-btn {
+    min-height: var(--touch-target);
+  }
+}
+
 @media (max-width: 639px) {
   .products-grid {
     grid-template-columns: 1fr;
@@ -583,7 +591,7 @@ onUnmounted(() => {
   }
 
   .price-filter-input {
-    flex: 1 1 120px;
+    flex: 1 1 72px;
     width: auto;
     min-width: 0;
   }

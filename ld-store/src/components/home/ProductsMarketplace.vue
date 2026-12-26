@@ -620,7 +620,7 @@ onUnmounted(() => {
 .mobile-catalog-toolbar { display: none; }
 .sort-options { gap: 4px; flex-wrap: wrap; }
 .catalog-filters { justify-content: flex-end; gap: 12px; flex: 1 1 360px; flex-wrap: wrap; }
-.sort-btn { min-height: 32px; padding: 4px 10px; font-size: 12px; color: var(--text-tertiary); background: transparent; border: 0; border-radius: 12px; cursor: pointer; white-space: nowrap; transition: color .2s ease, background-color .2s ease; }
+.sort-btn { min-height: 36px; padding: var(--space-1) var(--space-3); font-size: 12px; color: var(--text-tertiary); background: transparent; border: 0; border-radius: 12px; cursor: pointer; white-space: nowrap; transition: color .2s ease, background-color .2s ease; }
 .sort-btn:hover { color: var(--text-secondary); background: var(--bg-tertiary); }
 .sort-btn.active { color: var(--color-primary); background: var(--color-primary-bg); font-weight: 500; }
 .price-filter { gap: 8px; flex-wrap: wrap; }
@@ -629,7 +629,7 @@ onUnmounted(() => {
 .price-filter-separator, .products-count { font-size: 13px; color: var(--text-tertiary); }
 .price-filter-btn { min-height: 34px; padding: 8px 12px; border: 0; border-radius: 10px; background: var(--color-primary); color: var(--palette-hex-ffffff); font-size: 12px; font-weight: 600; cursor: pointer; }
 .price-filter-btn.secondary { background: var(--bg-tertiary); color: var(--text-secondary); }
-.stock-filter { position: relative; gap: 6px; cursor: pointer; user-select: none; flex-shrink: 0; }
+.stock-filter { position: relative; gap: var(--space-2); cursor: pointer; user-select: none; flex-shrink: 0; }
 .stock-filter-input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .checkbox { width: 16px; height: 16px; border: 1.5px solid var(--border-color); border-radius: 4px; display: grid; place-items: center; background: var(--bg-primary); }
 .checkbox.checked { background: var(--color-primary); border-color: var(--color-primary); }
@@ -651,7 +651,7 @@ onUnmounted(() => {
   .mobile-sort-control { position: relative; min-width: 0; flex: 1 1 auto; display: flex; align-items: center; }
   .mobile-sort-control select { width: 100%; min-width: 0; min-height: 44px; appearance: none; padding: 0 38px 0 13px; overflow: hidden; border: 1px solid var(--border-color); border-radius: 13px; background: var(--bg-card); color: var(--text-primary); font-size: 14px; font-weight: 600; text-overflow: ellipsis; cursor: pointer; touch-action: manipulation; }
   .mobile-sort-control svg { position: absolute; right: 13px; color: var(--text-tertiary); pointer-events: none; }
-  .mobile-filter-trigger { min-height: 44px; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 0 13px; border: 1px solid var(--border-color); border-radius: 13px; background: var(--bg-secondary); color: var(--text-secondary); font-size: 14px; font-weight: 700; white-space: nowrap; cursor: pointer; touch-action: manipulation; transition: background-color var(--motion-duration-fast) var(--motion-ease-standard), border-color var(--motion-duration-fast) var(--motion-ease-standard), color var(--motion-duration-fast) var(--motion-ease-standard); }
+  .mobile-filter-trigger { min-height: 44px; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1); padding: 0 var(--space-3); border: 1px solid var(--border-color); border-radius: 13px; background: var(--bg-secondary); color: var(--text-secondary); font-size: 14px; font-weight: 700; white-space: nowrap; cursor: pointer; touch-action: manipulation; transition: background-color var(--motion-duration-fast) var(--motion-ease-standard), border-color var(--motion-duration-fast) var(--motion-ease-standard), color var(--motion-duration-fast) var(--motion-ease-standard); }
   .mobile-filter-trigger[aria-expanded="true"], .mobile-filter-trigger:active { border-color: var(--border-interactive); background: var(--action-secondary); color: var(--action-secondary-text); }
   .mobile-filter-badge { min-width: 20px; height: 20px; display: inline-grid; place-items: center; padding: 0 5px; border-radius: 999px; background: var(--action-primary); color: var(--action-primary-text); font-size: 11px; line-height: 1; font-variant-numeric: tabular-nums; }
   .mobile-sort-control select:disabled, .mobile-filter-trigger:disabled { cursor: not-allowed; opacity: .5; }

@@ -1008,11 +1008,11 @@ onUnmounted(() => {
 
 .order-detail-page {
   min-height: 100vh;
-  padding-bottom: 100px;
 }
 
 .page-container {
   max-width: 600px;
+  padding-bottom: var(--page-end);
 }
 
 .top-nav {
@@ -1020,16 +1020,16 @@ onUnmounted(() => {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 12px;
+  margin-bottom: var(--space-4);
 }
 
 .top-back-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: var(--space-1);
   min-height: 44px;
-  padding: 10px 16px;
+  padding: var(--space-2) var(--space-4);
   background: var(--bg-card);
   border: 1px solid var(--border-light);
   border-radius: 12px;
@@ -1056,7 +1056,7 @@ onUnmounted(() => {
     flex: 1 1 0;
     min-width: 0;
     justify-content: center;
-    padding: 8px 10px;
+    padding: var(--space-2) var(--space-3);
     font-size: 13px;
   }
 }
@@ -1105,9 +1105,9 @@ onUnmounted(() => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: var(--space-1);
   min-height: 44px;
-  padding: 10px 16px;
+  padding: var(--space-2) var(--space-4);
   background: var(--bg-card);
   border: 1px solid var(--border-light);
   border-radius: 12px;
@@ -1228,7 +1228,7 @@ onUnmounted(() => {
   font-size: 20px;
   font-weight: 600;
   color: var(--text-primary);
-  margin-bottom: 6px;
+  margin-bottom: var(--space-2);
 }
 
 .status-time {
@@ -1269,17 +1269,26 @@ onUnmounted(() => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 10px 0;
+  padding: var(--space-2) 0;
   border-bottom: 1px solid var(--border-light);
+}
+
+.card-title + .info-row {
+  padding-top: 0;
+}
+
+.info-row:has(+ .amount) {
+  border-bottom: 0;
 }
 
 .info-row:last-child {
   border-bottom: none;
+  padding-bottom: 0;
 }
 
 .info-row.amount {
-  padding-top: 16px;
-  margin-top: 8px;
+  padding-top: var(--space-3);
+  margin-top: 0;
   border-top: 1px dashed var(--border-medium);
   border-bottom: none;
 }
@@ -1288,7 +1297,7 @@ onUnmounted(() => {
   display: inline-flex;
   align-items: center;
   min-height: 28px;
-  padding: 0 10px;
+  padding: 0 var(--space-2);
   border-radius: 999px;
   background: var(--color-primary-light);
   color: var(--color-primary-hover);
@@ -1324,7 +1333,7 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 3px;
+  gap: var(--space-1);
   overflow: visible;
   text-overflow: unset;
   white-space: nowrap;
@@ -1364,14 +1373,14 @@ onUnmounted(() => {
   display: inline-flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 6px;
+  gap: var(--space-2);
 }
 
 .info-link {
   display: inline-flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 6px;
+  gap: var(--space-1);
   padding: 0;
   border: none;
   background: none;
@@ -1490,7 +1499,7 @@ onUnmounted(() => {
 .cdk-code {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-2);
   min-width: 0;
   font-family: 'Monaco', 'Consolas', monospace;
   font-size: 14px;
@@ -1580,11 +1589,10 @@ onUnmounted(() => {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 12px;
-  margin-bottom: 18px;
 }
 
 .summary-item {
-  padding: 14px 16px;
+  padding: var(--space-3) var(--space-4);
   border-radius: 12px;
   background: var(--bg-secondary);
   border: 1px solid var(--border-light);
@@ -1592,7 +1600,7 @@ onUnmounted(() => {
 
 .summary-label {
   display: block;
-  margin-bottom: 6px;
+  margin-bottom: var(--space-1);
   font-size: 12px;
   color: var(--text-tertiary);
 }
@@ -1621,16 +1629,25 @@ onUnmounted(() => {
   border: none;
 }
 
-/* 操作按钮 */
+/* 操作区随付款提示和按钮数量增高，保留末尾明细的完整滚动空间。 */
+.page-container:has(> .actions) {
+  padding-bottom: 0;
+}
+
+.actions > :not(:first-child) {
+  margin-top: var(--space-2);
+}
+
 .actions {
-  position: fixed;
-  left: 0;
-  right: 0;
+  position: sticky;
   bottom: 0;
-  padding: 16px;
+  padding: var(--space-3) var(--page-gutter) calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
   background: var(--bg-card);
   border-top: 1px solid var(--border-light);
   text-align: center;
+  z-index: 10;
+  margin: 0 calc(-1 * var(--page-gutter));
+  padding-right: calc(var(--page-gutter) + var(--transaction-menu-space, 0px));
 }
 
 .support-btn {
@@ -1639,7 +1656,7 @@ onUnmounted(() => {
   justify-content: center;
   gap: 8px;
   padding: 0 16px;
-  min-height: 40px;
+  min-height: var(--touch-target);
   background: linear-gradient(135deg, var(--palette-hex-a5b4a3) 0%, var(--palette-hex-95a493) 100%);
   color: var(--palette-hex-ffffff);
   border-radius: 999px;
@@ -1668,7 +1685,7 @@ onUnmounted(() => {
 
 .maintenance-action-hint {
   max-width: 568px;
-  margin: 12px auto 0;
+  margin: 0 auto;
   color: var(--palette-hex-b45309);
   font-size: 13px;
   line-height: 1.6;
@@ -1751,7 +1768,7 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 2px;
+  gap: var(--space-1);
   overflow: visible;
   line-height: 1.35;
 }
@@ -1804,7 +1821,7 @@ onUnmounted(() => {
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  padding: 14px 0;
+  padding: var(--space-3) 0;
   border-bottom: 1px solid var(--border-light);
 }
 
@@ -1851,13 +1868,14 @@ onUnmounted(() => {
   }
 
   .cdk-actions {
-    gap: 6px;
+    gap: var(--space-1);
   }
 }
 
 @media (max-width: 639px) {
-  .status-card {
-    padding: 20px;
+  .status-card,
+  .info-card {
+    padding: var(--space-4);
   }
 
   .status-card__main {
@@ -1883,18 +1901,17 @@ onUnmounted(() => {
     max-width: 65%;
   }
 
-  .actions {
-    padding: 12px;
-  }
-
   .actions-row {
     flex-direction: column;
+    gap: var(--space-2);
   }
 
   .pay-btn,
   .cancel-btn,
   .refresh-btn {
     width: 100%;
+    min-height: var(--touch-target);
+    padding: var(--space-2) var(--space-3);
   }
 
   .cdk-box {

@@ -458,7 +458,7 @@ onMounted(loadRefunds)
 }
 
 .refund-mobile-reason {
-  margin: 10px 0;
+  margin: var(--space-3) 0;
   color: var(--text-secondary);
   font-size: 13px;
   line-height: 1.6;
@@ -475,10 +475,10 @@ onMounted(loadRefunds)
 }
 
 .refund-mobile-foot a {
-  min-height: 40px;
+  min-height: var(--touch-target);
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-1);
   padding: 8px 14px;
   border-radius: 8px;
   color: var(--color-primary);

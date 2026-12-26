@@ -46,7 +46,7 @@ function goBack() {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px;
+  padding: var(--section-gap) var(--page-gutter) var(--page-end);
 }
 
 .content {
@@ -73,24 +73,25 @@ function goBack() {
   font-size: var(--text-display);
   font-weight: 700;
   color: var(--text-primary);
-  margin: 0 0 12px;
+  margin: 0 0 var(--space-2);
 }
 
 .message {
   font-size: 16px;
   color: var(--text-tertiary);
-  margin: 0 0 32px;
+  margin: 0 0 var(--space-4);
 }
 
 .actions {
   display: flex;
   justify-content: center;
   gap: 12px;
-  margin-bottom: 40px;
+  margin-bottom: var(--space-6);
+  flex-wrap: wrap;
 }
 
 .home-btn {
-  padding: 14px 28px;
+  padding: var(--space-3) var(--space-4);
   background: linear-gradient(135deg, var(--palette-hex-a5b4a3) 0%, var(--palette-hex-95a493) 100%);
   color: var(--palette-hex-ffffff);
   border-radius: 12px;
@@ -98,6 +99,7 @@ function goBack() {
   font-size: 15px;
   font-weight: 500;
   transition: color var(--motion-duration-fast) var(--motion-ease-standard), background-color var(--motion-duration-fast) var(--motion-ease-standard), border-color var(--motion-duration-fast) var(--motion-ease-standard), box-shadow var(--motion-duration-fast) var(--motion-ease-standard), opacity var(--motion-duration-fast) var(--motion-ease-standard), transform var(--motion-duration-fast) var(--motion-ease-standard);
+  min-height: var(--touch-target);
 }
 
 .home-btn:hover {
@@ -106,7 +108,7 @@ function goBack() {
 }
 
 .back-btn {
-  padding: 10px 16px;
+  padding: var(--space-3) var(--space-4);
   background: var(--bg-card);
   border: 1px solid var(--border-light);
   border-radius: 12px;
@@ -115,6 +117,7 @@ function goBack() {
   color: var(--text-primary);
   cursor: pointer;
   transition: color var(--motion-duration-fast) var(--motion-ease-standard), background-color var(--motion-duration-fast) var(--motion-ease-standard), border-color var(--motion-duration-fast) var(--motion-ease-standard), box-shadow var(--motion-duration-fast) var(--motion-ease-standard), opacity var(--motion-duration-fast) var(--motion-ease-standard), transform var(--motion-duration-fast) var(--motion-ease-standard);
+  min-height: var(--touch-target);
 }
 
 .back-btn:hover {
@@ -123,7 +126,7 @@ function goBack() {
 }
 
 .suggestions {
-  padding: 24px;
+  padding: var(--section-gap);
   background: var(--bg-card);
   border-radius: 16px;
   box-shadow: var(--shadow-sm);

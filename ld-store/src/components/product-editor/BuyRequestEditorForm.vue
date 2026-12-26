@@ -151,22 +151,22 @@ async function submit() {
 </script>
 
 <style scoped>
-.publish-form { display: flex; flex-direction: column; gap: 0; }
-.form-card { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 16px; padding: 20px; margin-bottom: 16px; box-shadow: var(--shadow-sm); }
+.publish-form { display: flex; flex-direction: column; gap: var(--space-4); }
+.form-card { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 16px; padding: var(--section-gap); box-shadow: var(--shadow-sm); }
 .card-title { margin: 0 0 16px; color: var(--text-primary); font-size: 16px; font-weight: 600; }
 .form-group { position: relative; margin-bottom: 16px; }
 .form-group:last-child { margin-bottom: 0; }
 .form-label { display: block; margin-bottom: 8px; color: var(--text-secondary); font-size: 14px; font-weight: 500; }
 .form-label.required::after { content: '*'; margin-left: 4px; color: var(--color-danger); }
-.form-input, .form-textarea { width: 100%; box-sizing: border-box; padding: 14px 16px; color: var(--text-primary); background: var(--input-bg); border: 1px solid var(--border-color); border-radius: 12px; outline: none; font-size: 14px; transition: border-color 0.2s, background-color 0.2s; }
+.form-input, .form-textarea { width: 100%; box-sizing: border-box; padding: var(--space-3) var(--space-4); color: var(--text-primary); background: var(--input-bg); border: 1px solid var(--border-color); border-radius: 12px; outline: none; font-size: 14px; transition: border-color 0.2s, background-color 0.2s; display: block; min-height: var(--touch-target); }
 .form-textarea { min-height: 100px; resize: vertical; }
 .form-input:focus, .form-textarea:focus { border-color: var(--color-success); background: var(--input-focus-bg); }
 .input-error { border-color: var(--color-danger); }
-.form-counter { position: absolute; right: 12px; bottom: -20px; margin: 0; color: var(--text-tertiary); font-size: 12px; }
+.form-counter { margin: var(--space-1) 0 0; color: var(--text-tertiary); font-size: 12px; text-align: right; }
 .form-error { margin: 8px 0 0; color: var(--color-danger); font-size: 13px; line-height: 1.5; }
 .form-hint { margin: 8px 0 0; color: var(--text-tertiary); font-size: 13px; line-height: 1.5; }
-.buy-safe-card .form-hint { margin-top: 6px; }
-.form-actions { display: flex; justify-content: flex-end; margin-top: 8px; }
+.buy-safe-card .form-hint { margin-top: var(--space-2); }
+.form-actions { display: flex; justify-content: flex-end; }
 .submit-btn { min-height: 48px; padding: 14px 32px; border: none; border-radius: 12px; color: var(--palette-hex-ffffff); background: var(--color-success); cursor: pointer; font-size: 15px; font-weight: 600; }
 .submit-btn:disabled { cursor: not-allowed; opacity: 0.55; }
 @media (max-width: 480px) { .submit-btn { width: 100%; } }

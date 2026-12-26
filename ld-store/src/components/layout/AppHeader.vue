@@ -214,7 +214,7 @@ import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { ChevronDown, LogOut } from '@lucide/vue'
 import StoreLogo from '@/components/common/StoreLogo.vue'
-import { useRoute, useRouter } from 'vue-router'
+import { START_LOCATION, useRoute, useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import { useNotificationSummaryStore } from '@/stores/notificationSummary'
 import ThemeToggle from '@/components/common/ThemeToggle.vue'
@@ -308,7 +308,9 @@ watch(showDropdown, (isOpen) => {
   if (dropdownMenuRef.value) dropdownMenuRef.value.scrollTop = 0
 })
 
-watch(() => route.fullPath, () => {
+watch(router.currentRoute, (to, from) => {
+  // 首屏路由分包可能晚于导航栏就绪，保留用户在等待期间打开的菜单。
+  if (from === START_LOCATION || to.fullPath === from.fullPath) return
   closeDropdown()
   closeMoreMenu()
 })

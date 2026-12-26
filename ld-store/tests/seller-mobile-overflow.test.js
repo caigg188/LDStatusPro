@@ -63,7 +63,7 @@ describe('seller mobile horizontal overflow containment', () => {
     expect(formInputs).toMatch(/min-width:\s*0/)
   })
 
-  it('pins publish and edit actions above the mobile dock instead of underneath it', () => {
+  it('keeps publish, edit and order actions above the mobile dock', () => {
     const layout = readSource('../src/layouts/SellerLayout.vue')
     const sellerCss = readSource('../src/styles/seller.css')
     const promotion = readSource('../src/components/seller/TopServiceSummary.vue')
@@ -72,7 +72,8 @@ describe('seller mobile horizontal overflow containment', () => {
 
     expect(layout).toContain('--seller-dock-offset: 0px')
     expect(mobileLayout).toContain('--seller-dock-offset: calc(57px + max(8px, env(safe-area-inset-bottom)))')
-    expect(mobileLayout).toContain('padding: 18px 14px calc(var(--seller-dock-offset) + 24px)')
+    expect(mobileLayout).toContain('padding-bottom: calc(var(--seller-dock-offset) + var(--space-4))')
+    expect(cssDeclarations(sellerCss, '.seller-shell .order-detail-page .actions')).toContain('bottom: var(--seller-dock-offset)')
     expect(mobileAction).toContain('bottom: var(--seller-dock-offset, 0px)')
     expect(mobileAction).not.toContain('bottom: 0')
     expect(promotion).toContain('bottom:var(--seller-dock-offset, 0px)')

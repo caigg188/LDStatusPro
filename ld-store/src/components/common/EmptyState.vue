@@ -54,8 +54,9 @@ defineProps({
   align-items: center;
   justify-content: center;
   font-size: 48px;
-  margin-bottom: 16px;
+  margin-bottom: var(--space-3);
   opacity: 0.8;
+  line-height: 1;
 }
 
 .empty-text {

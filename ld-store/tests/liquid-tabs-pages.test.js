@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /* global document, URL */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { flushPromises, mount } from '@vue/test-utils'
+import { DOMWrapper, flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { createPinia } from 'pinia'
 import { nextTick } from 'vue'
@@ -80,21 +80,25 @@ describe('migrated seller pages', () => {
 
   it('reopens the coupon drawer with working tabs and valid panel links', async () => {
     const { wrapper } = await page(CouponManage, '/seller/coupons')
+    // SellerDrawer teleports to the document when mounted outside SellerLayout.
+    const body = new DOMWrapper(document.body)
     await wrapper.get('.campaign-identity').trigger('click')
     await flushPromises()
-    expect(wrapper.get('[role="dialog"]').isVisible()).toBe(true)
-    wrapper.get('#coupon-claims-tab').element.focus()
-    await wrapper.get('#coupon-claims-tab').trigger('keydown', { key: 'ArrowRight' })
-    expect(wrapper.get('#coupon-events-panel').isVisible()).toBe(true)
-    expect(wrapper.get('#coupon-claims-panel').isVisible()).toBe(false)
-    await wrapper.get('button[aria-label="关闭详情"]').trigger('click')
+    const drawer = body.get('[role="dialog"]')
+    expect(drawer.isVisible()).toBe(true)
+    drawer.get('#coupon-claims-tab').element.focus()
+    await drawer.get('#coupon-claims-tab').trigger('keydown', { key: 'ArrowRight' })
+    expect(drawer.get('#coupon-events-panel').isVisible()).toBe(true)
+    expect(drawer.get('#coupon-claims-panel').isVisible()).toBe(false)
+    await drawer.get('button[aria-label="关闭详情"]').trigger('click')
     await flushPromises()
-    expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
+    expect(body.find('[role="dialog"]').exists()).toBe(false)
     await wrapper.get('.campaign-identity').trigger('click')
     await flushPromises()
-    expect(wrapper.get('#coupon-events-tab').attributes('aria-selected')).toBe('true')
-    await wrapper.get('#coupon-events-tab').trigger('keydown', { key: 'Home' })
-    expect(wrapper.get('#coupon-claims-panel').isVisible()).toBe(true)
+    const reopened = body.get('[role="dialog"]')
+    expect(reopened.get('#coupon-events-tab').attributes('aria-selected')).toBe('true')
+    await reopened.get('#coupon-events-tab').trigger('keydown', { key: 'Home' })
+    expect(reopened.get('#coupon-claims-panel').isVisible()).toBe(true)
     expect(requests.get).toHaveBeenCalledWith(`/api/shop/merchant/coupons/${previewCampaign.id}`, { auth: 'required' })
   })
 

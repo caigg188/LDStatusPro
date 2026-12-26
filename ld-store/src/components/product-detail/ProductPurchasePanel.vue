@@ -33,10 +33,10 @@ const emit = defineEmits<{ buy: []; openStore: []; subscribeRestock: [] }>()
 </script>
 
 <style scoped>
-.buy-action-row { display: flex; align-items: stretch; gap: 10px; }
+.buy-action-row { display: flex; align-items: stretch; gap: var(--space-2); }
 .buy-action-row .buy-btn { flex: 1; width: auto; min-width: 0; }
-.purchase-next-step-hint { margin: 9px 0 0; color: var(--text-tertiary); font-size: 12px; line-height: 1.45; text-align: center; }
-.buy-btn { display: flex; width: 100%; align-items: center; justify-content: center; gap: 8px; padding: 16px 24px; color: var(--palette-hex-ffffff); background: linear-gradient(135deg, var(--palette-hex-cfa76f), var(--palette-hex-bd8d57)); border: 0; border-radius: 14px; cursor: pointer; text-decoration: none; font-size: 16px; font-weight: 600; transition: opacity 0.2s, transform 0.2s, box-shadow 0.2s; }
+.purchase-next-step-hint { margin: var(--space-2) 0 0; color: var(--text-tertiary); font-size: 12px; line-height: 1.45; text-align: center; }
+.buy-btn { display: flex; width: 100%; align-items: center; justify-content: center; gap: var(--space-2); padding: var(--space-4) var(--space-6); color: var(--palette-hex-ffffff); background: linear-gradient(135deg, var(--palette-hex-cfa76f), var(--palette-hex-bd8d57)); border: 0; border-radius: 14px; cursor: pointer; text-decoration: none; font-size: 16px; font-weight: 600; transition: opacity 0.2s, transform 0.2s, box-shadow 0.2s; }
 .buy-btn:hover { opacity: 0.92; transform: translateY(-1px); box-shadow: 0 4px 12px var(--palette-rgba-207-167-111-0p3); }
 .buy-btn.store, .buy-btn.test, .buy-btn.disabled.test-only { background: linear-gradient(135deg, var(--palette-hex-06b6d4), var(--palette-hex-0891b2)); }
 .buy-btn.store:hover, .buy-btn.test:hover { box-shadow: 0 4px 12px var(--palette-rgba-6-182-212-0p3); }
@@ -47,5 +47,8 @@ const emit = defineEmits<{ buy: []; openStore: []; subscribeRestock: [] }>()
 .buy-btn.restock.subscribed:disabled { cursor: default; opacity: 1; }
 .buy-btn.disabled { cursor: not-allowed; background: var(--palette-hex-999999); box-shadow: none; opacity: 0.5; transform: none; }
 .buy-btn.disabled.test-only { opacity: 0.6; }
-:global(.action-bottom) .purchase-next-step-hint { margin-top: 8px; }
+@media (max-width: 767px) {
+  .buy-action-row .buy-btn { gap: var(--space-1); padding: var(--space-3) var(--space-2); min-height: var(--touch-target); font-size: 14px; }
+  .buy-action-row .buy-btn.restock { flex: 1.5; }
+}
 </style>
