@@ -155,10 +155,12 @@ onDeactivated(() => {
 </script>
 
 <style scoped>
-.home-page { min-height: 100vh; padding-bottom: 80px; }
-.home-banner { position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--section-gap); margin: 12px 0 var(--section-gap); padding: var(--banner-pad); overflow: hidden; border: 1px solid var(--glass-border-light); border-radius: var(--card-radius); background: var(--glass-bg-heavy); box-shadow: 0 8px 32px var(--glass-shadow), 0 2px 8px var(--glass-shadow-light), inset 0 1px 0 var(--glass-shine-strong); }
+.page-container { padding-bottom: var(--page-end); }
+
+.home-page { min-height: 100vh; }
+.home-banner { position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--section-gap); margin: 0 0 var(--section-gap); padding: var(--banner-pad); overflow: hidden; border: 1px solid var(--glass-border-light); border-radius: var(--card-radius); background: var(--glass-bg-heavy); box-shadow: 0 8px 32px var(--glass-shadow), 0 2px 8px var(--glass-shadow-light), inset 0 1px 0 var(--glass-shine-strong); }
 .home-banner::before { content: ''; position: absolute; inset: 0 0 auto; height: 50%; border-radius: inherit; background: linear-gradient(180deg, var(--glass-shine), var(--palette-rgba-255-255-255-p05) 60%, transparent); pointer-events: none; }
-.banner-content, .banner-stats { position: relative; z-index: 1; }.banner-content { flex-shrink: 0; }.banner-title { margin: 0 0 4px; color: var(--text-primary); font-size: var(--text-display); font-weight: 700; }.banner-subtitle { margin: 0; color: var(--text-tertiary); font-size: 14px; }.highlight-yellow { color: var(--color-warning); font-weight: 700; }.highlight-red { color: var(--color-danger); font-weight: 700; }.link-credit, .link-linuxdo { text-decoration: none; }.link-linuxdo { color: var(--text-primary); font-weight: 700; }.link-linuxdo:hover { color: var(--color-primary); }
+.banner-content, .banner-stats { position: relative; z-index: 1; }.banner-content { flex-shrink: 0; }.banner-title { margin: 0 0 var(--space-2); color: var(--text-primary); font-size: var(--text-display); font-weight: 700; }.banner-subtitle { margin: 0; color: var(--text-tertiary); font-size: 14px; }.highlight-yellow { color: var(--color-warning); font-weight: 700; }.highlight-red { color: var(--color-danger); font-weight: 700; }.link-credit, .link-linuxdo { text-decoration: none; }.link-linuxdo { color: var(--text-primary); font-weight: 700; }.link-linuxdo:hover { color: var(--color-primary); }
 .banner-stats, .stat-item { display: flex; align-items: center; }
 .banner-stats { gap: 16px; }
 .stat-divider { width: 1px; height: 36px; margin: 0 4px; background: var(--border-light); }
@@ -167,11 +169,16 @@ onDeactivated(() => {
 .stat-label { color: var(--text-tertiary); font-size: 11px; white-space: nowrap; }
 .section-tabs-wrapper { display: flex; justify-content: center; margin-bottom: var(--section-gap); }.section-loading-shell { min-height: 420px; padding: 20px 0; }.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
 @media (max-width: 767px) {
-  .home-banner { flex-direction: column; align-items: stretch; gap: 16px; }
-  .banner-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding-top: 16px; border-top: 1px solid var(--border-light); }
+  .home-banner { flex-direction: column; align-items: stretch; gap: var(--space-3); }
+  .banner-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding-top: var(--space-3); border-top: 1px solid var(--border-light); }
   .stat-divider { display: none; }
 }
+@media (max-width: 639px) {
+  .section-tabs-wrapper :deep(.liquid-tabs) { width: 100%; padding: var(--space-1); }
+  .section-tabs-wrapper :deep(.liquid-tab) { flex: 1 0 auto; gap: var(--space-1); padding-inline: var(--space-1); }
+}
 @media (max-width: 359px) {
+  .section-tabs-wrapper :deep(.tab-icon) { display: none; }
   .banner-stats { grid-template-columns: repeat(2, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) { .link-credit, .link-linuxdo { transition: none; } }

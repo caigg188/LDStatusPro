@@ -646,12 +646,12 @@ onUnmounted(() => {
 <style scoped>
 .messages-page {
   min-height: 100vh;
-  padding-bottom: 80px;
   background: var(--bg-primary);
 }
 
 .page-container {
   max-width: 980px;
+  padding-bottom: var(--page-end);
 }
 
 .page-header {
@@ -659,7 +659,7 @@ onUnmounted(() => {
   justify-content: space-between;
   align-items: flex-start;
   gap: 12px;
-  margin-bottom: 14px;
+  margin-bottom: var(--space-4);
 }
 
 .page-title {
@@ -669,7 +669,7 @@ onUnmounted(() => {
 }
 
 .page-subtitle {
-  margin: 6px 0 0;
+  margin: var(--space-2) 0 0;
   font-size: 13px;
   color: var(--text-tertiary);
 }
@@ -677,8 +677,8 @@ onUnmounted(() => {
 .summary-card {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-  margin-bottom: 12px;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
 }
 
 .summary-item {
@@ -847,6 +847,14 @@ onUnmounted(() => {
   cursor: not-allowed;
 }
 
+.state-wrap:has(.empty-state) {
+  padding: 0;
+}
+
+.state-wrap :deep(.empty-state) {
+  padding: var(--space-6) var(--space-3);
+}
+
 .state-wrap {
   padding: 40px 12px;
   text-align: center;
@@ -863,7 +871,7 @@ onUnmounted(() => {
   background: var(--bg-card);
   border: 1px solid var(--border-light);
   border-radius: 14px;
-  padding: 14px;
+  padding: var(--space-4);
   isolation: isolate;
 }
 
@@ -931,7 +939,7 @@ onUnmounted(() => {
 }
 
 .system-content {
-  margin: 10px 0 0;
+  margin: var(--space-2) 0 0;
   color: var(--text-secondary);
   font-size: 13px;
   line-height: 1.6;
@@ -985,7 +993,7 @@ onUnmounted(() => {
   background: var(--bg-card);
   border: 1px solid var(--border-light);
   border-radius: 14px;
-  padding: 14px;
+  padding: var(--space-4);
   isolation: isolate;
 }
 
@@ -1081,10 +1089,10 @@ onUnmounted(() => {
 }
 
 .identity-row {
-  margin-top: 10px;
+  margin-top: var(--space-2);
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: var(--space-2);
   font-size: 12px;
   color: var(--text-tertiary);
 }
@@ -1190,12 +1198,39 @@ onUnmounted(() => {
 .message-placeholder .preview { padding: 13px 10px; border-radius: 9px; background: var(--bg-secondary); }
 .message-placeholder .preview .excerpt { background: color-mix(in srgb, var(--text-primary) 8%, var(--bg-secondary)); }
 
+.toolbar-search:has(.toolbar-search-clear) .toolbar-input {
+  padding-right: 72px;
+}
+
+@media (max-width: 767px) {
+  .toolbar-select :deep(.select-trigger),
+  .toolbar-input,
+  .toolbar-link-btn {
+    height: var(--touch-target);
+  }
+
+  .toolbar-input {
+    padding-right: var(--touch-target);
+  }
+
+  .toolbar-search:has(.toolbar-search-clear) .toolbar-input {
+    padding-right: calc(2 * var(--touch-target) + var(--space-2));
+  }
+
+  .toolbar-search-btn,
+  .toolbar-search-clear {
+    width: var(--touch-target);
+    height: var(--touch-target);
+    background: transparent;
+  }
+
+  .toolbar-search-btn { right: 0; }
+  .toolbar-search-clear { right: var(--touch-target); }
+}
+
 @media (max-width: 639px) {
   .system-card.message-placeholder { min-height: 101px; }
   .session-card.message-placeholder { min-height: 194px; }
-  .page-header {
-    margin-bottom: 10px;
-  }
 
   .page-title {
     font-size: 20px;
@@ -1207,7 +1242,7 @@ onUnmounted(() => {
 
   .summary-card {
     grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
+    gap: var(--space-2);
   }
 
   .summary-item {
@@ -1223,18 +1258,12 @@ onUnmounted(() => {
     font-size: 18px;
   }
 
-  /* toolbar single row */
-  .toolbar {
-    gap: 6px;
-    flex-wrap: nowrap;
-  }
-
   .toolbar-select {
     flex-shrink: 0;
   }
 
   .toolbar-select :deep(.select-trigger) {
-    height: 36px;
+    height: var(--touch-target);
     box-sizing: border-box;
     min-height: unset;
     min-width: unset;
@@ -1252,39 +1281,32 @@ onUnmounted(() => {
   .toolbar-search {
     flex: 1;
     min-width: 0;
+    flex-basis: 100%;
+    order: 1;
   }
 
   .toolbar-input {
-    height: 36px;
     padding: 0 8px;
-    padding-right: 34px;
+    padding-right: var(--touch-target);
     font-size: 13px;
   }
 
-  .toolbar-search-btn {
-    width: 28px;
-    height: 28px;
-  }
-
   .toolbar-search-clear {
-    right: 34px;
-    width: 20px;
-    height: 20px;
-    font-size: 12px;
+    font-size: 18px;
   }
 
   .toolbar-link-btn {
-    height: 36px;
     box-sizing: border-box;
     padding: 0 8px;
     font-size: 12px;
     border-radius: 8px;
     flex-shrink: 0;
+    margin-left: auto;
   }
 
   /* compact system-card */
   .system-card {
-    padding: 10px 12px;
+    padding: var(--space-3);
     border-radius: 12px;
   }
 
@@ -1305,7 +1327,6 @@ onUnmounted(() => {
   }
 
   .system-content {
-    margin-top: 6px;
     font-size: 12px;
     line-height: 1.5;
   }
@@ -1334,11 +1355,12 @@ onUnmounted(() => {
   .mini-btn {
     padding: 4px 8px;
     font-size: 11px;
+    min-height: var(--touch-target);
   }
 
   /* compact session-card */
   .session-card {
-    padding: 10px 12px;
+    padding: var(--space-3);
     border-radius: 12px;
   }
 
@@ -1371,8 +1393,8 @@ onUnmounted(() => {
   }
 
   .identity-row {
-    margin-top: 6px;
-    gap: 6px;
+    margin-top: var(--space-2);
+    gap: var(--space-2);
     font-size: 11px;
   }
 
@@ -1389,6 +1411,7 @@ onUnmounted(() => {
   .enter-btn {
     font-size: 12px;
     padding: 6px 12px;
+    min-height: var(--touch-target);
   }
 
   .pager {

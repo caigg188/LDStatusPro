@@ -160,8 +160,8 @@ watch(() => binding.value?.url, async (url, _old, onCleanup) => {
 .notification-eyebrow { margin: 0 0 6px; color: var(--seller-muted); font-size: 12px; font-weight: 600; letter-spacing: .08em; }
 .page-title { margin: 0 0 10px; font-family: var(--font-serif); font-size: clamp(26px, 3vw, 30px); line-height: 1.35; font-weight: 600; }
 .notification-intro { color: var(--seller-muted); font-size: 14px; line-height: 1.75; }
-.notification-layout { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); align-items: start; gap: 22px; }
-.notification-card { min-width: 0; padding: 26px; background: var(--seller-surface); border: 1px solid var(--seller-border); border-radius: 16px; box-shadow: var(--seller-shadow-sm); }
+.notification-layout { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); align-items: start; gap: var(--section-gap); }
+.notification-card { min-width: 0; padding: var(--section-gap); background: var(--seller-surface); border: 1px solid var(--seller-border); border-radius: 16px; box-shadow: var(--seller-shadow-sm); }
 .notification-card h2 { margin: 0; font-size: 19px; font-weight: 650; line-height: 1.4; }
 .notification-card h3 { margin: 0; font-size: 14px; font-weight: 650; line-height: 1.5; }
 .notification-card p { margin: 0; line-height: 1.75; }
@@ -172,18 +172,18 @@ watch(() => binding.value?.url, async (url, _old, onCleanup) => {
 .notification-channel-title { flex: 1; min-width: 140px; }
 .notification-channel-title p { margin-top: 4px; font-size: 12px; color: var(--seller-muted); }
 .notification-channel-icon { width: 46px; height: 46px; display: grid; place-items: center; flex-shrink: 0; border-radius: 13px; background: var(--seller-jade-soft); color: var(--seller-jade-strong); }
-.notification-account { display: grid; gap: 6px; margin-top: 24px; }
+.notification-account { display: grid; gap: var(--space-2); margin-top: var(--space-4); }
 .notification-caption { font-size: 12px; color: var(--seller-muted); }
 .notification-account strong { font-size: 17px; line-height: 1.5; font-weight: 600; overflow-wrap: anywhere; }
 .notification-account p, .notification-hint { color: var(--seller-muted); font-size: 13px; }
-.notification-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.notification-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: 16px; }
 .notification-main-actions { margin-top: 20px; margin-bottom: 12px; }
 .notification-button {
   --notification-button-color: var(--seller-ink);
   --notification-button-bg: var(--seller-surface);
   --notification-button-border: var(--seller-border-strong);
-  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-  min-height: 44px; max-width: 100%; padding: 10px 15px;
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1);
+  min-height: 44px; max-width: 100%; padding: var(--space-2) var(--space-4);
   border: 1px solid var(--notification-button-border); border-radius: 10px;
   background: var(--notification-button-bg); color: var(--notification-button-color);
   font: inherit; font-size: 13px; font-weight: 600; line-height: 1.5; text-decoration: none; cursor: pointer;
@@ -201,7 +201,7 @@ watch(() => binding.value?.url, async (url, _old, onCleanup) => {
 .notification-danger:focus-visible { outline-color: var(--seller-danger); }
 .notification-card .notification-notice { display: flex; align-items: flex-start; gap: 8px; margin-top: 16px; padding: 12px; border-radius: 10px; background: color-mix(in srgb, var(--seller-warning) 8%, var(--seller-surface)); color: var(--notification-warning-ink); font-size: 13px; }
 .notification-notice svg { flex-shrink: 0; margin-top: 3px; }
-.notification-binding, .notification-last, .notification-management { border-top: 1px solid var(--seller-border); margin-top: 24px; padding-top: 20px; }
+.notification-binding, .notification-last, .notification-management { border-top: 1px solid var(--seller-border); margin-top: var(--space-4); padding-top: var(--space-4); }
 .notification-binding-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px; align-items: start; margin-top: 14px; }
 .notification-steps { list-style: decimal; padding-left: 20px; margin: 0; color: var(--seller-muted); font-size: 13px; line-height: 1.8; }
 .notification-steps li + li { margin-top: 8px; }
@@ -229,7 +229,7 @@ watch(() => binding.value?.url, async (url, _old, onCleanup) => {
 .notification-scope { margin: 6px 0 0; padding: 0; list-style: none; }
 .notification-scope li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 12px; padding: 20px 0; border-bottom: 1px solid var(--seller-border); }
 .notification-scope svg { margin-top: 2px; color: var(--seller-jade-strong); }
-.notification-scope p { margin-top: 6px; color: var(--seller-muted); font-size: 13px; }
+.notification-scope p { margin-top: var(--space-2); color: var(--seller-muted); font-size: 13px; }
 .notification-scope-footer { padding-top: 18px; color: var(--seller-muted); font-size: 12px; }
 .notification-scope-footer p + p { margin-top: 8px; }
 .notification-empty { padding: 24px; border: 1px solid var(--seller-border); border-radius: 14px; color: var(--seller-muted); font-size: 14px; background: var(--seller-surface); }
@@ -237,7 +237,7 @@ watch(() => binding.value?.url, async (url, _old, onCleanup) => {
 @media (max-width: 1100px) { .notification-layout { grid-template-columns: minmax(0, 1fr); } .notification-scope { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; } .notification-scope li { border: 0; } .notification-scope-footer { border-top: 1px solid var(--seller-border); } }
 @media (max-width: 640px) {
   .notification-layout { gap: 16px; }
-  .notification-card { padding: 20px; border-radius: 14px; }
+  .notification-card { padding: var(--section-gap); border-radius: 14px; }
   .notification-channel-title { min-width: 120px; }
   .notification-heading { gap: 10px; }
   .notification-account { margin-top: 20px; }

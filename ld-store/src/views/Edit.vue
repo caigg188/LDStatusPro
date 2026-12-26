@@ -651,17 +651,16 @@ watch(
 <style scoped>
 .edit-page {
   min-height: 100vh;
-  padding-bottom: 100px;
 }
 
 .page-container {
   max-width: 600px;
   margin: 0 auto;
-  padding: 16px;
+  padding: var(--page-gutter) var(--page-gutter) var(--page-end);
 }
 
 .page-header {
-  margin-bottom: 20px;
+  margin-bottom: var(--space-4);
 }
 
 .page-title {
@@ -873,15 +872,6 @@ watch(
 
 .form-row .form-group {
   flex: 1;
-}
-
-.form-counter {
-  position: absolute;
-  right: 12px;
-  bottom: -20px;
-  font-size: 12px;
-  color: var(--text-muted);
-  margin: 0;
 }
 
 .form-hint {

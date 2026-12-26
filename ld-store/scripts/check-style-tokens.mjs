@@ -1,6 +1,11 @@
 import fs from 'node:fs'
 import path from 'node:path'
+import postcss from 'postcss'
 import { pathToFileURL } from 'node:url'
+
+const SPACING_ROLES = new Set([
+  '--page-gutter', '--section-gap', '--grid-gap', '--card-pad', '--banner-pad', '--detail-pad'
+])
 
 const REQUIRED_TOKENS = [
   '--surface-canvas',
@@ -26,19 +31,17 @@ const REQUIRED_TOKENS = [
   '--status-info',
   '--elevation-sm',
   '--radius-md',
-  '--space-4',
+  '--touch-target',
+  '--mobile-nav-height',
+  '--page-end',
   '--font-sans',
   '--motion-duration-fast',
   '--ui-density',
   '--page-max',
-  '--page-gutter',
-  '--section-gap',
-  '--grid-gap',
+  ...SPACING_ROLES,
   '--header-control-size',
   '--text-display',
-  '--card-cover-h',
-  '--banner-pad',
-  '--detail-pad'
+  '--card-cover-h'
 ]
 
 export const CONTRACT_LAYOUT_FILES = [
@@ -204,6 +207,30 @@ function findThemeBlock(tokens, selector) {
   return ''
 }
 
+// Check every density override, including the compact short-window fallback.
+export function spacingTokenViolations(source) {
+  const violations = []
+  const root = postcss.parse(source)
+  const base = root.nodes.find(node => node.type === 'rule' && node.selector === ':root')
+  for (let step = 1; step <= 8; step++) {
+    const name = `--space-${step}`
+    if (!base?.nodes.some(node => node.prop === name)) violations.push(`missing ${name} in :root`)
+  }
+  root.walkDecls(decl => {
+    const step = /^--space-(\d+)$/.exec(decl.prop)
+    if (step && decl.value !== `${Number(step[1]) * 4}px`) {
+      violations.push(`line ${decl.source.start.line} ${decl.prop} must equal ${Number(step[1]) * 4}px`)
+    }
+    if (!SPACING_ROLES.has(decl.prop)) return
+    const values = decl.value.split(/\s+/)
+    const limit = decl.prop === '--banner-pad' ? 2 : 1
+    if (values.length > limit || values.some(value => !/^var\(--space-[1-8]\)$/.test(value))) {
+      violations.push(`line ${decl.source.start.line} ${decl.prop} must use the spacing scale`)
+    }
+  })
+  return violations
+}
+
 export function validateStylePolicy({ rootDir = path.resolve(import.meta.dirname, '..') } = {}) {
   const sourceRoot = path.join(rootDir, 'src')
   const tokenFile = path.join(sourceRoot, 'styles', 'tokens.css')
@@ -243,6 +270,7 @@ export function validateStylePolicy({ rootDir = path.resolve(import.meta.dirname
   }
 
   const tokens = fs.readFileSync(tokenFile, 'utf8')
+  for (const error of spacingTokenViolations(tokens)) violations.push(`src/styles/tokens.css ${error}`)
   const lightTokens = declarations(findThemeBlock(tokens, ':root'))
   const darkTokens = declarations(findThemeBlock(tokens, 'html.dark'))
 

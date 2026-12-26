@@ -1979,7 +1979,7 @@ async function handleOpenStore() {
 
 .page-container {
   max-width: 900px;
-  padding-bottom: 100px;
+  padding-bottom: var(--page-end);
 }
 
 .loading-state {
@@ -1991,7 +1991,7 @@ async function handleOpenStore() {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 20px;
+  margin-bottom: var(--space-4);
   flex-wrap: wrap;
   gap: 12px;
 }
@@ -1999,8 +1999,8 @@ async function handleOpenStore() {
 .back-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 10px 16px;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-4);
   background: var(--bg-card);
   border: 1px solid var(--border-light);
   border-radius: 12px;
@@ -2009,6 +2009,7 @@ async function handleOpenStore() {
   color: var(--text-primary);
   cursor: pointer;
   transition: color var(--motion-duration-fast) var(--motion-ease-standard), background-color var(--motion-duration-fast) var(--motion-ease-standard), border-color var(--motion-duration-fast) var(--motion-ease-standard), box-shadow var(--motion-duration-fast) var(--motion-ease-standard), opacity var(--motion-duration-fast) var(--motion-ease-standard), transform var(--motion-duration-fast) var(--motion-ease-standard);
+  min-height: var(--touch-target);
 }
 
 .back-btn:hover {
@@ -2028,13 +2029,17 @@ async function handleOpenStore() {
 .nav-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-2);
   flex-wrap: nowrap;
 }
 
 /* 窄屏第一行返回+按钮组靠右，后续类别徽章左对齐；
    flex-basis 100% 强制徽章组换行，避免临界宽度时挤回单行 */
 @media (max-width: 767px) {
+  .page-container:has(.action-bottom) {
+    padding-bottom: 0;
+  }
+
   .nav-actions {
     order: 1;
     margin-left: auto;
@@ -2122,8 +2127,8 @@ async function handleOpenStore() {
   overflow-wrap: anywhere;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 8px 14px;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
   background: var(--bg-secondary);
   border-radius: 20px;
   font-size: 13px;
@@ -2133,8 +2138,8 @@ async function handleOpenStore() {
 .nav-type {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 8px 14px;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
   border-radius: 20px;
   font-size: 12px;
   font-weight: 600;
@@ -2154,13 +2159,13 @@ async function handleOpenStore() {
 .detail-main {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 24px;
+  gap: var(--section-gap);
   background: var(--bg-card);
   border-radius: var(--card-radius);
   padding: var(--detail-pad);
   box-shadow: var(--shadow-sm);
   border: 1px solid var(--border-light);
-  margin-bottom: 20px;
+  margin-bottom: var(--space-4);
 }
 
 .detail-main--landscape {
@@ -2645,13 +2650,13 @@ async function handleOpenStore() {
 .detail-info-panel {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: var(--space-4);
 }
 
 .detail-side-panel {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: var(--space-4);
 }
 
 .detail-main--landscape .detail-info-panel {
@@ -2719,7 +2724,7 @@ async function handleOpenStore() {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 10px 16px;
+  gap: var(--space-2) var(--space-4);
 }
 
 .detail-main--landscape .status-row {
@@ -2729,7 +2734,7 @@ async function handleOpenStore() {
 .status-item {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-1);
   font-size: 14px;
   color: var(--text-secondary);
 }
@@ -2750,7 +2755,7 @@ async function handleOpenStore() {
 
 /* 兑换条件 */
 .purchase-conditions {
-  padding: 13px;
+  padding: var(--space-3);
   border: 1px solid var(--border-light);
   border-radius: 14px;
   background: var(--glass-bg-medium);
@@ -2759,7 +2764,7 @@ async function handleOpenStore() {
 .purchase-conditions-heading {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: var(--space-2);
   color: var(--color-primary-hover);
 }
 
@@ -2774,7 +2779,7 @@ async function handleOpenStore() {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
-  margin-top: 10px;
+  margin-top: var(--space-3);
 }
 
 .purchase-condition-item {
@@ -2782,9 +2787,9 @@ async function handleOpenStore() {
   display: flex;
   align-items: flex-start;
   flex-direction: column;
-  gap: 7px;
+  gap: var(--space-2);
   min-height: 92px;
-  padding: 9px 8px;
+  padding: var(--space-2);
   border-radius: 12px;
   background: var(--bg-secondary);
 }
@@ -2804,7 +2809,7 @@ async function handleOpenStore() {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-1);
 }
 
 .purchase-condition-copy small {
@@ -2822,7 +2827,7 @@ async function handleOpenStore() {
 
 .purchase-limit-order-link {
   width: fit-content;
-  margin-top: 3px;
+  margin-top: var(--space-1);
   color: var(--color-info);
   font-size: 12px;
   font-weight: 600;
@@ -2831,7 +2836,7 @@ async function handleOpenStore() {
 }
 
 .purchase-limit-release-hint {
-  margin-top: 2px;
+  margin-top: var(--space-1);
   color: var(--text-secondary);
   font-size: 11px;
   line-height: 1.45;
@@ -2857,7 +2862,7 @@ async function handleOpenStore() {
 }
 
 .maintenance-order-notice {
-  padding: 12px 14px;
+  padding: var(--space-3) var(--space-4);
   border-radius: 12px;
   background: var(--palette-rgba-245-158-11-0p12);
   border: 1px solid var(--palette-rgba-245-158-11-0p24);
@@ -2871,7 +2876,7 @@ async function handleOpenStore() {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 14px 15px;
+  padding: var(--space-3) var(--space-4);
   background: var(--bg-secondary);
   border-radius: 14px;
   cursor: pointer;
@@ -2918,8 +2923,7 @@ async function handleOpenStore() {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 3px;
-  padding: 1px 0;
+  gap: var(--space-1);
 }
 
 .seller-side {
@@ -2927,10 +2931,9 @@ async function handleOpenStore() {
   flex-direction: column;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 6px;
+  gap: var(--space-1);
   align-self: stretch;
   flex-shrink: 0;
-  padding: 1px 0;
 }
 
 .seller-display-name {
@@ -2996,14 +2999,13 @@ async function handleOpenStore() {
   text-align: right;
 }
 
-/* 妗岄潰绔喘涔版寜閽?*/
+/* 桌面购买按钮与上方内容的间距由父级统一控制 */
 .action-section {
   margin-top: auto;
-  padding-top: 10px;
 }
 
 .purchase-next-step-hint {
-  margin: 9px 0 0;
+  margin: var(--space-2) 0 0;
   color: var(--text-tertiary);
   font-size: 12px;
   line-height: 1.45;
@@ -3019,7 +3021,7 @@ async function handleOpenStore() {
 .buy-action-row {
   display: flex;
   align-items: stretch;
-  gap: 10px;
+  gap: var(--space-2);
 }
 
 .buy-action-row .buy-btn {
@@ -3054,7 +3056,7 @@ async function handleOpenStore() {
   font-size: 16px;
   font-weight: 600;
   color: var(--text-primary);
-  margin: 0 0 16px;
+  margin: 0 0 var(--space-3);
   padding-bottom: 12px;
   border-bottom: 1px solid var(--border-light);
 }
@@ -3073,7 +3075,7 @@ async function handleOpenStore() {
 }
 
 .detail-comments {
-  margin-top: 20px;
+  margin-top: var(--space-4);
   background: var(--bg-card);
   border-radius: 20px;
   padding: 24px;
@@ -3082,12 +3084,12 @@ async function handleOpenStore() {
 }
 
 .detail-comment-summary {
-  margin-top: 20px;
+  margin-top: var(--space-4);
   display: flex;
   align-items: stretch;
   justify-content: space-between;
   gap: 16px;
-  padding: 18px 20px;
+  padding: var(--space-4);
   border-radius: 20px;
   border: 1px solid var(--palette-rgba-207-167-111-0p22);
   background:
@@ -3107,7 +3109,7 @@ async function handleOpenStore() {
 .comment-summary-stars {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-2);
   color: var(--palette-hex-8a5a20);
 }
 
@@ -3134,7 +3136,7 @@ async function handleOpenStore() {
   flex-direction: column;
   justify-content: center;
   gap: 4px;
-  padding: 12px 14px;
+  padding: var(--space-3);
   border-radius: 16px;
   background: var(--palette-rgba-255-255-255-0p7);
   border: 1px solid var(--palette-rgba-207-167-111-0p18);
@@ -3162,7 +3164,7 @@ async function handleOpenStore() {
   min-width: 0;
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-2);
 }
 
 .comment-header .section-title {
@@ -3204,7 +3206,7 @@ async function handleOpenStore() {
   margin-top: 16px;
   border: 1px dashed var(--border-light);
   border-radius: 12px;
-  padding: 18px;
+  padding: var(--space-4);
   text-align: center;
   color: var(--text-tertiary);
   font-size: 14px;
@@ -3236,7 +3238,7 @@ async function handleOpenStore() {
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-1);
 }
 
 .comment-avatar {
@@ -3418,13 +3420,13 @@ async function handleOpenStore() {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: var(--space-2);
 }
 
 .comment-footer-actions {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-2);
 }
 
 .comment-footer-btn {
@@ -3478,9 +3480,9 @@ async function handleOpenStore() {
 }
 
 .comment-reply-panel {
-  margin-top: 10px;
+  margin-top: var(--space-2);
   border-top: 1px dashed var(--border-light);
-  padding-top: 10px;
+  padding-top: var(--space-2);
 }
 
 .comment-reply-list {
@@ -3516,7 +3518,7 @@ async function handleOpenStore() {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-1);
 }
 
 .comment-reply-name {
@@ -3565,8 +3567,8 @@ async function handleOpenStore() {
 }
 
 .comment-reply-compose {
-  margin-top: 10px;
-  padding-top: 10px;
+  margin-top: var(--space-2);
+  padding-top: var(--space-2);
   border-top: 1px dashed var(--border-light);
 }
 
@@ -3599,7 +3601,7 @@ async function handleOpenStore() {
 }
 
 .comment-pagination {
-  margin-top: 14px;
+  margin-top: var(--space-4);
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -3629,8 +3631,8 @@ async function handleOpenStore() {
 }
 
 .comment-compose {
-  margin-top: 16px;
-  padding-top: 16px;
+  margin-top: var(--space-2);
+  padding-top: var(--space-2);
   border-top: 1px solid var(--border-light);
 }
 
@@ -3638,7 +3640,7 @@ async function handleOpenStore() {
   font-size: 14px;
   font-weight: 600;
   color: var(--text-primary);
-  margin-bottom: 10px;
+  margin-bottom: var(--space-2);
 }
 
 .comment-login-tip {
@@ -3646,7 +3648,7 @@ async function handleOpenStore() {
   color: var(--text-tertiary);
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-2);
 }
 
 .comment-login-btn {
@@ -3724,11 +3726,11 @@ async function handleOpenStore() {
 }
 
 .comment-compose-footer {
-  margin-top: 10px;
+  margin-top: var(--space-3);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: var(--space-2);
 }
 
 .comment-count {
@@ -3753,16 +3755,16 @@ async function handleOpenStore() {
 
 /* 移动端底部按钮 */
 .action-bottom {
-  position: fixed;
+  position: sticky;
   bottom: 0;
-  left: 0;
-  right: 0;
-  padding: 12px 16px;
-  padding-bottom: calc(12px + env(safe-area-inset-bottom, 0));
+  padding: var(--space-3) var(--page-gutter);
+  padding-bottom: calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
   background: var(--glass-bg-heavy);
   backdrop-filter: blur(10px);
   border-top: 1px solid var(--border-light);
   z-index: 100;
+  margin: var(--space-4) calc(-1 * var(--page-gutter)) 0;
+  padding-right: calc(var(--page-gutter) + var(--transaction-menu-space, 0px));
 }
 
 .action-bottom .purchase-next-step-hint {
@@ -3776,10 +3778,6 @@ async function handleOpenStore() {
 @media (min-width: 768px) {
   .mobile-only {
     display: none;
-  }
-  
-  .page-container {
-    padding-bottom: 40px;
   }
 }
 
@@ -3893,12 +3891,12 @@ async function handleOpenStore() {
 .test-badge {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: var(--space-1);
   background: linear-gradient(135deg, var(--palette-hex-06b6d4) 0%, var(--palette-hex-0891b2) 100%);
   color: var(--palette-hex-ffffff);
   font-size: 12px;
   font-weight: 600;
-  padding: 4px 10px;
+  padding: var(--space-1) var(--space-2);
   border-radius: 6px;
   white-space: nowrap;
 }
@@ -3909,19 +3907,32 @@ async function handleOpenStore() {
 }
 
 /* 移动端适配 */
+@media (max-width: 767px) {
+  .comment-action-btn,
+  .comment-footer-btn,
+  .comment-refresh-btn,
+  .comment-submit-btn,
+  .comment-login-btn,
+  .comment-page-btn {
+    min-width: var(--touch-target);
+    min-height: var(--touch-target);
+  }
+
+  .detail-main,
+  .detail-description,
+  .detail-comments,
+  .price-section {
+    padding: var(--space-4);
+  }
+}
+
 @media (max-width: 639px) {
-  .page-container {
-    padding-bottom: 116px;
-  }
-  
-  .detail-nav {
-    margin-bottom: 16px;
-  }
 
   .back-btn {
     align-self: flex-start;
-    padding: 12px 14px;
-    min-height: 44px;
+    padding: var(--space-3);
+    min-width: var(--touch-target);
+    justify-content: center;
   }
 
   /* 手机端仅展示图标，文字改用 sr-only 保留给屏幕阅读器 */
@@ -3935,12 +3946,6 @@ async function handleOpenStore() {
     clip: rect(0, 0, 0, 0);
     white-space: nowrap;
     border: 0;
-  }
-
-  .nav-favorite-btn,
-  .nav-block-btn,
-  .nav-report-btn {
-    min-height: 44px;
   }
 
   .detail-name {
@@ -3959,20 +3964,13 @@ async function handleOpenStore() {
   .media-image {
     max-height: 350px;
   }
-  
-  .detail-description {
-    padding: 20px;
-  }
 
   .detail-comments {
-    margin-top: 16px;
-    padding: 14px;
     border-radius: 16px;
   }
 
   .detail-comment-summary {
-    margin-top: 16px;
-    padding: 14px;
+    padding: var(--space-3);
     border-radius: 16px;
     flex-direction: column;
     gap: 12px;
@@ -3989,7 +3987,7 @@ async function handleOpenStore() {
   .comment-summary-metric {
     flex: 1;
     min-width: 0;
-    padding: 10px 12px;
+    padding: var(--space-2) var(--space-3);
   }
 
   .comment-header .section-title {
@@ -4008,18 +4006,17 @@ async function handleOpenStore() {
   }
 
   .comment-refresh-btn {
-    padding: 6px 10px;
-    min-height: 32px;
+    padding: var(--space-2) var(--space-3);
     border-radius: 8px;
   }
 
   .comment-list {
     margin-top: 12px;
-    gap: 10px;
+    gap: var(--space-3);
   }
 
   .comment-item {
-    padding: 10px;
+    padding: var(--space-3);
     border-radius: 12px;
   }
 
@@ -4031,7 +4028,6 @@ async function handleOpenStore() {
   .comment-user {
     flex: 1;
     flex-wrap: wrap;
-    gap: 6px;
   }
 
   .comment-avatar {
@@ -4067,26 +4063,22 @@ async function handleOpenStore() {
   }
 
   .comment-action-btn {
-    min-width: 30px;
-    min-height: 30px;
-    padding: 4px 6px;
     font-size: 18px;
   }
 
   .comment-content {
-    margin-top: 6px;
+    margin-top: var(--space-2);
     font-size: 13px;
     line-height: 1.65;
   }
 
   .comment-inline-status-tag {
-    margin-left: 6px;
+    margin-left: var(--space-1);
     padding: 2px 6px;
     font-size: 11px;
   }
 
   .comment-footer {
-    margin-top: 8px;
     flex-direction: column;
     align-items: flex-start;
     gap: 8px;
@@ -4099,12 +4091,10 @@ async function handleOpenStore() {
   .comment-footer-actions {
     width: 100%;
     flex-wrap: wrap;
-    gap: 6px;
   }
 
   .comment-footer-btn {
-    min-height: 30px;
-    padding: 0 10px;
+    padding: 0 var(--space-2);
     font-size: 12px;
   }
 
@@ -4124,12 +4114,12 @@ async function handleOpenStore() {
   }
 
   .comment-reply-list {
-    gap: 6px;
+    gap: var(--space-2);
   }
 
   .comment-reply-item {
     padding: 8px;
-    gap: 6px;
+    gap: var(--space-2);
   }
 
   .comment-reply-avatar {
@@ -4146,11 +4136,6 @@ async function handleOpenStore() {
     font-size: 12px;
   }
 
-  .comment-compose {
-    margin-top: 14px;
-    padding-top: 14px;
-  }
-
   .comment-compose-title {
     font-size: 13px;
   }
@@ -4161,25 +4146,16 @@ async function handleOpenStore() {
   }
 
   .comment-rating-field {
-    margin-bottom: 10px;
-  }
-
-  .comment-submit-btn,
-  .comment-login-btn {
-    min-height: 34px;
-  }
-
-  .purchase-conditions {
-    padding: 12px;
+    margin-bottom: var(--space-2);
   }
 
   .purchase-condition-list {
-    gap: 6px;
+    gap: var(--space-1);
   }
 
   .purchase-condition-item {
     min-height: 88px;
-    padding: 8px 6px;
+    padding: var(--space-2) var(--space-1);
   }
 
   .purchase-condition-copy strong {

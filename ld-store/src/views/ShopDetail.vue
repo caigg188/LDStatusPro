@@ -216,9 +216,10 @@ onMounted(() => {
 </script>
 
 <style scoped>
+.page-container { padding-bottom: var(--page-end); }
+
 .shop-detail-page {
   min-height: 100vh;
-  padding-bottom: 80px;
 }
 
 .page-container {
@@ -233,7 +234,7 @@ onMounted(() => {
 .back-link {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-1);
   color: var(--text-secondary);
   text-decoration: none;
   font-size: 14px;
@@ -243,6 +244,7 @@ onMounted(() => {
   background: transparent;
   border: none;
   cursor: pointer;
+  min-height: var(--touch-target);
 }
 
 .back-link:hover {
@@ -374,20 +376,20 @@ onMounted(() => {
   font-size: var(--text-display);
   font-weight: 700;
   color: var(--text-primary);
-  margin: 0 0 20px;
+  margin: 0 0 var(--space-4);
   line-height: 1.3;
 }
 
 /* 店主信息 */
 .owner-section {
-  margin-bottom: 20px;
+  margin-bottom: var(--space-4);
 }
 
 .owner-link {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 14px 16px;
+  padding: var(--space-3) var(--space-4);
   background: var(--bg-secondary);
   border-radius: 14px;
   text-decoration: none;
@@ -422,7 +424,7 @@ onMounted(() => {
   display: block;
   font-size: 12px;
   color: var(--text-tertiary);
-  margin-top: 2px;
+  margin-top: var(--space-1);
 }
 
 .external-icon {
@@ -576,11 +578,11 @@ onMounted(() => {
 /* 移动端适配 */
 @media (max-width: 639px) {
   .shop-info-card {
-    padding: var(--detail-pad);
+    padding: var(--space-4);
   }
   
   .owner-link {
-    padding: 12px 14px;
+    padding: var(--space-3) var(--space-4);
   }
   
   .owner-avatar {

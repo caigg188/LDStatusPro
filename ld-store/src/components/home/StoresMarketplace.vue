@@ -192,11 +192,11 @@ onUnmounted(() => {
 <style scoped>
 .section-content { min-height: 360px; animation: fade-in .3s ease; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
-.stores-header { margin-bottom: 20px; padding: 16px 20px; background: var(--color-success-bg); border-radius: 14px; }
+.stores-header { margin-bottom: var(--space-4); padding: var(--space-4); background: var(--color-success-bg); border-radius: 14px; }
 .stores-desc { margin: 0; font-size: 14px; color: var(--color-success); }
 .stores-filter, .stores-tag-filter, .products-header { display: flex; align-items: center; }
 .stores-filter { gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
-.stores-tag-filter { gap: 6px; flex-wrap: wrap; }
+.stores-tag-filter { gap: var(--space-2); flex-wrap: wrap; }
 .stores-tag-btn { min-height: 34px; display: inline-flex; align-items: center; gap: 4px; padding: 5px 12px; font-size: 12px; font-weight: 500; border-radius: 14px; border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-secondary); cursor: pointer; transition: color .2s, border-color .2s, background-color .2s; }
 .stores-tag-btn:hover, .stores-tag-btn:focus-visible { border-color: var(--color-primary); color: var(--color-primary); }
 .stores-tag-btn.active { font-weight: 600; border-color: transparent; }
@@ -214,7 +214,9 @@ onUnmounted(() => {
 button:focus-visible, input:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
 @media (min-width: 768px) { .products-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 1024px) { .products-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-@media (max-width: 639px) { .stores-filter { flex-direction: column; align-items: stretch; gap: 8px; }.stores-search-input, .stores-tag-btn, .stores-reset-btn { min-height: 44px; }.stores-search-input { font-size: 16px; }.stores-search-btn { width: 40px; height: 40px; } }
+@media (max-width: 767px) {
+  .stores-search-btn { right: 0; width: var(--touch-target); height: var(--touch-target); }
+  .stores-filter { flex-direction: column; align-items: stretch; gap: 8px; }.stores-search-input, .stores-tag-btn, .stores-reset-btn { min-height: 44px; }.stores-search-input { font-size: 16px; }.stores-search-btn { width: 40px; height: 40px; } }
 @keyframes fade-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .section-content { animation: none; } }
 </style>

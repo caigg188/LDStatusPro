@@ -474,12 +474,12 @@ onUnmounted(() => chartObserver?.disconnect())
 </script>
 
 <style scoped>
-.seller-dashboard { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; color: var(--seller-ink); }
+.seller-dashboard { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--section-gap); color: var(--seller-ink); }
 .dashboard-card, .opening-checklist { min-width: 0; border: 1px solid var(--seller-border); border-radius: 14px; background: var(--seller-surface); box-shadow: var(--seller-shadow-sm); }
 .section-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
 .section-heading p { margin: 0 0 4px; color: var(--seller-jade); font-size: 11px; font-weight: 700; letter-spacing: .14em; }
 .section-heading h2 { margin: 0; font: 600 16px/1.3 var(--font-sans); }
-.section-heading > a { min-height: 40px; display: inline-flex; align-items: center; gap: 5px; color: var(--seller-muted); font-size: 13px; }
+.section-heading > a { min-height: var(--touch-target); display: inline-flex; align-items: center; gap: var(--space-1); color: var(--seller-muted); font-size: 13px; }
 .section-heading > a:hover { color: var(--seller-jade); }
 .card-heading { padding: 21px 22px 12px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
@@ -508,9 +508,9 @@ onUnmounted(() => chartObserver?.disconnect())
 .opening-checklist small { margin-top: 4px; color: var(--seller-muted); font-size: 12px; line-height: 1.5; }
 .opening-checklist li > a, .completed-copy { grid-column: 2; min-height: 28px; display: inline-flex; align-items: center; align-self: end; gap: 2px; color: var(--seller-jade); font-size: 12px; font-weight: 650; }
 
-.dashboard-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+.dashboard-toolbar { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); }
 .dashboard-toolbar p { margin: 0; font: 600 16px/1.4 var(--font-sans); }
-.dashboard-toolbar span { display: block; margin-top: 3px; color: var(--seller-muted); font-size: 12px; }
+.dashboard-toolbar span { display: block; margin-top: var(--space-1); color: var(--seller-muted); font-size: 12px; }
 .range-switch { width: auto; flex-shrink: 0; }
 
 .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; transition: opacity 160ms ease; }

@@ -328,7 +328,7 @@ watch(
 .corner-menu {
   position: fixed;
   right: 20px;
-  bottom: 80px;
+  bottom: var(--corner-offset, 80px);
   width: 190px;
   height: 190px;
   z-index: 120;
@@ -526,8 +526,8 @@ watch(
   position: absolute;
   right: 0;
   bottom: 0;
-  width: 52px;
-  height: 52px;
+  width: var(--transaction-menu-size, 52px);
+  height: var(--transaction-menu-size, 52px);
   border-radius: 50%;
   background: var(--corner-fab-bg);
   color: var(--palette-hex-ffffff);
@@ -684,7 +684,7 @@ watch(
 @media (max-width: 639px) {
   .corner-menu {
     right: 16px;
-    bottom: 96px;
+    bottom: var(--corner-offset, 96px);
     width: 170px;
     height: 170px;
   }
@@ -695,8 +695,8 @@ watch(
   }
 
   .corner-fab {
-    width: 48px;
-    height: 48px;
+    width: var(--transaction-menu-size, 48px);
+    height: var(--transaction-menu-size, 48px);
   }
 
   .backtop-button {

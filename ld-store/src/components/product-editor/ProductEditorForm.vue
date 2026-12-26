@@ -211,20 +211,20 @@ defineExpose({ focusField })
 .form-group:last-child { margin-bottom: 0; }
 .form-label { display: block; margin-bottom: 8px; color: var(--text-secondary); font-size: 14px; font-weight: 500; }
 .form-label.required::after { content: '*'; margin-left: 4px; color: var(--color-danger); }
-.form-label-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.form-label-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); flex-wrap: wrap; margin-bottom: var(--space-2); }
 .form-label-row .form-label { margin-bottom: 0; }
-.desc-mode-tabs { display: inline-flex; gap: 2px; padding: 3px; background: var(--bg-secondary); border-radius: 10px; }
-.desc-mode-tab { padding: 4px 12px; color: var(--text-secondary); background: none; border: 0; border-radius: 8px; cursor: pointer; font-size: 12px; line-height: 1.4; transition: background-color 0.2s, color 0.2s; }
+.desc-mode-tabs { display: inline-flex; gap: var(--space-1); padding: var(--space-1); background: var(--bg-secondary); border-radius: 10px; }
+.desc-mode-tab { padding: 4px 12px; color: var(--text-secondary); background: none; border: 0; border-radius: 8px; cursor: pointer; font-size: 12px; line-height: 1.4; transition: background-color 0.2s, color 0.2s; min-height: var(--touch-target); }
 .desc-mode-tab:hover { color: var(--editor-accent, var(--color-success)); }
 .desc-mode-tab.active { color: var(--palette-hex-ffffff); background: var(--editor-accent, var(--color-success)); font-weight: 600; }
 .is-edit { --editor-accent: var(--color-primary); }
-.form-input, .form-textarea { width: 100%; box-sizing: border-box; padding: 14px 16px; color: var(--text-primary); background: var(--input-bg, var(--bg-secondary)); border: 1px solid var(--border-color, var(--border-light)); border-radius: 12px; outline: none; font-size: 14px; transition: border-color 0.2s, background-color 0.2s; }
+.form-input, .form-textarea { width: 100%; box-sizing: border-box; padding: var(--space-3) var(--space-4); color: var(--text-primary); background: var(--input-bg, var(--bg-secondary)); border: 1px solid var(--border-color, var(--border-light)); border-radius: 12px; outline: none; font-size: 14px; transition: border-color 0.2s, background-color 0.2s; display: block; min-height: var(--touch-target); }
 .form-textarea { min-height: 100px; resize: vertical; }
 .form-input:focus, .form-textarea:focus { border-color: var(--editor-accent, var(--color-success)); background: var(--input-focus-bg, var(--bg-secondary)); }
 .input-error { border-color: var(--color-danger); }
 .form-row { display: flex; gap: 12px; }
 .form-row .form-group { flex: 1; }
-.form-counter { position: absolute; right: 12px; bottom: -20px; margin: 0; color: var(--text-tertiary); font-size: 12px; }
+.form-counter { margin: var(--space-1) 0 0; color: var(--text-tertiary); font-size: 12px; text-align: right; }
 .form-hint { margin: 8px 0 0; color: var(--text-tertiary); font-size: 13px; line-height: 1.5; }
 .loading-hint { color: var(--color-warning); }
 .success-hint { color: var(--color-success); }

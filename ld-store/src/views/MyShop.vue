@@ -685,7 +685,7 @@ onMounted(() => {
 .shop-management-grid,
 .shop-application-grid {
   display: grid;
-  gap: 18px;
+  gap: var(--section-gap);
   align-items: start;
 }
 
@@ -704,7 +704,7 @@ onMounted(() => {
 .shop-editor-panel,
 .application-form-panel {
   min-width: 0;
-  padding: clamp(18px, 2vw, 26px);
+  padding: var(--section-gap);
 }
 
 .panel-heading {
@@ -817,7 +817,7 @@ onMounted(() => {
 
 .shop-facts div {
   min-width: 0;
-  padding: 15px 0;
+  padding: var(--space-4) 0;
 }
 
 .shop-facts div:nth-child(odd) { padding-right: 14px; }
@@ -827,8 +827,8 @@ onMounted(() => {
 .truncate-value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .panel-note {
-  margin: 18px 0;
-  padding: 12px 14px;
+  margin: var(--space-4) 0;
+  padding: var(--space-3);
   border-left: 3px solid var(--seller-jade);
   background: var(--seller-surface-muted);
   color: var(--seller-muted);

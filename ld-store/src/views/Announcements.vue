@@ -232,9 +232,9 @@ onUnmounted(() => { sequence++; controller?.abort() })
 
 <style scoped>
 .announcements-page {
-  width: min(calc(100% - 64px), 1120px);
+  width: min(calc(100% - 2 * var(--page-gutter)), 1120px);
   margin: 0 auto;
-  padding: var(--space-6) 0 120px;
+  padding: var(--section-gap) 0 var(--page-end);
   color: var(--text-primary-semantic);
   font-family: var(--font-sans);
 }
@@ -244,11 +244,11 @@ onUnmounted(() => { sequence++; controller?.abort() })
 .announcements-page button { cursor: pointer; }
 .announcements-page svg { flex-shrink: 0; }
 .announcement-navigation, .announcement-back { display: flex; align-items: center; gap: var(--space-2); }
-.announcement-navigation { justify-content: space-between; margin-bottom: var(--space-5); }
+.announcement-navigation { justify-content: space-between; margin-bottom: var(--space-4); }
 .announcement-back { width: fit-content; min-height: 44px; color: var(--text-link); text-decoration: none; font-size: var(--text-size-sm); }
 .announcement-back:hover { text-decoration: underline; text-underline-offset: 4px; }
 .announcement-navigation-label { display: flex; gap: var(--space-3); font-size: var(--text-size-xs); color: var(--text-muted-semantic); }
-.announcement-heading { display: flex; align-items: center; justify-content: space-between; gap: var(--space-8); padding: var(--space-5) 0 40px; }
+.announcement-heading { display: flex; align-items: center; justify-content: space-between; gap: var(--space-8); padding: 0 0 var(--space-6); }
 .announcement-eyebrow { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--action-primary); font-size: var(--text-size-xs); font-weight: 600; letter-spacing: .06em; margin: 0; }
 .announcement-heading h1 { margin: var(--space-4) 0 var(--space-3); font-family: var(--font-serif); font-size: var(--text-display); font-weight: 600; letter-spacing: .02em; line-height: 1.45; text-wrap: balance; }
 .announcement-intro { margin: 0; color: var(--text-secondary-semantic); line-height: 1.8; font-size: var(--text-size-sm); }
@@ -310,14 +310,14 @@ onUnmounted(() => { sequence++; controller?.abort() })
 .announcement-skeleton-row i { width: 90%; height: 18px; margin-bottom: var(--space-4); }
 .announcement-skeleton-row i:first-child { width: 72px; height: 22px; }
 .announcement-skeleton-row i:last-child { width: 65%; }
-.announcement-document { position: relative; padding: 44px clamp(24px, 6vw, 88px) var(--space-8); border-top: 3px solid var(--border-strong-semantic); }
-.announcement-document-header { margin-bottom: var(--space-8); padding-bottom: var(--space-8); border-bottom: 1px solid var(--border-default-semantic); }
+.announcement-document { position: relative; padding: var(--space-8) clamp(24px, 6vw, 88px) var(--space-8); border-top: 3px solid var(--border-strong-semantic); }
+.announcement-document-header { margin-bottom: var(--space-4); padding-bottom: var(--space-4); border-bottom: 1px solid var(--border-default-semantic); }
 .announcement-document-kicker { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
-.announcement-document-header h1 { margin: var(--space-6) 0 var(--space-4); font-family: var(--font-serif); font-size: clamp(26px, 3.3vw, 36px); font-weight: 600; line-height: 1.55; letter-spacing: .015em; overflow-wrap: anywhere; text-wrap: pretty; }
-.announcement-document-summary { margin: 0 0 var(--space-5); font-size: var(--text-size-md); line-height: 1.9; color: var(--text-secondary-semantic); overflow-wrap: anywhere; }
+.announcement-document-header h1 { margin: var(--space-4) 0 var(--space-2); font-family: var(--font-serif); font-size: clamp(26px, 3.3vw, 36px); font-weight: 600; line-height: 1.55; letter-spacing: .015em; overflow-wrap: anywhere; text-wrap: pretty; }
+.announcement-document-summary { margin: 0 0 var(--space-3); font-size: var(--text-size-md); line-height: 1.9; color: var(--text-secondary-semantic); overflow-wrap: anywhere; }
 .announcement-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); color: var(--text-muted-semantic); font-size: var(--text-size-xs); }
-.announcement-meta > span { display: inline-flex; align-items: center; gap: 6px; }
-.announcement-expired-note { display: flex; align-items: flex-start; gap: var(--space-3); margin-bottom: var(--space-8); padding: var(--space-4); border-radius: var(--radius-sm); background: var(--surface-subtle); color: var(--text-secondary-semantic); }
+.announcement-meta > span { display: inline-flex; align-items: center; gap: var(--space-1); }
+.announcement-expired-note { display: flex; align-items: flex-start; gap: var(--space-3); margin-bottom: var(--space-4); padding: var(--space-4); border-radius: var(--radius-sm); background: var(--surface-subtle); color: var(--text-secondary-semantic); }
 .announcement-expired-note svg { margin-top: 3px; }
 .announcement-expired-note p { margin: 0; font-size: var(--text-size-sm); line-height: 1.8; }
 .announcement-document-body { font-size: var(--text-size-md); line-height: 1.95; }
@@ -330,7 +330,7 @@ onUnmounted(() => { sequence++; controller?.abort() })
 .announcement-document-body :deep(table) { font-size: var(--text-size-sm); line-height: 1.8; }
 .announcement-document-body :deep(th) { background: var(--surface-subtle); font-weight: 600; text-align: left; }
 .announcement-document-body :deep(th), .announcement-document-body :deep(td) { padding: var(--space-3) var(--space-4); min-width: 100px; vertical-align: top; }
-.announcement-document-footer { margin-top: 40px; padding-top: var(--space-6); border-top: 1px solid var(--border-default-semantic); }
+.announcement-document-footer { margin-top: var(--space-6); padding-top: var(--space-4); border-top: 1px solid var(--border-default-semantic); }
 .announcement-document-actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3); }
 .announcement-acknowledgement { display: flex; align-items: center; gap: var(--space-3); margin-top: var(--space-6); padding: var(--space-5); border-radius: var(--radius-md); background: var(--surface-subtle); }
 .announcement-acknowledgement > svg { color: var(--action-primary); }
@@ -344,6 +344,8 @@ onUnmounted(() => { sequence++; controller?.abort() })
   .announcement-list-date { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 @media (max-width: 767px) {
+  .announcement-document-header { padding-bottom: var(--space-3); margin-bottom: var(--space-3); }
+  .announcement-document-footer { margin-top: var(--space-4); padding-top: var(--space-3); }
   .announcement-help { display: none; }
   .announcement-toolbar { flex-wrap: wrap; gap: var(--space-4); }
   .announcement-search { flex: 1; }
@@ -352,10 +354,10 @@ onUnmounted(() => { sequence++; controller?.abort() })
   .announcement-acknowledgement { flex-wrap: wrap; }
 }
 @media (max-width: 639px) {
-  .announcements-page { width: calc(100% - 32px); padding-top: var(--space-3); }
+  .announcements-page { padding-top: var(--page-gutter); }
   .announcement-navigation { margin-bottom: var(--space-3); }
   .announcement-navigation-label { font-size: 11px; gap: 6px; }
-  .announcement-heading { padding: var(--space-4) 0 var(--space-6); }
+  .announcement-heading { padding: 0 0 var(--space-4); }
   .announcement-heading h1 { max-width: 10em; }
   .announcement-intro { max-width: 23em; }
   .announcement-toolbar { padding: var(--space-4); }
@@ -373,9 +375,8 @@ onUnmounted(() => { sequence++; controller?.abort() })
   .announcement-pagination .announcement-button { padding: var(--space-2) var(--space-3); font-size: var(--text-size-xs) !important; }
   .announcement-footnote { align-items: flex-start; padding: 0 var(--space-2); }
   .announcement-footnote svg { margin-top: 3px; }
-  .announcement-document { padding: var(--space-6) var(--space-5); }
-  .announcement-document-header { padding-bottom: var(--space-6); margin-bottom: var(--space-6); }
-  .announcement-document-header h1 { font-size: var(--text-display); margin-top: var(--space-5); }
+  .announcement-document { padding: var(--space-5) var(--space-4); }
+  .announcement-document-header h1 { font-size: var(--text-display); }
   .announcement-document-kicker { gap: var(--space-2); }
   .announcement-document-kicker .announcement-eyebrow { font-size: 11px; letter-spacing: 0; }
   .announcement-document-summary { font-size: var(--text-size-sm); }

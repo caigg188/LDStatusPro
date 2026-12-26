@@ -468,7 +468,6 @@ async function handleLogout() {
 <style scoped>
 .user-page {
   min-height: 100vh;
-  padding-bottom: 88px;
   background: var(--bg-primary);
   color-scheme: light;
   font-family: var(--font-sans);
@@ -524,6 +523,7 @@ async function handleLogout() {
 
 .page-container {
   max-width: 1080px;
+  padding-bottom: var(--page-end);
 }
 
 .identity,
@@ -540,7 +540,7 @@ async function handleLogout() {
 .panel,
 .seller-strip {
   margin-bottom: var(--section-gap);
-  padding: 16px 18px;
+  padding: var(--space-4);
   border-radius: var(--card-radius);
   box-shadow: var(--user-card-shadow);
 }
@@ -550,6 +550,7 @@ async function handleLogout() {
 .name-row,
 .identity-meta,
 .recent-card,
+.recent-copy,
 .seller-strip,
 .seller-copy,
 .menu-item,
@@ -576,7 +577,7 @@ async function handleLogout() {
   min-width: 0;
   flex: 1;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-1);
 }
 
 .user-avatar {
@@ -705,6 +706,15 @@ async function handleLogout() {
   line-height: 1.45;
 }
 
+.panel-head p {
+  margin-top: var(--space-2);
+}
+
+.recent-copy span,
+.seller-copy small {
+  margin: 0;
+}
+
 .row-head {
   display: flex;
   align-items: flex-start;
@@ -749,7 +759,7 @@ async function handleLogout() {
 .attention-card {
   display: grid;
   align-content: start;
-  gap: 6px;
+  gap: var(--space-1);
   min-height: 88px;
   padding: 12px;
 }
@@ -769,9 +779,9 @@ async function handleLogout() {
 .record-card {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-2);
   min-height: 52px;
-  padding: 10px 12px;
+  padding: var(--space-3);
 }
 
 .record-card .icon-well {
@@ -805,7 +815,12 @@ async function handleLogout() {
   font-variant-numeric: tabular-nums;
 }
 
-.hub-split,
+.hub-split {
+  display: grid;
+  gap: var(--section-gap);
+  margin-bottom: var(--section-gap);
+}
+
 .recent-list,
 .distribution-list,
 .more-grid {
@@ -816,6 +831,7 @@ async function handleLogout() {
 .hub-split > .panel {
   display: flex;
   flex-direction: column;
+  margin-bottom: 0;
 }
 
 .hub-split .panel-head {
@@ -828,8 +844,8 @@ async function handleLogout() {
 
 .recent-card {
   min-height: 60px;
-  padding: 10px 12px;
-  gap: 10px;
+  padding: var(--space-3);
+  gap: var(--space-2);
 }
 
 .recent-card.is-skeleton,
@@ -1092,7 +1108,7 @@ async function handleLogout() {
   .identity,
   .panel,
   .seller-strip {
-    padding: 18px 20px;
+    padding: var(--space-5);
   }
 
   .user-avatar { width: 64px; height: 64px; }
@@ -1104,23 +1120,18 @@ async function handleLogout() {
   .hub-split {
     grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
     align-items: stretch;
-    margin-bottom: var(--section-gap);
-  }
-
-  .hub-split > .panel {
-    margin-bottom: 0;
   }
 
   .record-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-auto-rows: 1fr;
-    gap: 10px;
+    gap: var(--space-3);
   }
 
   .record-card {
     min-height: 60px;
     height: 100%;
-    padding: 12px 14px;
+    padding: var(--space-3);
   }
 
   .record-card .icon-well {
@@ -1139,11 +1150,6 @@ async function handleLogout() {
 }
 
 @media (max-width: 767px) {
-  .identity,
-  .panel,
-  .seller-strip {
-    padding: 14px;
-  }
 
   .attention-card,
   .attention-skeleton {

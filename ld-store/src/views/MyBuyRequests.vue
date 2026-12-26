@@ -202,12 +202,12 @@ onUnmounted(() => { requestId++; controller?.abort() })
 <style scoped>
 .my-buy-requests-page {
   min-height: 100vh;
-  padding-bottom: 80px;
   background: var(--bg-primary);
 }
 
 .page-container {
   max-width: 900px;
+  padding-bottom: var(--page-end);
 }
 
 .page-header {
@@ -233,6 +233,9 @@ onUnmounted(() => { requestId++; controller?.abort() })
   font-size: 13px;
   text-decoration: none;
   white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
 }
 
 .create-btn {
@@ -248,16 +251,16 @@ onUnmounted(() => { requestId++; controller?.abort() })
 }
 
 .page-subtitle {
-  margin: 6px 0 0;
+  margin: var(--space-2) 0 0;
   font-size: 13px;
   color: var(--text-tertiary);
 }
 
 .toolbar {
   display: grid;
-  grid-template-columns: 140px 1fr 90px;
-  gap: 10px;
-  margin-bottom: 14px;
+  grid-template-columns: 140px minmax(0, 1fr) 88px;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
 }
 
 .toolbar-select {
@@ -269,8 +272,10 @@ onUnmounted(() => { requestId++; controller?.abort() })
   border-radius: 10px;
   background: var(--bg-card);
   color: var(--text-primary);
-  padding: 10px 12px;
+  padding: 0 var(--space-3);
   font-size: 14px;
+  min-height: var(--touch-target);
+  min-width: 0;
 }
 
 .toolbar-btn {
@@ -279,10 +284,19 @@ onUnmounted(() => { requestId++; controller?.abort() })
   background: var(--color-success);
   color: var(--palette-hex-ffffff);
   font-weight: 600;
+  min-height: var(--touch-target);
+  padding: 0 var(--space-3);
 }
 
-.loading-wrap,
-.empty-wrap {
+.toolbar .toolbar-select :deep(.select-trigger) {
+  height: var(--touch-target);
+}
+
+.empty-wrap :deep(.empty-state) {
+  padding: var(--space-6) var(--space-3);
+}
+
+.loading-wrap {
   padding: 40px 12px;
   text-align: center;
   color: var(--text-tertiary);
@@ -298,7 +312,7 @@ onUnmounted(() => { requestId++; controller?.abort() })
   background: var(--bg-card);
   border: 1px solid var(--border-light);
   border-radius: 14px;
-  padding: 14px;
+  padding: var(--space-4);
   isolation: isolate;
 }
 
@@ -385,7 +399,7 @@ onUnmounted(() => { requestId++; controller?.abort() })
 .card-actions {
   margin-top: 12px;
   display: flex;
-  gap: 10px;
+  gap: var(--space-2);
 }
 
 .action-btn {
@@ -395,6 +409,7 @@ onUnmounted(() => { requestId++; controller?.abort() })
   color: var(--text-secondary);
   padding: 8px 12px;
   font-size: 13px;
+  min-height: var(--touch-target);
 }
 
 .action-btn.primary {
@@ -415,9 +430,12 @@ onUnmounted(() => { requestId++; controller?.abort() })
 .request-pagination button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
 
 @media (max-width: 767px) {
-  .my-buy-requests-page { padding-bottom: calc(160px + env(safe-area-inset-bottom)); }
   .toolbar {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .toolbar-select {
+    grid-column: 1 / -1;
   }
 
   .page-header {

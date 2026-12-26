@@ -127,8 +127,8 @@ function reset() {
 .resultsbar {
   position: relative;
   z-index: 2;
-  gap: 20px;
-  padding: 10px 14px 10px 18px;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
   margin-bottom: 16px;
   line-height: 1.5;
   background: var(--bg-card);
@@ -138,12 +138,12 @@ function reset() {
   color: var(--text-secondary);
   font-size: 13px;
 }
-.result-size { height: 28px; gap: 20px; white-space: nowrap; }
+.result-size { height: 28px; gap: var(--space-4); white-space: nowrap; }
 .result-size::after { content: ''; height: 21px; width: 1px; background: var(--border-medium); }
 .result-size strong { vertical-align: middle; font-size: 20px; font-weight: 650; color: var(--text-primary); font-variant-numeric: tabular-nums; }
 .result-size .list-placeholder { width: 72px; height: 18px; }
 .sortline { gap: 4px; }
-.sortline button { gap: 3px; font-size: 14px; white-space: nowrap; justify-content: center; min-height: 34px; padding: 0 15px; border-radius: 9px; }
+.sortline button { gap: var(--space-1); font-size: 14px; white-space: nowrap; justify-content: center; min-height: 34px; padding: 0 var(--space-4); border-radius: 9px; }
 .sortline button[aria-pressed=true] { color: var(--text-link); font-weight: 650; background: var(--bg-secondary); }
 .sortline button:hover, .stock:hover { color: var(--text-primary); }
 .stock { margin-left: auto; cursor: pointer; gap: 7px; height: 34px; white-space: nowrap; }
@@ -160,7 +160,7 @@ function reset() {
   right: 0;
   top: calc(100% + 7px);
   width: min(322px, 100%);
-  padding: 18px;
+  padding: var(--space-4);
   border-radius: 15px;
   background: var(--bg-card);
   border: 1px solid var(--border-light);
@@ -177,13 +177,14 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--focus-ring)
   .resultsbar { gap: 12px; }
 }
 @media (max-width: 767px) {
-  .resultsbar { display: grid; grid-template-columns: auto 1fr minmax(0, max-content); gap: 6px 10px; margin-bottom: 12px; padding: 9px 12px 5px; }
+  .resultsbar { display: grid; grid-template-columns: auto 1fr minmax(0, max-content); gap: var(--space-2); margin-bottom: 12px; padding: var(--space-2) var(--space-3) var(--space-1); }
   .result-size::after, .toggle svg:last-child { display: none; }
   .result-size strong { font-size: 18px; }
   .filter { max-width: 31vw; }
   .sortline { grid-column: 1 / -1; grid-row: 2; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 4px 0; border-top: 1px solid var(--border-light); }
-  .sortline button { font-size: 13px; padding: 0; min-height: 36px; }
-  .toggle { gap: 5px; padding: 0 9px; }
+  .sortline button { font-size: 13px; padding: 0; min-height: var(--touch-target); }
+  .toggle { gap: var(--space-1); padding: 0 var(--space-2); min-height: var(--touch-target); }
+  .stock, .range input, .range button { height: var(--touch-target); }
   .range input { font-size: 16px; }
 }
 </style>

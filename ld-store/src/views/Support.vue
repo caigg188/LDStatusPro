@@ -117,7 +117,7 @@ const supportTiers = [
 <style scoped>
 .support-page {
   position: relative;
-  padding: 36px 16px 120px;
+  padding: var(--section-gap) var(--page-gutter) var(--page-end);
   min-height: calc(100vh - 60px);
   overflow: hidden;
 }
@@ -149,7 +149,7 @@ const supportTiers = [
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: var(--section-gap);
   position: relative;
   z-index: 1;
 }
@@ -159,6 +159,9 @@ const supportTiers = [
   font-size: 13px;
   color: var(--text-tertiary);
   transition: color 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
 }
 
 .support-back:hover {
@@ -167,7 +170,7 @@ const supportTiers = [
 
 .support-hero {
   position: relative;
-  padding: 26px 28px;
+  padding: var(--space-6);
   border-radius: 26px;
   background:
     radial-gradient(circle at 85% 15%, var(--palette-rgba-239-122-122-0p12), transparent 60%),
@@ -208,7 +211,7 @@ const supportTiers = [
   color: var(--text-primary);
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-2);
   margin-bottom: 8px;
   z-index: 2;
 }
@@ -247,7 +250,7 @@ const supportTiers = [
   margin-top: 16px;
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: var(--space-2);
   z-index: 2;
 }
 
@@ -266,7 +269,7 @@ const supportTiers = [
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 16px 18px;
+  padding: var(--space-4);
   border-radius: 20px;
   background: var(--glass-bg-heavy);
   border: 1px solid var(--glass-border);
@@ -350,7 +353,7 @@ const supportTiers = [
 
 .support-card {
   position: relative;
-  padding: 18px 16px;
+  padding: var(--space-4);
   border-radius: 20px;
   background: var(--bg-card);
   border: 1px solid var(--border-light);
@@ -488,7 +491,7 @@ const supportTiers = [
 
 .support-footer {
   text-align: center;
-  padding: 14px 16px;
+  padding: var(--space-4);
   border-radius: 18px;
   background: var(--glass-bg-heavy);
   border: 1px solid var(--glass-border);
@@ -551,7 +554,7 @@ const supportTiers = [
 
 @media (max-width: 767px) {
   .support-hero {
-    padding: 22px 20px;
+    padding: var(--space-5) var(--space-4);
   }
 
   .support-grid {

@@ -478,13 +478,12 @@ onBeforeUnmount(stopSearch)
 
 .search-page {
   min-height: 100vh;
-  padding-bottom: 80px;
 }
 
 .search-shell {
-  max-width: 1200px;
+  max-width: var(--page-max);
   margin: 0 auto;
-  padding: 16px;
+  padding: var(--page-gutter) var(--page-gutter) var(--page-end);
 }
 
 .feedback-card {
@@ -539,16 +538,16 @@ onBeforeUnmount(stopSearch)
   flex-wrap: wrap;
 }
 
-.explore { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); max-width: 1000px; gap: 18px; margin: 15px auto 0; }
-.explore section { padding: 26px 30px; background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 18px; box-shadow: var(--elevation-sm); }
+.explore { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); max-width: 1000px; gap: var(--space-4); margin: 0 auto; }
+.explore section { padding: var(--space-6); background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 18px; box-shadow: var(--elevation-sm); }
 .trending:only-child { grid-column: 1 / -1; }
 .section-title, .erase, .past-list, .past-list div, .top-list > * { display: flex; align-items: center; }
-.section-title { gap: 8px; margin-bottom: 20px; color: var(--text-link); }
+.section-title { gap: 8px; margin-bottom: var(--space-4); color: var(--text-link); }
 .section-title h2 { font-size: 17px; font-weight: 650; color: var(--text-primary); }
 .trending .section-title > svg { color: var(--color-warning); }
-.erase { margin-left: auto; color: var(--text-muted-semantic); gap: 5px; font-size: 13px; }
-.past-list { flex-wrap: wrap; gap: 12px 9px; }
-.past-list div { max-width: 100%; border-radius: 24px; border: 1px solid var(--border-medium); padding: 0 3px 0 13px; }
+.erase { margin-left: auto; color: var(--text-muted-semantic); gap: var(--space-1); font-size: 13px; }
+.past-list { flex-wrap: wrap; gap: var(--space-2); }
+.past-list div { max-width: 100%; border-radius: 24px; border: 1px solid var(--border-medium); padding: 0 0 0 var(--space-3); }
 .past-list button { height: 35px; font-size: 14px; }
 .past-list .remove-one { width: 29px; flex-shrink: 0; display: grid; place-items: center; color: var(--text-muted-semantic); }
 .erase:hover, .past-list .remove-one:hover { color: var(--color-danger); }
@@ -573,13 +572,14 @@ button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px
   .products-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 767px) {
+  .past-list button, .erase { min-height: var(--touch-target); }
+  .past-list .remove-one { width: var(--touch-target); }
   .explore { grid-template-columns: minmax(0, 1fr); margin-top: 0; gap: 12px; }
-  .explore section { padding: 17px 16px; }
+  .explore section { padding: var(--space-4); }
   .products-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 639px) {
-  .search-shell { padding: 12px; }
-  .products-grid { gap: 10px; --card-cover-h: 95px; --card-pad: 10px; --result-body-height: 145px; }
+  .products-grid { --card-cover-h: 95px; --result-body-height: 145px; }
   .products-grid :deep(.product-meta) { gap: 4px; font-size: 10px; flex-wrap: nowrap; }
   .products-grid :deep(.product-time) { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; min-width: 0; font-size: 10px; }
   .products-grid :deep(.product-footer) { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; }

@@ -973,13 +973,12 @@ onBeforeUnmount(() => {
 <style scoped>
 .ld-image-page {
   min-height: 100vh;
-  padding-bottom: 40px;
 }
 
 .page-container {
   max-width: 800px;
   margin: 0 auto;
-  padding: 16px;
+  padding: var(--page-gutter) var(--page-gutter) var(--page-end);
 }
 
 .page-header {
@@ -1101,7 +1100,7 @@ onBeforeUnmount(() => {
 .notice-section {
   background: var(--bg-card);
   border-radius: 12px;
-  margin-bottom: 20px;
+  margin-bottom: var(--space-4);
   border: 1px solid var(--border-light);
   overflow: hidden;
 }
@@ -1323,8 +1322,8 @@ onBeforeUnmount(() => {
 .upload-section {
   background: var(--bg-card);
   border-radius: 20px;
-  padding: 24px;
-  margin-bottom: 24px;
+  padding: var(--section-gap);
+  margin-bottom: var(--space-4);
   box-shadow: var(--shadow-sm);
   border: 1px solid var(--border-light);
 }
@@ -1664,7 +1663,7 @@ onBeforeUnmount(() => {
 .history-section {
   background: var(--bg-card);
   border-radius: 20px;
-  padding: 24px;
+  padding: var(--section-gap);
   box-shadow: var(--shadow-sm);
   border: 1px solid var(--border-light);
 }
@@ -1673,7 +1672,7 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 20px;
+  margin-bottom: var(--space-4);
 }
 
 .section-title {

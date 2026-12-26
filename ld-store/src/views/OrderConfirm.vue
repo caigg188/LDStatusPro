@@ -885,12 +885,15 @@ onBeforeUnmount(() => {
 <style scoped>
 .checkout-page {
   min-height: calc(100dvh - 72px);
-  padding: var(--section-gap) var(--page-gutter) 112px;
+  padding: var(--section-gap) var(--page-gutter) var(--page-end);
 }
 
 .checkout-shell {
   width: min(100%, 1120px);
   margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
 }
 
 .back-button,
@@ -900,7 +903,7 @@ onBeforeUnmount(() => {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 0 14px;
+  padding: 0 var(--space-4);
   border: 1px solid var(--border-medium);
   border-radius: 13px;
   background: var(--glass-bg);
@@ -917,20 +920,24 @@ onBeforeUnmount(() => {
 }
 
 .checkout-shell > .back-button {
-  margin-bottom: 24px;
+  justify-self: start;
+}
+
+.checkout-shell > .fulfillment-policy-notice {
+  margin: 0;
 }
 
 .checkout-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 340px;
-  gap: 22px;
+  gap: var(--space-4);
   align-items: start;
 }
 
 .checkout-main-column {
   min-width: 0;
   display: grid;
-  gap: 18px;
+  gap: var(--space-4);
 }
 
 .checkout-card,
@@ -973,7 +980,7 @@ onBeforeUnmount(() => {
 }
 
 .section-heading p {
-  margin: 3px 0 0;
+  margin: var(--space-2) 0 0;
   color: var(--text-tertiary);
   font-size: 13px;
 }
@@ -981,10 +988,10 @@ onBeforeUnmount(() => {
 .product-summary {
   display: grid;
   grid-template-columns: 104px minmax(0, 1fr) auto;
-  gap: 18px;
+  gap: var(--space-4);
   align-items: center;
-  margin-top: 22px;
-  padding: 18px;
+  margin-top: var(--space-4);
+  padding: var(--space-4);
   border-radius: 18px;
   background: var(--bg-secondary);
 }
@@ -1014,7 +1021,7 @@ onBeforeUnmount(() => {
 .product-badges {
   display: flex;
   flex-wrap: wrap;
-  gap: 7px;
+  gap: var(--space-2);
   margin-bottom: 8px;
 }
 
@@ -1022,7 +1029,7 @@ onBeforeUnmount(() => {
   min-height: 26px;
   display: inline-flex;
   align-items: center;
-  padding: 0 9px;
+  padding: 0 var(--space-2);
   border-radius: 999px;
   background: var(--bg-card);
   color: var(--text-secondary);
@@ -1040,7 +1047,7 @@ onBeforeUnmount(() => {
 
 .seller-name,
 .delivery-copy {
-  margin: 6px 0 0;
+  margin: var(--space-1) 0 0;
   color: var(--text-tertiary);
   font-size: 13px;
   line-height: 1.5;
@@ -1065,7 +1072,7 @@ onBeforeUnmount(() => {
 }
 
 .unit-price strong {
-  margin-top: 2px;
+  margin-top: var(--space-1);
   color: var(--text-primary);
   font-size: 18px;
 }
@@ -1079,10 +1086,16 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
-  margin-top: 20px;
-  padding-top: 20px;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
   border-top: 1px solid var(--border-light);
+  flex-wrap: wrap;
+}
+
+.quantity-row > :first-child {
+  flex: 1 1 220px;
+  min-width: 0;
 }
 
 .quantity-row label {
@@ -1095,13 +1108,13 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: var(--space-2);
 }
 
 .quantity-stock {
   display: inline-flex;
   align-items: center;
-  padding-left: 10px;
+  padding-left: var(--space-2);
   border-left: 1px solid var(--border-medium);
 }
 
@@ -1112,8 +1125,8 @@ onBeforeUnmount(() => {
 }
 
 .purchase-limit-equation {
-  margin-top: 14px;
-  padding: 13px 14px;
+  margin-top: var(--space-4);
+  padding: var(--space-3);
   border: 1px solid color-mix(in srgb, var(--color-primary) 20%, var(--border-light));
   border-radius: 12px;
   background: color-mix(in srgb, var(--color-primary) 6%, var(--bg-card));
@@ -1166,7 +1179,7 @@ onBeforeUnmount(() => {
   display: inline-flex;
   min-height: 32px;
   align-items: center;
-  margin-top: 6px;
+  margin-top: var(--space-2);
   color: var(--color-primary-hover);
   font-size: 12px;
   font-weight: 700;
@@ -1180,6 +1193,7 @@ onBeforeUnmount(() => {
   border: 1px solid var(--border-medium);
   border-radius: 14px;
   background: var(--bg-card);
+  flex: none;
 }
 
 .quantity-control button {
@@ -1217,8 +1231,8 @@ onBeforeUnmount(() => {
 
 .order-option-list {
   display: grid;
-  gap: 10px;
-  margin-top: 18px;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
 }
 
 .order-option-row {
@@ -1228,7 +1242,7 @@ onBeforeUnmount(() => {
   grid-template-columns: 38px minmax(0, 1fr) auto 18px;
   gap: 12px;
   align-items: center;
-  padding: 14px 15px;
+  padding: var(--space-3) var(--space-4);
   border: 1px solid var(--border-light);
   border-radius: 16px;
   background: var(--bg-secondary);
@@ -1268,7 +1282,7 @@ button.order-option-row:disabled {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: var(--space-1);
 }
 
 .order-option-copy strong {
@@ -1298,7 +1312,7 @@ button.order-option-row:disabled {
 .coupon-error,
 .coupon-selection-notice {
   margin: 0;
-  padding: 11px 13px;
+  padding: var(--space-3);
   border-radius: 12px;
   font-size: 13px;
   line-height: 1.55;
@@ -1351,14 +1365,14 @@ button.order-option-row:disabled {
 }
 
 .receipt-heading h2 {
-  margin: 3px 0 0;
+  margin: var(--space-1) 0 0;
   color: var(--text-primary);
   font-size: 21px;
 }
 
 .receipt-heading > div > span {
   display: block;
-  margin-top: 5px;
+  margin-top: var(--space-2);
   color: var(--text-tertiary);
   font-size: 11px;
   line-height: 1.4;
@@ -1378,8 +1392,8 @@ button.order-option-row:disabled {
 .receipt-lines {
   display: grid;
   gap: 0;
-  margin: 20px 0 0;
-  padding: 12px 0;
+  margin: var(--space-4) 0 0;
+  padding: 0;
   border-block: 1px dashed var(--border-medium);
 }
 
@@ -1387,9 +1401,9 @@ button.order-option-row:disabled {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 18px;
+  gap: var(--space-4);
   min-height: 38px;
-  padding: 8px 0;
+  padding: var(--space-3) 0;
   color: var(--text-secondary);
   font-size: 13px;
 }
@@ -1402,7 +1416,7 @@ button.order-option-row:disabled {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: var(--space-1);
 }
 
 .receipt-lines dt small,
@@ -1418,7 +1432,7 @@ button.order-option-row:disabled {
   display: flex;
   align-items: flex-end;
   flex-direction: column;
-  gap: 3px;
+  gap: var(--space-1);
   color: var(--text-primary);
   font-weight: 650;
   text-align: right;
@@ -1464,21 +1478,23 @@ button.order-option-row:disabled {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  margin-top: 14px;
+  gap: var(--space-2) var(--space-4);
+  margin-top: var(--space-4);
   padding: 16px;
   border-radius: 16px;
   background: var(--color-primary-light);
+  flex-wrap: wrap;
 }
 
 .receipt-total > span {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: var(--space-1);
   color: var(--text-secondary);
   font-size: 14px;
   font-weight: 650;
+  flex-shrink: 0;
 }
 
 .receipt-total > span small {
@@ -1489,11 +1505,12 @@ button.order-option-row:disabled {
 
 .receipt-total strong {
   color: var(--text-primary);
-  font-size: 30px;
+  font-size: clamp(22px, 7vw, 30px);
   line-height: 1;
   letter-spacing: -.035em;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
+  margin-left: auto;
 }
 
 .receipt-total strong small {
@@ -1504,7 +1521,7 @@ button.order-option-row:disabled {
 .selected-coupon-note,
 .submit-block-message,
 .submit-hint {
-  margin: 14px 0 0;
+  margin: var(--space-3) 0 0;
   color: var(--text-tertiary);
   font-size: 12px;
   line-height: 1.5;
@@ -1512,14 +1529,14 @@ button.order-option-row:disabled {
 }
 
 .selected-coupon-note {
-  padding: 8px 10px;
+  padding: var(--space-2) var(--space-3);
   border-radius: 10px;
   background: var(--color-danger-bg);
   color: var(--color-danger);
 }
 
 .submit-block-message {
-  padding: 10px;
+  padding: var(--space-3);
   border-radius: 10px;
   background: var(--color-warning-bg);
   color: var(--color-warning);
@@ -1530,7 +1547,7 @@ button.order-option-row:disabled {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 9px;
+  gap: var(--space-2);
   border-radius: 14px;
   background: var(--publish-btn-bg);
   box-shadow: var(--publish-btn-shadow);
@@ -1557,7 +1574,7 @@ button.order-option-row:disabled {
 
 .desktop-confirm {
   width: 100%;
-  margin-top: 20px;
+  margin-top: var(--space-4);
 }
 
 .mobile-confirm-bar {
@@ -1568,8 +1585,7 @@ button.order-option-row:disabled {
   display: flex;
   gap: 12px;
   align-items: flex-start;
-  margin-bottom: 18px;
-  padding: 16px 18px;
+  padding: var(--space-4);
   border-color: color-mix(in srgb, var(--color-danger) 32%, var(--border-light));
   border-radius: 16px;
   color: var(--color-danger);
@@ -1585,7 +1601,7 @@ button.order-option-row:disabled {
 }
 
 .submission-error p {
-  margin: 3px 0 0;
+  margin: var(--space-1) 0 0;
   color: var(--text-secondary);
   font-size: 13px;
 }
@@ -1593,7 +1609,7 @@ button.order-option-row:disabled {
 .checkout-loading {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 340px;
-  gap: 22px;
+  gap: var(--space-4);
 }
 
 .skeleton {
@@ -1623,28 +1639,39 @@ button.order-option-row:disabled {
   outline-offset: 3px;
 }
 
-@media (max-width: 767px) {
+/* 两侧留出快捷菜单的宽度，窄窗和短窗下也能完整核对金额。 */
+@media (min-width: 768px) and (max-width: 1279px) {
   .checkout-page {
-    padding: 20px 12px calc(126px + env(safe-area-inset-bottom, 0px));
+    padding-inline: calc(52px + var(--space-5) + var(--space-2));
   }
+}
 
-  .checkout-shell > .back-button {
-    margin-bottom: 18px;
-  }
-
+@media (max-width: 1023px) {
   .checkout-grid,
   .checkout-loading {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .receipt-card {
+    position: relative;
+    top: auto;
+  }
+}
+
+@media (max-width: 767px) {
+  .checkout-page:has(.mobile-confirm-bar) {
+    padding-bottom: 0;
   }
 
   .checkout-card {
-    padding: 18px;
+    padding: var(--space-4);
     border-radius: 19px;
   }
 
   .product-summary {
     grid-template-columns: 82px minmax(0, 1fr);
-    padding: 14px;
+    padding: var(--space-3);
+    gap: var(--space-3);
   }
 
   .product-cover {
@@ -1657,9 +1684,9 @@ button.order-option-row:disabled {
   }
 
   .receipt-card {
-    position: static;
     width: min(100%, 560px);
     margin-inline: auto;
+    padding: var(--space-4);
   }
 
   .desktop-confirm,
@@ -1668,21 +1695,22 @@ button.order-option-row:disabled {
   }
 
   .mobile-confirm-bar {
-    position: fixed;
+    position: sticky;
     z-index: 100;
-    right: 0;
     bottom: 0;
-    left: 0;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 14px;
-    padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+    gap: var(--space-3);
+    padding: var(--space-3) var(--page-gutter) calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
     border-top: 1px solid var(--border-light);
     background: var(--glass-bg-heavy);
     box-shadow: 0 -10px 30px var(--palette-rgba-0-0-0-p08);
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
+    margin: var(--space-4) calc(-1 * var(--page-gutter)) 0;
+    padding-right: calc(var(--page-gutter) + var(--transaction-menu-space, 0px));
+    flex-wrap: wrap;
   }
 
   .mobile-confirm-bar > div {
@@ -1700,13 +1728,15 @@ button.order-option-row:disabled {
     color: var(--text-primary);
     font-size: 18px;
     font-variant-numeric: tabular-nums;
-    white-space: nowrap;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 
   .mobile-confirm-bar .confirm-button {
     min-width: 148px;
-    padding-inline: 18px;
+    padding-inline: var(--space-4);
     white-space: nowrap;
+    margin-left: auto;
   }
 }
 
@@ -1725,10 +1755,11 @@ button.order-option-row:disabled {
     flex-direction: column;
   }
 
+  .quantity-row > :first-child {
+    flex: none;
+  }
+
   .quantity-control {
-    width: 142px;
-    height: 44px;
-    align-self: flex-end;
     grid-template-columns: 44px 54px 44px;
     border-radius: 12px;
   }
@@ -1755,7 +1786,7 @@ button.order-option-row:disabled {
   }
 
   .mobile-confirm-bar > div strong { font-size: 16px; }
-  .mobile-confirm-bar .confirm-button { min-width: 136px; padding-inline: 13px; }
+  .mobile-confirm-bar .confirm-button { min-width: 120px; padding-inline: var(--space-3); }
 }
 
 @media (prefers-reduced-motion: reduce) {

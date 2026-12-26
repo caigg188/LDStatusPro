@@ -306,7 +306,7 @@ onUnmounted(() => { profileRequest++; controller?.abort() })
 <style scoped>
 .merchant-profile-page {
   min-height: 100vh;
-  padding: 16px 0 72px;
+  padding: var(--page-gutter) var(--page-gutter) var(--page-end);
   background: var(--bg-primary);
   --merchant-card-bg: var(--palette-hex-fcfaf6);
   --merchant-card-border: var(--palette-hex-e4dbcf);
@@ -351,10 +351,10 @@ onUnmounted(() => { profileRequest++; controller?.abort() })
 
 .page-shell {
   max-width: 1200px;
-  width: calc(100% - 32px);
+  width: 100%;
   margin: 0 auto;
   display: grid;
-  gap: 14px;
+  gap: var(--space-4);
 }
 
 /* ── Back button ── */
@@ -499,9 +499,9 @@ onUnmounted(() => { profileRequest++; controller?.abort() })
 /* ── Action chips ── */
 .merchant-actions {
   display: flex;
-  gap: 10px;
-  margin-top: 14px;
-  padding-top: 14px;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
   border-top: 1px solid var(--merchant-subtle-border);
 }
 
@@ -555,7 +555,7 @@ onUnmounted(() => { profileRequest++; controller?.abort() })
   display: flex;
   align-items: baseline;
   gap: 8px;
-  margin-bottom: 14px;
+  margin-bottom: var(--space-4);
 }
 
 .section-title {
@@ -577,7 +577,7 @@ onUnmounted(() => { profileRequest++; controller?.abort() })
 .products-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 12px;
+  gap: var(--grid-gap);
 }
 
 .empty-panel {
@@ -697,24 +697,16 @@ onUnmounted(() => { profileRequest++; controller?.abort() })
 
 /* ── Responsive: Mobile ── */
 @media (max-width: 639px) {
-  .merchant-profile-page {
-    padding-top: 8px;
-    padding-bottom: 64px;
-  }
-
-  .page-shell {
-    width: calc(100% - 16px);
-    gap: 10px;
-  }
 
   .back-btn {
     padding: 8px 12px;
     font-size: 13px;
     border-radius: 10px;
+    min-height: var(--touch-target);
   }
 
   .merchant-card {
-    padding: 14px;
+    padding: var(--space-4);
     border-radius: 16px;
   }
 
@@ -776,6 +768,7 @@ onUnmounted(() => { profileRequest++; controller?.abort() })
     font-size: 12px;
     gap: 4px;
     border-radius: 8px;
+    min-height: var(--touch-target);
   }
 
   .chip-icon--img {
@@ -789,12 +782,12 @@ onUnmounted(() => { profileRequest++; controller?.abort() })
   }
 
   .products-panel {
-    padding: 14px;
+    padding: var(--space-4);
     border-radius: 16px;
   }
 
   .section-header {
-    margin-bottom: 10px;
+    margin-bottom: var(--space-3);
   }
 
   .section-title {
@@ -807,7 +800,6 @@ onUnmounted(() => { profileRequest++; controller?.abort() })
 
   .products-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
   }
 
   .empty-panel {
@@ -849,7 +841,6 @@ onUnmounted(() => { profileRequest++; controller?.abort() })
 
   .products-grid {
     grid-template-columns: 1fr;
-    gap: 8px;
   }
 }
 </style>
