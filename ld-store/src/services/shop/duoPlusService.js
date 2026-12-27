@@ -3,6 +3,7 @@ const root = '/api/shop/duo-plus'
 export const duoApi = {
   options: () => api.get(`${root}/options`),
   list: (page = 1) => api.get(`${root}/orders?page=${page}`),
+  freeSupport: body => api.post(`${root}/free-support`, body),
   create: (body) => api.post(`${root}/orders`, body),
   order: (no) => api.get(`${root}/orders/${encodeURIComponent(no)}`),
   orderAction: (no, action) => api.post(`${root}/orders/${encodeURIComponent(no)}/${action}`, {}),

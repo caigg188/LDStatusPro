@@ -1,18 +1,26 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { observeDuoVisibility } from '../src/utils/duoVisibility'
+import { observeDuoVisibility, observeDiscoveryVisibility } from '../src/utils/duoVisibility'
 afterEach(() => vi.useRealTimers())
-function setup() {
+function setup(observe = observeDuoVisibility) {
   vi.useFakeTimers()
   let receive
   const doc = new globalThis.EventTarget()
   doc.visibilityState = 'visible'
   const callback = vi.fn(), disconnect = vi.fn(), element = {}
   class Observer { constructor(fn) { receive = fn } observe() {} disconnect() { disconnect() } }
-  const stop = observeDuoVisibility(element, callback, { document: doc, Observer })
+  const stop = observe(element, callback, { document: doc, Observer })
   const showBatch = ratios => receive(ratios.map((ratio, time) => ({ target: element, time, isIntersecting: ratio > 0, intersectionRatio: ratio })))
   return { callback, stop, doc, show: ratio => showBatch([ratio]), showBatch }
 }
 describe('DUO+ continuous foreground viewability', () => {
+  it('counts natural discovery once after a continuous 500 ms, ignoring queued exits', () => {
+    const { showBatch, show, callback } = setup(observeDiscoveryVisibility)
+    showBatch([1, 0.49]); vi.advanceTimersByTime(600)
+    show(0.5); vi.advanceTimersByTime(499)
+    expect(callback).not.toHaveBeenCalled()
+    vi.advanceTimersByTime(1); show(1); vi.advanceTimersByTime(500)
+    expect(callback).toHaveBeenCalledTimes(1)
+  })
   it('requires half visibility for a full second, and records once', () => {
     const { show, callback } = setup()
     show(0.49); vi.advanceTimersByTime(2000); expect(callback).not.toHaveBeenCalled()

@@ -45,17 +45,22 @@ export function useDuoPlus() {
       requestKey.value = ''
     })
   }
+  const toggleSupport = item => mutate(async session => {
+    await unwrap(duoApi.freeSupport({ productId: normalizeResourceId(item.productId), optedOut: !item.optedOut }), session)
+    notice.value = item.optedOut ? '已重新参加，沿用原有周期和曝光记录。' : '已退出免费扶持，正常推荐和已购置顶不受影响。'
+  })
   const orderAction = (o, action) => mutate(async s => { await unwrap(duoApi.orderAction(o.orderNo, action), s); notice.value = action === 'cancel' ? '已核对并处理订单。' : '已核对支付状态。' })
   const campaignAction = (c, action) => mutate(async s => { await unwrap(duoApi.campaignAction(c.id, action), s); notice.value = action === 'pause' ? '已暂停，剩余额度保留。' : '已恢复活动并重新排期。' })
   const showDetail = (c) => mutate(async s => { detail.value = await unwrap(duoApi.detail(c.id), s) })
   watch([productId, packageId], () => { requestKey.value = ''; accepted.value = false })
   watch(() => authSession.value.revision, () => {
     generation++; options.value = null; records.value = { orders: [], campaigns: [] }; detail.value = null
+    notice.value = ''; error.value = ''; page.value = 1
     productId.value = ''; packageId.value = ''; requestKey.value = ''; loading.value = false
     void load()
   })
   const refreshVisible = () => { if (document.visibilityState === 'visible') void load(true) }
   onMounted(() => { void load(); timer = window.setInterval(refreshVisible, 30000); document.addEventListener('visibilitychange', refreshVisible) })
   onUnmounted(() => { stopped = true; generation++; window.clearInterval(timer); document.removeEventListener('visibilitychange', refreshVisible) })
-  return { options, records, detail, loading, busy, error, notice, productId, packageId, accepted, currentProduct, currentPackage, reason, page, load, purchase, orderAction, campaignAction, showDetail }
+  return { options, records, detail, loading, busy, error, notice, productId, packageId, accepted, currentProduct, currentPackage, reason, page, load, toggleSupport, purchase, orderAction, campaignAction, showDetail }
 }

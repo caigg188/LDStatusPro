@@ -133,7 +133,7 @@
 </template>
 
 <script setup>
-import { observeDuoVisibility } from '@/utils/duoVisibility'
+import { observeDuoVisibility, observeDiscoveryVisibility } from '@/utils/duoVisibility'
 import { reportDuo } from '@/services/shop/duoTelemetry'
 import { authSession, captureAuthSession, isAuthSessionCurrent } from '@/utils/auth'
 
@@ -213,9 +213,7 @@ let currentScale = 1
 let currentGlareOpacity = 0
 let animationFrame = null
 let resetTimer = null
-let impressionTimer = null
-let impressionObserver = null
-let impressionRecorded = false
+let stopImpressionObserver = () => {}
 let stopDuoObserver = () => {}
 
 function cardElement() {
@@ -228,34 +226,15 @@ function handleCardClick() {
 }
 
 function setupImpressionObserver() {
-  impressionObserver?.disconnect()
-  if (impressionTimer) window.clearTimeout(impressionTimer)
-  impressionTimer = null
-  impressionRecorded = false
+  stopImpressionObserver()
   const element = cardElement()
   const token = props.product?.discoveryToken
   if (!element || !token || typeof IntersectionObserver === 'undefined') return
-  impressionObserver = new IntersectionObserver((entries) => {
-    const visible = entries.some((entry) => entry.isIntersecting && entry.intersectionRatio >= 0.5)
-    if (!visible) {
-      if (impressionTimer) window.clearTimeout(impressionTimer)
-      impressionTimer = null
-      return
-    }
-    if (impressionRecorded || impressionTimer) return
-    impressionTimer = window.setTimeout(() => {
-      impressionTimer = null
-      if (impressionRecorded || document.visibilityState !== 'visible') return
-      impressionRecorded = true
-      recordProductImpression(props.product)
-      impressionObserver?.disconnect()
-    }, 500)
-  }, { threshold: [0.5] })
-  impressionObserver.observe(element)
+  stopImpressionObserver = observeDiscoveryVisibility(element, () => {
+    if (token === props.product?.discoveryToken) recordProductImpression(props.product)
+  })
 }
-function handleDiscoveryVisibility() { if (!impressionRecorded) setupImpressionObserver() }
-onMounted(() => { setupImpressionObserver(); document.addEventListener('visibilitychange', handleDiscoveryVisibility) })
-onUnmounted(() => document.removeEventListener('visibilitychange', handleDiscoveryVisibility))
+onMounted(setupImpressionObserver)
 watch(() => props.product?.discoveryToken, setupImpressionObserver, { flush: 'post' })
 function setupDuoObserver() {
   stopDuoObserver()
@@ -349,8 +328,7 @@ function handleMouseLeave() {
 onUnmounted(() => {
   if (animationFrame) cancelAnimationFrame(animationFrame)
   if (resetTimer) window.clearTimeout(resetTimer)
-  if (impressionTimer) window.clearTimeout(impressionTimer)
-  impressionObserver?.disconnect()
+  stopImpressionObserver()
 })
 
 // 商品类型
