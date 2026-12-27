@@ -6,68 +6,42 @@
     <div v-if="loading" class="b-empty">加载中…</div>
     <div v-else-if="!requestData" class="b-empty">这条求购暂时不可见或已结束</div>
     <template v-else>
-      <div class="b-row spread request-head">
-        <div class="request-name">
-          <BuyArt :category="requestData.category || '其他'" :symbol="requestData.categoryIcon" width="44" height="44" />
-          <h1>{{ requestData.title }}</h1>
-        </div>
-        <div class="b-row">
-          <span class="b-muted">参考预算</span
-          ><strong class="b-price">{{ requestData.budgetPrice }} <small>LDC</small></strong>
-        </div>
-      </div>
-      <div v-if="requestData.reviewReason" class="b-note" data-tone="notice">
-        {{ buyLabel(requestData) }} · {{ requestData.reviewReason }}
-      </div>
-      <details class="b-panel summary" :open="!activeSession">
-        <summary>
-          <span class="b-tag" :data-tone="buyTone(requestData)">{{ buyLabel(requestData) }}</span>
-          {{ requestData.category || '其他' }} · {{ remaining(requestData.deadline) }}
-          <span class="expand">查看需求</span><span class="collapse">收起需求</span>
-        </summary>
-        <div class="b-cols">
-          <div class="b-stack">
-            <h3>需求说明</h3>
-            <p class="b-text">{{ requestData.details }}</p>
-            <template v-if="requestData.deliverables"
-              ><h3>交付内容</h3>
-              <p class="b-text">{{ requestData.deliverables }}</p>
-              <h3>验收标准</h3>
-              <p class="b-text">{{ requestData.acceptance }}</p></template
-            >
-          </div>
-          <aside class="b-stack">
-            <p class="b-muted">可以与多位服务方洽谈，最终选定一位。双方确认报价后通过 Credit 支付，士多不抽成。</p>
-            <button v-if="!isLoggedIn" class="b-btn primary" @click="goLogin">登录后洽谈</button>
-            <button
-              v-else-if="canStartSession"
-              class="b-btn primary"
-              :disabled="startingSession"
-              @click="startSession"
-            >
-              发起洽谈与报价
-            </button>
-            <button :aria-pressed="saved" class="b-btn" v-if="viewerRole !== 'requester'" @click="bookmark">
-              {{ saved ? '取消收藏' : '收藏求购' }}
-            </button>
-            <router-link
-              v-if="requestDetailState.canEdit"
-              class="b-btn"
-              :to="{ path: '/buy-requests/new', query: { edit: requestData.id } }"
-              >编辑并重新送审</router-link
-            >
-            <button
-              v-if="requestDetailState.canClose"
-              class="b-btn"
-              :disabled="updatingRequestStatus"
-              @click="updateRequestStatus('closed')"
-            >
-              关闭求购
-            </button>
-          </aside>
-        </div>
-      </details>
-      <div v-if="activeSession" class="room" :class="{ single: viewerRole !== 'requester' }">
+      <BuyRequestSummary :key="requestData.id" :item="requestData" :session="activeSession"
+        :compact="!!getPreferredSessionId()" :now="now" @jump="jumpToChat">
+        <button v-if="!isLoggedIn" class="b-btn primary" @click="goLogin">登录后洽谈</button>
+        <button
+          v-else-if="canStartSession && !activeSession"
+          class="b-btn primary"
+          :disabled="startingSession"
+          @click="startSession"
+        >
+          发起洽谈与报价
+        </button>
+        <button :aria-pressed="saved" :aria-label="saved ? '取消收藏' : '收藏求购'"
+          class="b-btn bookmark" v-if="viewerRole !== 'requester'" @click="bookmark">
+          <Bookmark :size="17" :fill="saved ? 'currentColor' : 'none'"/><span>{{ saved ? '取消收藏' : '收藏求购' }}</span>
+        </button>
+        <router-link
+          v-if="requestDetailState.canEdit"
+          class="b-btn"
+          :to="{ path: '/buy-requests/new', query: { edit: requestData.id } }"
+          >编辑并重新送审</router-link
+        >
+        <button
+          v-if="requestDetailState.canClose"
+          class="b-btn"
+          :disabled="updatingRequestStatus"
+          @click="updateRequestStatus('closed')"
+        >
+          关闭求购
+        </button>
+      </BuyRequestSummary>
+      <div v-if="activeSession" ref="room" class="room" tabindex="-1">
+        <button
+          v-if="viewerRole === 'provider' && sessions.length > 1 && activeSessionId !== sessions[0].id"
+          class="b-btn"
+          @click="selectSession(sessions[0].id)"
+        >当前为历史会话，查看最新洽谈</button>
         <aside v-if="viewerRole === 'requester'" class="roster b-panel">
           <div class="b-row spread">
             <h3>服务方洽谈</h3>
@@ -107,7 +81,7 @@
             </b>
             <router-link
               class="b-btn"
-              v-if="activeSession.paymentOrderNo"
+              v-if="activeSession.paymentOrderNo && ['pending', 'paid', 'completed'].includes(activeSession.paymentOrderStatus)"
               :to="'/user/buy-orders/' + activeSession.paymentOrderNo"
               >查看订单</router-link
             >
@@ -129,8 +103,9 @@
             >
               查看更早消息
             </button>
-            <div v-for="m in visibleMessages" :key="m.id" class="bubble" :class="messageClass(m)">
+            <div v-for="(m, i) in visibleMessages" :key="m.id" class="bubble" :class="messageClass(m)">
               <time :title="formatMessageTime(m.createdAt)">{{ formatRelativeTime(m.createdAt) }}</time>
+              <small v-if="m.messageType === 'offer' && (!activeSession.offer || i < lastRecovery)" class="past">历史报价 · 仅供参考</small>
               <p class="b-text">{{ m.content }}</p>
             </div>
             <BuyQuote
@@ -183,8 +158,8 @@
                 <Send :size="16" />发送
               </button>
             </form>
-            <p v-else>本次洽谈已暂停或结束</p>
-            <small id="chat-safety" role="status" :class="warning ? 'safety-error' : 'b-muted'">
+            <BuySessionRecovery v-else :session="activeSession" :now="now" :busy="actionLoading" @act="recoverSession" />
+            <small v-if="activeSession.canSendMessage" id="chat-safety" role="status" :class="warning ? 'safety-error' : 'b-muted'">
               {{ warning || '请在士多内沟通，请勿发送联系方式或站外收款链接' }}
             </small>
           </footer>
@@ -194,9 +169,10 @@
   </div>
 </template>
 <script setup>
-import { ArrowLeft, Send } from '@lucide/vue'
-import { buyTone, buyLabel, canNegotiate, remaining, chatWarning } from '@/components/buy/presentation'
-import BuyArt from '@/components/buy/BuyArt.vue'
+import { ArrowLeft, Bookmark, Send } from '@lucide/vue'
+import { buyLabel, canNegotiate, remaining, chatWarning } from '@/components/buy/presentation'
+import BuyRequestSummary from '@/components/buy/BuyRequestSummary.vue'
+import BuySessionRecovery from '@/components/buy/BuySessionRecovery.vue'
 import BuyQuote from '@/components/buy/BuyQuote.vue'
 import '@/components/buy/buy.css'
 import { normalizeResourceId } from '@/utils/resourceId'
@@ -206,6 +182,7 @@ import { useUserStore } from '@/stores/user'
 import { useNotificationSummaryStore } from '@/stores/notificationSummary'
 import {
   closeBuySessionRequest,
+  reopenBuySessionRequest,
   createBuySessionPaymentRequest,
   createBuySessionRequest,
   fetchBuyRequestDetailRequest,
@@ -231,6 +208,16 @@ const requestData = ref(null)
 const viewerRole = ref('guest')
 const sessions = ref([])
 const activeSessionId = ref(0)
+const room = ref(null)
+const now = ref(Date.now())
+let clock = null
+
+async function jumpToChat() {
+  await nextTick()
+  room.value?.focus({ preventScroll: true })
+  room.value?.scrollIntoView?.({ block: 'start' })
+}
+
 const choices = ref(null)
 // 从订单或深链接进入时，横向列表也要让当前服务方可见，不改变页面纵向位置。
 watch([choices, activeSessionId], () => {
@@ -290,6 +277,10 @@ const visibleMessages = computed(() => {
     : messages.value
 })
 
+const lastRecovery = computed(() => visibleMessages.value.findLastIndex(m => m.messageType === 'recovery_accepted'))
+watch(() => activeSession.value?.canSendMessage, (enabled) => {
+  if (!enabled) messageInput.value = ''
+})
 const compare = ref(false)
 const comparable = computed(() =>
   sessions.value.filter((s) => s.offer && canNegotiate(requestData.value, s))
@@ -417,15 +408,22 @@ async function applyDetailState(data = {}, version) {
   let preferredSessionId = getPreferredSessionId()
   if (sessions.value.length > 0) {
     if (
-      typeof preferredSessionId === 'number' &&
       preferredSessionId &&
       isLoggedIn.value &&
       !sessions.value.some((item) => item.id === preferredSessionId)
     ) {
       const result = await fetchBuySessionDetailRequest(preferredSessionId, undefined, requestData.value.id)
       if (version !== detailVersion) return
-      if (result.success && sessions.value.some((item) => item.id === result.data?.session.id)) {
-        preferredSessionId = result.data.session.id
+      const requested = result.data?.session
+      if (result.success && requested && String(result.data.request?.id) === String(requestData.value.id)) {
+        if (sessions.value.some(item => item.id === requested.id)) {
+          preferredSessionId = requested.id
+        } else if (viewerRole.value === 'provider' && requested.role === 'provider' &&
+          ['closed', 'cancelled'].includes(requested.status)) {
+          // The listing only includes the provider's newest thread. Older links stay read-only.
+          sessions.value.push(requested)
+          preferredSessionId = requested.id
+        }
       }
     }
     const exists = sessions.value.some((item) => item.id === activeSessionId.value)
@@ -666,6 +664,8 @@ async function startSession() {
     const result = await createBuySessionRequest(requestId.value)
     if (!result.success) {
       toast.error(result.error || '发起洽谈失败')
+      await loadDetail(false)
+      if (activeSessionId.value) await loadMessages(true)
       return
     }
     toast.success('已进入洽谈会话')
@@ -673,6 +673,7 @@ async function startSession() {
     if (sessions.value.length > 0) {
       activeSessionId.value = result.data?.session?.id || sessions.value[0].id
       await loadMessages(true)
+      await jumpToChat()
     }
   } catch (error) {
     toast.error(error.message || '发起洽谈失败')
@@ -774,7 +775,10 @@ async function closeSession() {
   if (actionLoading.value) return
   if (!activeSessionId.value) return
   const target = activeSessionId.value
-  const confirmed = await dialog.confirm('确定关闭当前会话吗？', { title: '关闭会话' })
+  const confirmed = await dialog.confirm(
+    '聊天记录会保留，当前报价会失效。符合条件时，恢复洽谈需要双方同意。',
+    { title: '结束这次洽谈', confirmText: '结束洽谈' }
+  )
   if (!confirmed || target !== activeSessionId.value) return
 
   actionLoading.value = true
@@ -794,6 +798,45 @@ async function closeSession() {
   }
 }
 
+async function recoverSession(action) {
+  const id = activeSessionId.value
+  const target = requestId.value
+  const recovery = activeSession.value?.recovery
+  if (actionLoading.value || !recovery?.version) return
+  const decision = {
+    request: ['申请恢复洽谈', '对方同意后才能继续沟通。申请最长有效 48 小时，被拒绝或过期后，本轮不能再次申请。', '已发送恢复申请'],
+    accept: ['同意恢复', '恢复后双方可继续发送消息。历史报价已失效，需由服务方重新报价。', '已恢复洽谈'],
+    decline: ['拒绝申请', '洽谈将保持关闭，对方本轮不能再次申请。', '已拒绝恢复申请']
+  }[action]
+  actionLoading.value = true
+  try {
+    if (!(await dialog.confirm(decision[1], { title: decision[0], confirmText: decision[0] }))) return
+    if (id !== activeSessionId.value || target !== requestId.value) return
+    if (activeSession.value?.recovery?.version !== recovery.version ||
+        (recovery.until && recovery.until <= Date.now())) {
+      toast.error('申请状态已变化，请重新查看')
+    } else {
+      const result = await reopenBuySessionRequest(id, action, recovery.version)
+      if (target !== requestId.value || id !== activeSessionId.value) return
+      if (result.success) toast.success(decision[2])
+      else toast.error(result.error || '处理恢复申请失败，请重新查看')
+    }
+    await loadDetail(false)
+    if (id === activeSessionId.value) await loadMessages(false)
+  } finally {
+    actionLoading.value = false
+  }
+}
+
+function tick() {
+  const previous = now.value
+  now.value = Date.now()
+  if (sessions.value.some(s => s.recovery?.until > previous && s.recovery.until <= now.value)) {
+    if (viewerRole.value === 'requester') void loadDetail(false)
+    else void loadMessages(false)
+  }
+}
+
 function handleVisibilityChange() {
   if (document.visibilityState === 'visible') {
     if (viewerRole.value === 'requester') void loadDetail(false)
@@ -802,6 +845,7 @@ function handleVisibilityChange() {
 }
 
 onMounted(async () => {
+  clock = setInterval(tick, 10000)
   unsubscribeRealtime = notificationSummaryStore.subscribeEvents(handleRealtimeNotification)
   await loadDetail(true)
   if (activeSessionId.value) {
@@ -812,6 +856,7 @@ onMounted(async () => {
 })
 
 onUnmounted(() => {
+  clearInterval(clock)
   ++detailVersion
   ++messageFetchVersion
   if (chatFallbackTimer) clearInterval(chatFallbackTimer)
@@ -846,71 +891,29 @@ watch(
     const preferredSessionId = getPreferredSessionId()
     if (!preferredSessionId) return
     if (preferredSessionId === activeSessionId.value) return
-    if (!sessions.value.some((item) => item.id === preferredSessionId)) return
+    if (!sessions.value.some((item) => item.id === preferredSessionId)) {
+      if (!sessions.value.length || loading.value) return
+      await loadDetail(false)
+      await loadMessages(true)
+      return
+    }
     await selectSession(preferredSessionId)
   }
 )
 </script>
 <style scoped>
-.request-name {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  min-width: 0;
-  flex: 1 1 56%;
-}
-.request-name > :first-child {
-  flex: none;
-}
-.request-head .b-row {
-  margin-left: auto;
-}
-.summary {
-  padding: 8px 18px;
-}
-.summary summary {
-  cursor: pointer;
-  min-height: 44px;
-  line-height: 2;
-  padding-block: 8px;
-  color: var(--muted);
-}
-.summary summary::marker {
-  color: var(--accent);
-}
-.summary summary span {
-  margin-inline: 5px;
-}
-.expand,
-.collapse {
-  white-space: nowrap;
-  color: var(--accent);
-  font-weight: 600;
-}
-.summary:not([open]) .collapse,
-.summary[open] .expand {
-  display: none;
-}
-.summary h3 {
-  color: var(--accent);
-}
-.summary .b-cols > * {
-  min-width: 0;
-}
-.summary .b-text {
-  margin-block: 6px 14px;
-}
-.summary .b-cols {
-  margin: 18px 0;
-}
 .room {
+  isolation: isolate;
+  scroll-margin-top: 88px;
   display: grid;
-  grid-template-columns: 278px minmax(0, 1fr);
-  align-items: start;
-  gap: 16px;
-}
-.room.single {
   grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.bookmark { order: -1; }
+.past {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
 }
 .room .roster,
 .room .thread {
@@ -923,10 +926,23 @@ watch(
 .compare {
   padding: 12px 20px;
 }
+.choices {
+  scroll-snap-type: x proximity;
+  display: flex;
+  overflow-x: auto;
+}
+.choices strong {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .choices button {
-  display: grid;
-  width: 100%;
-  grid-template-columns: minmax(0, 1fr) auto;
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 186px;
+  min-width: 0;
+  scroll-snap-align: start;
   overflow-wrap: anywhere;
   text-align: left;
   padding: 16px;
@@ -940,7 +956,7 @@ watch(
 }
 .choices button[aria-pressed='true'] {
   background: var(--tint);
-  box-shadow: inset 4px 0 var(--buy-primary);
+  box-shadow: inset 0 -3px var(--buy-primary);
   color: var(--accent);
 }
 .choices small {
@@ -1005,8 +1021,9 @@ watch(
   gap: 8px;
 }
 .roster > .b-row,
+.thread footer,
 .thread header {
-  background: linear-gradient(100deg, var(--tint), var(--paper));
+  background: var(--paper);
 }
 .counterparty {
   overflow: hidden;
@@ -1034,10 +1051,9 @@ watch(
   font-weight: 600;
   color: var(--accent);
 }
-.choices small {
-  grid-column: 1/-1;
-}
-.compare {
+.roster .compare {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
   border-top: 1px solid var(--line);
   font-size: 13px;
 }
@@ -1062,76 +1078,12 @@ watch(
   outline-offset: -3px;
 }
 @media (max-width: 767px) {
-  .summary .b-cols {
-    margin: 8px 0;
-  }
-  .summary .b-stack {
-    gap: 6px;
-  }
-  .summary .b-text {
-    margin: 0 0 6px;
-  }
-  .summary aside.b-stack {
-    flex-flow: row wrap;
-    gap: 10px;
-  }
-  .summary aside p {
-    flex-basis: 100%;
-  }
-  .summary aside .b-btn {
-    flex: 1 0 auto;
-  }
-}
-@media (max-width: 1023px) {
-  .room {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
-  }
-  .summary {
-    padding: 6px 12px;
-  }
-  .summary summary {
-    font-size: 13px;
-  }
-  .summary summary span {
-    margin-inline: 2px;
-  }
-  .request-head .b-row {
-    margin-left: 0;
-  }
-  .request-name {
-    flex-basis: 100%;
-  }
-  .request-name > :first-child {
-    width: 36px;
-    height: 36px;
-  }
-  .choices {
-    scroll-snap-type: x proximity;
-    display: flex;
-    overflow: auto;
-  }
+  .room { gap: 8px; }
+  .bookmark span, .choices small { display: none; }
   .choices button {
-    width: auto;
-    flex: 1 0 145px;
-    min-width: 0;
-    scroll-snap-align: start;
-    display: flex;
-    flex-direction: column;
+    flex-basis: 145px;
     padding: 10px 14px;
-    font-size: 12px;
-  }
-  .choices button[aria-pressed='true'] {
-    box-shadow: inset 0 -3px var(--buy-primary);
-  }
-  .choices strong {
-    max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .choices small {
-    display: none;
+    font-size: 13px;
   }
   .thread header,
   .thread footer,

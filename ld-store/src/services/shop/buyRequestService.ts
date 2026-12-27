@@ -150,6 +150,19 @@ export async function closeBuySessionRequest(sessionId: string | number) {
   ), '关闭会话失败，请稍后重试')
 }
 
+export async function reopenBuySessionRequest(
+  sessionId: string | number,
+  action: 'request' | 'accept' | 'decline',
+  version: string
+) {
+  return withServiceFailure(async () => validateServiceResult(
+    await api.post(`/api/shop/buy-sessions/${sessionId}/reopen`, { action, version }, { auth: 'required' }),
+    BuySessionMutationResponseSchema,
+    '/api/shop/buy-sessions/:id/reopen',
+    'BuySessionMutationResponse'
+  ), '处理恢复申请失败，请稍后重试')
+}
+
 export async function submitBuyOffer(id: string, payload: Record<string, JsonValue>) {
   return withServiceFailure(async () => validateServiceResult(
     await api.post(`/api/shop/buy-sessions/${encodeURIComponent(id)}/offers`, payload, { auth: 'required' }),

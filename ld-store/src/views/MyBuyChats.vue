@@ -230,7 +230,7 @@
               <div class="top-right">
                 <span v-if="Number(item.unreadCount || 0) > 0" class="new-msg-pill">新消息</span>
                 <span class="role-badge">{{ roleText(item.role) }}</span>
-                <span class="status-badge" :class="`status-${item.status}`">{{ sessionStatusText(item.status) }}</span>
+                <span class="status-badge" :class="`status-${item.status}`">{{ item.recovery ? buyLabel(item) : sessionStatusText(item.status) }}</span>
                 <span v-if="isDealCompleted(item)" class="deal-badge">已成交</span>
               </div>
             </div>
@@ -271,6 +271,7 @@
 </template>
 
 <script setup>
+import { buyLabel } from '@/components/buy/presentation'
 import { normalizeResourceId } from '@/utils/resourceId'
 import { onMounted, onUnmounted, reactive, ref, computed } from 'vue'
 import { storeToRefs } from 'pinia'

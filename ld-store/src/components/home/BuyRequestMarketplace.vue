@@ -129,6 +129,7 @@
     </BuyEmpty>
     <div v-else class="cards" :aria-busy="loading">
       <article v-for="item in items" :key="item.id" class="market-item buy-card">
+        <CardTilt />
         <router-link
           :to="`/buy-request/${item.id}`"
           class="buy-card-link"
@@ -199,6 +200,7 @@ import { formatRelativeTime } from '@/utils/format'
 import { fetchMarketplaceBuyRequests } from '@/services/homeMarketplaceService'
 import BuyArt from '@/components/buy/BuyArt.vue'
 import BuySkeletonStamp from './BuySkeletonStamp.vue'
+import CardTilt from '@/components/common/CardTilt.vue'
 import LoadMore from '@/components/common/LoadMore.vue'
 import CatalogLoadingCards from './CatalogLoadingCards.vue'
 import CategoryFilter from '@/components/product/CategoryFilter.vue'
@@ -573,11 +575,7 @@ onUnmounted(stop)
   background: var(--paper);
   border: 1px solid var(--line);
   border-radius: 16px;
-  transition: transform 0.16s ease;
-}
-.market-item:hover {
-  transform: translateY(-2px);
-  border-color: var(--buy-edge);
+  isolation: isolate;
 }
 .buy-card-link,
 .buy-placeholder {
@@ -885,9 +883,6 @@ footer svg:last-child {
     border: none;
     border-radius: 0;
   }
-  .market-item:hover {
-    transform: none;
-  }
   .buy-card-link:focus-visible {
     outline-offset: -2px;
   }
@@ -975,11 +970,5 @@ footer svg:last-child {
   .market-item .b-price {
     font-size: 14px;
   }
-}
-@media (prefers-reduced-motion: reduce) {
-  .market-item {
-    transition: none;
-  }
-  .market-item:hover { transform: none; }
 }
 </style>

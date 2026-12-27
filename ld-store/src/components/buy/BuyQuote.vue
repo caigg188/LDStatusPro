@@ -187,7 +187,6 @@ async function submit() {
 .b-panel.quote {
   width: min(100%, 510px);
   border-color: var(--buy-edge);
-  background: linear-gradient(155deg, var(--tint), var(--paper) 38%);
   padding: 18px;
   gap: 10px;
 }
