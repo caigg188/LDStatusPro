@@ -1,11 +1,17 @@
 <template>
   <div class="duo-page" :aria-busy="loading || busy">
     <header class="duo-heading">
-      <div>
+      <div v-if="options?.support">
+        <p class="duo-eyebrow">自动参与 · 无需支付</p>
+        <h2>免费曝光扶持<span>DUO+</span></h2>
+        <p class="duo-description">系统为曝光不足的物品寻找合适的访客。已购置顶照常展示，退出扶持不影响正常推荐。</p>
+      </div>
+      <div v-else-if="options?.settings.purchaseEnabled">
         <p class="duo-eyebrow">按有效曝光交付</p>
         <h2>让物品，多一些被看见的机会<span>DUO+</span></h2>
         <p class="duo-description">在「全部」与所属分类的默认推荐中推广，随时查看每一份曝光的交付进度。</p>
       </div>
+      <div v-else><h2>曝光推广<span>DUO+</span></h2></div>
       <SellerButton :disabled="loading || busy" @click="load()"
         ><RefreshCw :size="16" aria-hidden="true" />{{ loading ? '更新中…' : '刷新进度' }}</SellerButton
       >
@@ -19,16 +25,17 @@
       <CircleCheck :size="18" aria-hidden="true" /><span>{{ notice }}</span>
     </p>
 
-    <div v-if="options && !options.settings.purchaseEnabled" class="duo-availability">
+    <SellerFreeSupport v-if="options?.support" :support="options.support" :disabled="busy || loading" @toggle="toggleSupport" />
+    <div v-else-if="options && !options.settings.purchaseEnabled" class="duo-availability">
       <span class="duo-icon-tile"><Eye :size="22" aria-hidden="true" /></span>
       <div>
         <strong>DUO+ 暂未开放购买</strong>
-        <p>套餐将结合可交付容量开放。已有推广的进度与剩余额度，仍可在下方查看。</p>
+        <p>已购置顶照常展示。已有推广的进度和剩余额度仍可查看。</p>
       </div>
       <SellerStatusBadge label="暂未开售" />
     </div>
 
-    <form class="duo-purchase" aria-labelledby="duo-buy-title" @submit.prevent="purchase">
+    <form v-if="options?.settings.purchaseEnabled && !options.support" class="duo-purchase" aria-labelledby="duo-buy-title" @submit.prevent="purchase">
       <div class="duo-setup">
         <header class="duo-section-heading">
           <div>
@@ -136,24 +143,25 @@
           {{ reason || '付款确认后开始排期，实际额度以订单记录为准。' }}
         </p>
       </aside>
-      <details ref="rules" class="duo-rules">
-        <summary>
-          <span><CircleHelp :size="17" aria-hidden="true" />曝光与交付规则</span
-          ><ChevronDown :size="17" aria-hidden="true" />
-        </summary>
-        <ul>
-          <li>已登录用户前台看见卡片至少 50%，持续 1 秒，才计有效曝光。</li>
-          <li>同账号同物品两次计量至少间隔 6 小时，每北京时间自然日最多 3 次；首页与分类合并，卖家自览不计。</li>
-          <li>
-            仅推广展示消耗额度，自然曝光不扣量。不保证点击、成交或固定名次；预计周期内未完成将免费延长，剩余额度不失效。
-          </li>
-          <li>缺货、下架或禁售会暂停投放。永久无法投放时，可联系站长审核转移至本人的合格物品。</li>
-          <li>不支持退款；同一物品不能同时开通置顶与未完成 DUO+。</li>
-        </ul>
-      </details>
     </form>
 
-    <section class="duo-progress-section" aria-labelledby="duo-progress-title">
+    <details v-if="options && (!options.support || records.campaigns.length)" ref="rules" class="duo-rules">
+      <summary>
+        <span><CircleHelp :size="17" aria-hidden="true" />{{ options.settings.purchaseEnabled ? '曝光与交付规则' : '阅读曝光与交付规则' }}</span
+        ><ChevronDown :size="17" aria-hidden="true" />
+      </summary>
+      <ul>
+        <li>已登录用户前台看见卡片至少 50%，持续 1 秒，才计有效曝光。</li>
+        <li>同账号同物品两次计量至少间隔 6 小时，每北京时间自然日最多 3 次；首页与分类合并，卖家自览不计。</li>
+        <li>
+          仅推广展示消耗额度，自然曝光不扣量。不保证点击、成交或固定名次；预计周期内未完成将免费延长，剩余额度不失效。
+        </li>
+        <li>缺货、下架或禁售会暂停投放。永久无法投放时，可联系站长审核转移至本人的合格物品。</li>
+        <li>不支持退款；同一物品不能同时开通置顶与未完成 DUO+。</li>
+      </ul>
+    </details>
+
+    <section v-if="records.campaigns.length" class="duo-progress-section" aria-labelledby="duo-progress-title">
       <header class="duo-section-heading">
         <div>
           <h2 id="duo-progress-title">曝光进度</h2>
@@ -168,14 +176,6 @@
         <span class="duo-count">本页 {{ records.campaigns.length }} 项</span>
       </header>
       <p v-if="options?.settings.deliveryEnabled === false && records.campaigns.some(c => c.state !== 'completed')" class="duo-delivery-paused" role="status"><Clock3 :size="17" aria-hidden="true" />平台暂未投放，已购剩余额度保留。活动恢复后仍需等待平台开放投放。</p>
-      <div v-if="!loading && !records.campaigns.length" class="duo-empty">
-        <span class="duo-empty-icon"><Eye :size="28" aria-hidden="true" /></span>
-        <h3>{{ page > 1 ? '本页没有推广活动' : '推广进度，从这里开始' }}</h3>
-        <p>{{ page > 1 ? '可返回上一页查看已有活动。' : '开通后，已交付曝光、剩余额度和每日明细都会展示在这里。' }}</p>
-        <router-link to="/seller/services"
-          >也可以了解甄选与优选服务<ArrowUpRight :size="15" aria-hidden="true"
-        /></router-link>
-      </div>
       <div class="duo-campaigns">
         <article v-for="c in records.campaigns" :key="c.id" class="duo-campaign">
           <header class="duo-campaign-heading">
@@ -256,7 +256,7 @@
         <ReceiptText :size="21" aria-hidden="true" />
       </header>
       <p v-if="!loading && !records.orders.length" class="duo-orders-empty">
-        {{ page > 1 ? '本页暂无购买记录。' : '暂无购买记录，创建的订单会保存在这里。' }}
+        {{ page > 1 ? '本页暂无购买记录。' : options?.support ? '暂无购买记录。免费扶持无需下单。' : '暂无购买记录。' }}
       </p>
       <article v-for="o in records.orders" :key="o.orderNo" class="duo-order">
         <div class="duo-order-copy">
@@ -329,6 +329,7 @@ import {
   RefreshCw,
   ShieldCheck
 } from '@lucide/vue'
+import SellerFreeSupport from '@/components/seller/SellerFreeSupport.vue'
 import SellerButton from '@/components/seller/SellerButton.vue'
 import SellerStatusBadge from '@/components/seller/SellerStatusBadge.vue'
 import { useDuoPlus } from '@/composables/useDuoPlus'
@@ -348,6 +349,7 @@ const {
   reason,
   page,
   load,
+  toggleSupport,
   purchase,
   orderAction,
   campaignAction,
@@ -383,6 +385,7 @@ function safePaymentUrl(v) {
 </script>
 <style scoped>
 .duo-page {
+  grid-template-columns: minmax(0, 1fr);
   --seller-muted: color-mix(in srgb, var(--text-paper-secondary) 85%, var(--text-paper-primary));
   --seller-jade-strong: color-mix(in srgb, var(--action-paper-accent-strong) 85%, var(--text-paper-primary));
   --seller-warning: color-mix(in srgb, var(--status-paper-warning) 75%, var(--text-paper-primary));
