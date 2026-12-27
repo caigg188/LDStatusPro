@@ -72,9 +72,13 @@
       <button v-if="catalog.categoriesError" type="button" class="shuffle" @click="catalog.fetchCategories(true)">
         重试加载分类
       </button>
-      <span class="b-muted"
-        >可接单 <b>{{ pagination.total }}</b> 条</span
-      >
+      <div v-if="initialLoading" class="summary-placeholder" aria-hidden="true">
+        <span class="list-placeholder"></span>
+        <div class="list-placeholder"></div>
+      </div>
+      <span v-else-if="items.length || !error" class="b-muted">
+        可接单 <b>{{ pagination.total }}</b> 条
+      </span>
       <button
         v-if="pagination.total > 1"
         type="button"
@@ -85,10 +89,28 @@
         <Shuffle :size="14" />换一批
       </button>
     </div>
-    <div v-if="error" role="alert" class="b-empty">
+    <div v-if="initialLoading" role="status" aria-label="正在加载求购">
+      <div class="cards skeleton-shine" aria-hidden="true">
+        <div v-for="n in 8" :key="n" class="market-item buy-placeholder">
+          <span class="stamp list-placeholder"></span>
+          <div class="meta">
+            <span class="list-placeholder"></span>
+            <span class="list-placeholder"></span>
+          </div>
+          <span class="placeholder-title list-placeholder"></span>
+          <div class="placeholder-details">
+            <span class="list-placeholder"></span>
+            <span class="list-placeholder"></span>
+          </div>
+          <span class="placeholder-price list-placeholder"></span>
+          <span class="quotes list-placeholder"></span>
+          <footer><span class="list-placeholder"></span></footer>
+        </div>
+      </div>
+    </div>
+    <div v-else-if="!items.length && error" role="alert" class="b-empty">
       {{ error }} <button class="b-btn" @click="loadRequests()">重试</button>
     </div>
-    <div v-else-if="!items.length && loading" class="b-empty" role="status">正在加载求购…</div>
     <BuyEmpty
       v-else-if="!items.length"
       :filtered="filtered"
@@ -142,23 +164,17 @@
         </button>
       </article>
     </div>
-    <div class="b-pager" v-if="pagination.totalPages > 1">
-      <button
-        class="b-btn"
-        :disabled="loading || pagination.page <= 1"
-        @click="loadRequests(pagination.page - 1)"
-      >
-        上一页
-      </button>
-      {{ pagination.page }} / {{ pagination.totalPages }}
-      <button
-        class="b-btn"
-        :disabled="loading || pagination.page >= pagination.totalPages"
-        @click="loadRequests(pagination.page + 1)"
-      >
-        下一页
-      </button>
-    </div>
+    <LoadMore
+      v-if="items.length"
+      class="catalog-pagination"
+      :has-more="pagination.hasMore"
+      :loading="loading"
+      :error="error"
+      automatic
+      @load="loadMore"
+    >
+      <template #loading><CatalogLoadingCards label="正在加载求购" /></template>
+    </LoadMore>
   </section>
 </template>
 <script setup>
@@ -179,6 +195,8 @@ import {
 import { formatRelativeTime } from '@/utils/format'
 import { fetchMarketplaceBuyRequests } from '@/services/homeMarketplaceService'
 import BuyArt from '@/components/buy/BuyArt.vue'
+import LoadMore from '@/components/common/LoadMore.vue'
+import CatalogLoadingCards from './CatalogLoadingCards.vue'
 import CategoryFilter from '@/components/product/CategoryFilter.vue'
 import { marketCategoriesFor } from '@/utils/catalogFilters'
 import { useCatalogStore } from '@/stores/catalog'
@@ -190,16 +208,17 @@ const catalog = useCatalogStore()
 const user = useUserStore()
 const categories = computed(() => marketCategoriesFor(catalog.categories))
 const items = ref([]),
-  pagination = ref({ page: 1, total: 0, totalPages: 0 }),
+  pagination = ref({ page: 0, total: 0, hasMore: false }),
   keyword = ref(''),
   category = ref(''),
   sort = ref('latest')
 const selectedCategory = computed(() => categories.value.find(item => item.id === category.value))
-const loading = ref(false),
+const loading = ref(true),
   error = ref(''),
   quick = ref([]),
   saved = ref([]),
   now = ref(Date.now())
+const initialLoading = computed(() => loading.value && !items.value.length)
 const shortcuts = [
   ['soon', '即将截止', Timer],
   ['empty', '暂无报价', MessageCircle],
@@ -254,7 +273,7 @@ let sortSeed = crypto.randomUUID()
 function refreshBatch() {
   sortSeed = crypto.randomUUID()
   sort.value = 'batch'
-  loadRequests(1)
+  loadRequests()
 }
 let controller,
   timer,
@@ -264,7 +283,7 @@ function typeSearch(event) {
   if (event.isComposing) return
   clearTimeout(searchTimer)
   controller?.abort()
-  last = 0
+  clearResults()
   loading.value = true
   searchTimer = setTimeout(() => loadRequests(), 250)
 }
@@ -273,9 +292,20 @@ function chooseCategory(id) {
   category.value = id
   loadRequests()
 }
+function clearResults() {
+  items.value = []
+  pagination.value = { page: 0, total: 0, hasMore: false }
+  error.value = ''
+  last = 0
+}
+function loadMore() {
+  if (!active || loading.value || !pagination.value.hasMore) return
+  loadRequests(pagination.value.page + 1)
+}
 async function loadRequests(page = 1) {
   clearTimeout(searchTimer)
   controller?.abort()
+  if (page === 1) clearResults()
   const current = (controller = new AbortController())
   loading.value = true
   error.value = ''
@@ -293,11 +323,19 @@ async function loadRequests(page = 1) {
     })
     if (current.signal.aborted) return
     if (!result.success) throw new Error(result.error || '暂时无法加载求购')
-    items.value = result.data.requests
-    pagination.value = { ...result.data.pagination, page }
+    const { requests, pagination: next } = result.data
+    // New listings can shift the boundary between two offset-based pages.
+    const byId = new Map(items.value.map(item => [String(item.id), item]))
+    for (const item of requests) byId.set(String(item.id), item)
+    items.value = [...byId.values()]
+    pagination.value = {
+      page,
+      total: next.total,
+      hasMore: requests.length > 0 && page < next.totalPages && next.hasMore !== false
+    }
     last = Date.now()
   } catch (e) {
-    if (!current.signal.aborted) error.value = e.message
+    if (!current.signal.aborted) error.value = e.message || '暂时无法加载求购'
   } finally {
     if (controller === current && !current.signal.aborted) loading.value = false
   }
@@ -305,9 +343,7 @@ async function loadRequests(page = 1) {
 watch([() => user.sessionKey, () => user.trustLevel], () => {
   stop()
   category.value = ''
-  items.value = []
-  pagination.value = { page: 1, total: 0, totalPages: 0 }
-  last = 0
+  clearResults()
   if (active) start()
 })
 watch(categories, (_, previous) => {
@@ -324,13 +360,12 @@ function start() {
   active = true
   syncBookmarks()
   catalog.fetchCategories()
-  if (!loading.value && Date.now() - last > 30000) loadRequests(pagination.value.page)
+  if (!last || Date.now() - last > 30000) loadRequests()
   timer ??= setInterval(() => {
     now.value = Date.now()
   }, 60000)
 }
 function stop() {
-  if (loading.value) last = 0
   clearTimeout(searchTimer)
   controller?.abort()
   loading.value = false
@@ -465,6 +500,13 @@ onUnmounted(stop)
   min-width: 0;
   flex: 1;
 }
+.summary-placeholder {
+  display: flex;
+  gap: 12px;
+}
+.summary-placeholder .list-placeholder {
+  width: 74px;
+}
 .categories .shuffle:focus-visible,
 .save:focus-visible {
   outline-offset: -3px;
@@ -501,16 +543,19 @@ onUnmounted(stop)
   transform: translateY(-2px);
   border-color: var(--buy-edge);
 }
-.buy-card-link {
+.buy-card-link,
+.buy-placeholder {
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr) auto;
   align-items: center;
   gap: 0 10px;
+  padding: 20px;
+  grid-template-rows: 44px auto 1fr auto auto;
+}
+.buy-card-link {
   text-decoration: none;
   color: inherit;
   height: 100%;
-  padding: 20px;
-  grid-template-rows: 44px auto 1fr auto auto;
   border-radius: inherit;
 }
 .buy-card-link:focus-visible {
@@ -591,6 +636,47 @@ footer svg:last-child {
 .save[aria-pressed='true'] svg {
   fill: currentColor;
 }
+.buy-placeholder {
+  pointer-events: none;
+}
+.buy-placeholder .stamp {
+  border-radius: 12px;
+}
+.buy-placeholder .meta,
+.placeholder-details {
+  gap: 9px;
+}
+.buy-placeholder .meta span:first-child {
+  width: 56%;
+}
+.buy-placeholder .meta span:last-child,
+.placeholder-details span:last-child {
+  width: 76%;
+}
+.placeholder-title {
+  grid-column: 1/-1;
+  width: 88%;
+  height: 16px;
+  margin: 21px 0 10px;
+}
+.placeholder-details {
+  grid-column: 1/-1;
+  display: grid;
+  margin: 6px 0 30px;
+}
+.placeholder-price {
+  grid-column: 1/3;
+  width: min(96px, 85%);
+  height: 18px;
+  margin-block: 5px;
+}
+.buy-placeholder .quotes {
+  width: 56px;
+}
+.buy-placeholder footer span {
+  width: 46%;
+  margin-block: 4px;
+}
 @media (max-width: 1023px) {
   .illustration {
     width: 25%;
@@ -612,7 +698,14 @@ footer svg:last-child {
   .tools .b-btn {
     padding-inline: 9px;
   }
-  .buy-card-link {
+  .buy-placeholder:nth-child(n + 7) {
+    display: none;
+  }
+  .placeholder-price {
+    margin-block: 3px;
+  }
+  .buy-card-link,
+  .buy-placeholder {
     padding: 16px;
   }
   .market-item .b-price {
@@ -651,6 +744,7 @@ footer svg:last-child {
   .market-hero p,
   .mine svg,
   .meta,
+  .placeholder-details,
   .market-item p,
   footer,
   .categories span {
@@ -685,6 +779,12 @@ footer svg:last-child {
   .categories .shuffle {
     padding: 0 4px;
   }
+  .summary-placeholder {
+    padding-inline: 8px;
+  }
+  .summary-placeholder .list-placeholder {
+    width: 50px;
+  }
   .cards {
     display: block;
     border-radius: 14px;
@@ -704,7 +804,8 @@ footer svg:last-child {
   .buy-card-link:focus-visible {
     outline-offset: -2px;
   }
-  .buy-card-link {
+  .buy-card-link,
+  .buy-placeholder {
     grid-template-columns: 36px minmax(0, 1fr) auto;
     gap: 4px 8px;
     padding: 14px 12px;
@@ -730,6 +831,21 @@ footer svg:last-child {
     margin: 0;
     font-size: 14px;
     line-height: 1.45;
+  }
+  .placeholder-title {
+    grid-column: 2;
+    height: 14px;
+    margin: 0;
+  }
+  .placeholder-price {
+    grid-column: 3;
+    grid-row: 2;
+    width: 62px;
+    height: 15px;
+    margin: 0;
+  }
+  .buy-placeholder .quotes {
+    width: 72%;
   }
   .quotes {
     grid-column: 2;

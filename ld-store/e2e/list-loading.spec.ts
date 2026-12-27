@@ -164,18 +164,26 @@ test('request marketplace keeps one batch seed across pages and rotates explicit
     reads.push(params)
     const current = Number(params.get('page'))
     return route.fulfill({ json: { success: true, data: {
-      requests: [{ id: resourceId(current), title: `求购批次 ${current}`, status: 'open', budgetPrice: 1, details: '隔离批次' }],
+      requests: Array.from({ length: 20 }, (_, i) => ({
+        id: resourceId((current - 1) * 20 + i + 1),
+        title: `求购批次 ${current} 第 ${i + 1} 条`,
+        status: 'open', budgetPrice: 1, details: '隔离批次',
+      })),
       pagination: pagination(current),
     } } })
   })
   await page.goto('/?section=buy')
-  await expect(page.locator('.buy-card')).toHaveCount(1)
-  await page.getByRole('button', { name: '下一页', exact: true }).click()
-  await expect(page.locator('.buy-card-title')).toHaveText('求购批次 2')
+  await expect(page.locator('.buy-card')).toHaveCount(20)
+  await page.locator('.load-more').scrollIntoViewIfNeeded()
+  await expect(page.locator('.buy-card')).toHaveCount(40)
+  await expect(page.locator('.buy-card-title').first()).toHaveText('求购批次 1 第 1 条')
+  await expect(page.locator('.buy-card-title').last()).toHaveText('求购批次 2 第 20 条')
+  await expect(page.locator('.loaded-all')).toHaveText('已加载全部')
   expect(reads[1].get('sortSeed')).toBe(reads[0].get('sortSeed'))
   expect(reads[0].get('sortSeed')).toBeTruthy()
   await page.getByRole('button', { name: '换一批', exact: true }).click()
-  await expect(page.locator('.buy-card-title')).toHaveText('求购批次 1')
+  await expect(page.locator('.buy-card')).toHaveCount(20)
+  expect(reads.map(query => query.get('page'))).toEqual(['1', '2', '1'])
   expect(reads[2].get('sortSeed')).not.toBe(reads[0].get('sortSeed'))
 })
 
