@@ -30,3 +30,21 @@ it('shows observed support, toggles by public product ID and preserves history w
     expect(api.post).toHaveBeenCalledTimes(2)
   } finally { wrapper.unmount() }
 })
+
+it('keeps the closed storefront rules readable without offering an order or claiming support is live', async () => {
+  api.post.mockClear()
+  api.get.mockImplementation(async url => ({ success: true, data: url.endsWith('/options')
+    ? { settings: { purchaseEnabled: false, deliveryEnabled: false }, products: [], packages: [] }
+    : { orders: [], campaigns: [] } }))
+  const wrapper = mount(SellerDuoPlus, { global: { stubs: { RouterLink: true } } })
+  try {
+    await flushPromises()
+    expect(wrapper.text()).toContain('DUO+ 暂未开放购买')
+    expect(wrapper.get('details.duo-rules summary').text()).toBe('阅读曝光与交付规则')
+    expect(wrapper.get('details.duo-rules').text()).toContain('持续 1 秒')
+    expect(wrapper.text()).not.toContain('免费扶持')
+    expect(wrapper.find('form, .duo-accept, .support-toggle').exists()).toBe(false)
+    expect(wrapper.text()).toContain('购买记录')
+    expect(api.post).not.toHaveBeenCalled()
+  } finally { wrapper.unmount() }
+})

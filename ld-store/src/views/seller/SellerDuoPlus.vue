@@ -30,7 +30,7 @@
       <span class="duo-icon-tile"><Eye :size="22" aria-hidden="true" /></span>
       <div>
         <strong>DUO+ 暂未开放购买</strong>
-        <p>套餐将结合可交付容量开放。已有推广的进度与剩余额度，仍可在下方查看。</p>
+        <p>已购置顶照常展示。已有推广的进度和剩余额度仍可查看。</p>
       </div>
       <SellerStatusBadge label="暂未开售" />
     </div>
@@ -143,22 +143,23 @@
           {{ reason || '付款确认后开始排期，实际额度以订单记录为准。' }}
         </p>
       </aside>
-      <details ref="rules" class="duo-rules">
-        <summary>
-          <span><CircleHelp :size="17" aria-hidden="true" />曝光与交付规则</span
-          ><ChevronDown :size="17" aria-hidden="true" />
-        </summary>
-        <ul>
-          <li>已登录用户前台看见卡片至少 50%，持续 1 秒，才计有效曝光。</li>
-          <li>同账号同物品两次计量至少间隔 6 小时，每北京时间自然日最多 3 次；首页与分类合并，卖家自览不计。</li>
-          <li>
-            仅推广展示消耗额度，自然曝光不扣量。不保证点击、成交或固定名次；预计周期内未完成将免费延长，剩余额度不失效。
-          </li>
-          <li>缺货、下架或禁售会暂停投放。永久无法投放时，可联系站长审核转移至本人的合格物品。</li>
-          <li>不支持退款；同一物品不能同时开通置顶与未完成 DUO+。</li>
-        </ul>
-      </details>
     </form>
+
+    <details v-if="options && (!options.support || records.campaigns.length)" ref="rules" class="duo-rules">
+      <summary>
+        <span><CircleHelp :size="17" aria-hidden="true" />{{ options.settings.purchaseEnabled ? '曝光与交付规则' : '阅读曝光与交付规则' }}</span
+        ><ChevronDown :size="17" aria-hidden="true" />
+      </summary>
+      <ul>
+        <li>已登录用户前台看见卡片至少 50%，持续 1 秒，才计有效曝光。</li>
+        <li>同账号同物品两次计量至少间隔 6 小时，每北京时间自然日最多 3 次；首页与分类合并，卖家自览不计。</li>
+        <li>
+          仅推广展示消耗额度，自然曝光不扣量。不保证点击、成交或固定名次；预计周期内未完成将免费延长，剩余额度不失效。
+        </li>
+        <li>缺货、下架或禁售会暂停投放。永久无法投放时，可联系站长审核转移至本人的合格物品。</li>
+        <li>不支持退款；同一物品不能同时开通置顶与未完成 DUO+。</li>
+      </ul>
+    </details>
 
     <section v-if="records.campaigns.length" class="duo-progress-section" aria-labelledby="duo-progress-title">
       <header class="duo-section-heading">
@@ -255,7 +256,7 @@
         <ReceiptText :size="21" aria-hidden="true" />
       </header>
       <p v-if="!loading && !records.orders.length" class="duo-orders-empty">
-        {{ page > 1 ? '本页暂无购买记录。' : '暂无购买记录。免费扶持无需下单。' }}
+        {{ page > 1 ? '本页暂无购买记录。' : options?.support ? '暂无购买记录。免费扶持无需下单。' : '暂无购买记录。' }}
       </p>
       <article v-for="o in records.orders" :key="o.orderNo" class="duo-order">
         <div class="duo-order-copy">
