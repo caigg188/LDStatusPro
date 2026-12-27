@@ -47,6 +47,8 @@ describe('catalog service contracts', () => {
           name: '测试物品',
           image_url: '/cover.png',
           seller_username: 'seller',
+          display_time: '2026-10-01T09:00:00Z',
+          display_time_type: 'price_drop',
           future_server_field: 'kept'
         }],
         pagination: validPagination(),
@@ -68,6 +70,8 @@ describe('catalog service contracts', () => {
       name: '测试物品',
       imageUrl: '/cover.png',
       sellerUsername: 'seller',
+      displayTime: '2026-10-01T09:00:00Z',
+      displayTimeType: 'price_drop',
       futureServerField: 'kept'
     })
     expect(result.data.products[0]).not.toHaveProperty('image_url')

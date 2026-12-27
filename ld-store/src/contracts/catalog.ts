@@ -68,6 +68,8 @@ export const ProductSchema = looseObject({
   finalPrice: optional(union([number(), string()])),
   stock: optional(number()),
   availableStock: optional(number()),
+  displayTime: optional(nullable(union([number(), string()]))),
+  displayTimeType: optional(nullable(string())),
   sellerUsername: optional(nullable(string())),
   duoPromotion: optional(looseObject({ kind: union([literal('paid'), literal('shadow')]), token: NonemptyStringSchema, label: optional(nullable(string())) })),
   duoObservation: optional(boolean()),

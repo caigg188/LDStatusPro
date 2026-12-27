@@ -7,6 +7,7 @@
       'product-card',
       {
         'out-of-stock': isOutOfStock,
+        'product-card--stacked': stackedFooter,
         'product-card--featured': showFeaturedBadge,
         'product-card--featured-selection': isSelectionFeatured
       }
@@ -76,7 +77,13 @@
         <span v-if="hasDiscount" class="product-stock product-discount">
           {{ discountFoldLabel }}
         </span>
-        <span class="product-time">{{ updateTime }}</span>
+        <time
+          v-if="eventTime && !stackedFooter"
+          class="product-time"
+          :datetime="eventTime.iso"
+          :title="eventTime.title"
+          :aria-label="eventTime.title"
+        >{{ eventTime.card }}</time>
       </div>
       
       <!-- 卖家信息 -->
@@ -108,11 +115,20 @@
             <span v-if="hasDiscount" class="original-price">{{ originalPrice }} LDC</span>
           </div>
         </div>
-        <span class="product-views" :title="viewCountLabel">
-          <Eye :size="14" aria-hidden="true" />
-          <span aria-hidden="true">{{ compactViewCount }}</span>
-          <span class="sr-only">{{ viewCountLabel }}</span>
-        </span>
+        <div class="product-activity">
+          <span class="product-views" :title="viewCountLabel">
+            <Eye :size="14" aria-hidden="true" />
+            <span aria-hidden="true">{{ compactViewCount }}</span>
+            <span class="sr-only">{{ viewCountLabel }}</span>
+          </span>
+          <time
+            v-if="eventTime && stackedFooter"
+            class="product-time"
+            :datetime="eventTime.iso"
+            :title="eventTime.title"
+            :aria-label="eventTime.title"
+          >{{ eventTime.card }}</time>
+        </div>
       </div>
     </div>
   </router-link>
@@ -136,7 +152,8 @@ import {
 } from '@lucide/vue'
 import { useProductStore } from '@/stores/product'
 import AvatarImage from '@/components/common/AvatarImage.vue'
-import { formatCompactCount, formatNumber, formatRelativeTime, formatPrice } from '@/utils/format'
+import { useProductTime } from '@/composables/useProductTime'
+import { formatCompactCount, formatNumber, formatPrice } from '@/utils/format'
 import { buildAvatarCandidates } from '@/utils/avatar'
 import { recordProductClick, recordProductImpression } from '@/services/shop/discoveryService'
 import {
@@ -160,6 +177,7 @@ const props = defineProps({
     type: Array,
     default: () => []
   },
+  stackedFooter: Boolean,
   imageLoading: {
     type: String,
     default: 'lazy',
@@ -445,10 +463,7 @@ const sellerAvatarCandidates = computed(() =>
   buildAvatarCandidates(props.product.sellerAvatar, 128)
 )
 
-// 更新时间
-const updateTime = computed(() => 
-  formatRelativeTime(props.product.updatedAt || props.product.createdAt)
-)
+const eventTime = useProductTime(() => props.product)
 
 // 封面样式
 const colors = [
@@ -869,6 +884,11 @@ function handleImageError(e) {
 }
 
 .product-category {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   background: var(--product-card-category-bg, var(--bg-secondary));
   padding: 2px 6px;
   border-radius: 4px;
@@ -920,6 +940,10 @@ function handleImageError(e) {
 
 .product-time {
   margin-left: auto;
+  flex: none;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted-semantic);
 }
 
 /* 卖家 */
@@ -958,6 +982,7 @@ function handleImageError(e) {
 
 .sold-count {
   margin-left: auto;
+  white-space: nowrap;
   font-size: 11px;
   color: var(--color-warning);
 }
@@ -1029,6 +1054,8 @@ function handleImageError(e) {
   font-variant-numeric: tabular-nums;
 }
 
+.product-activity { display: contents; }
+
 .product-views {
   display: inline-flex;
   align-items: center;
@@ -1089,7 +1116,45 @@ function handleImageError(e) {
   }
 }
 
+/* 两列广场将浏览与时间收在同一行，标签换行和折前价均不推低同行时间。 */
+.product-card--marketplace.product-card--stacked .product-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  align-self: stretch;
+  gap: var(--space-2);
+}
+
+.product-card--stacked .product-activity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+  margin-top: auto;
+  font-size: 11px;
+}
+
+.product-card--stacked .product-views {
+  font-size: inherit;
+  color: var(--text-muted-semantic);
+}
+
+@media (max-width: 359px) {
+  .product-card--stacked .product-activity {
+    font-size: 10px;
+  }
+}
+
 @media (max-width: 639px) {
+  .product-meta {
+    gap: var(--space-1);
+  }
+
+  .product-stock {
+    padding-inline: var(--space-1);
+  }
+
   .product-name {
     font-size: 13px;
   }

@@ -580,8 +580,7 @@ button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px
 }
 @media (max-width: 639px) {
   .products-grid { --card-cover-h: 95px; --result-body-height: 145px; }
-  .products-grid :deep(.product-meta) { gap: 4px; font-size: 10px; flex-wrap: nowrap; }
-  .products-grid :deep(.product-time) { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; min-width: 0; font-size: 10px; }
+  .products-grid :deep(.product-meta) { gap: var(--space-1); font-size: 10px; }
   .products-grid :deep(.product-footer) { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; }
   .products-grid :deep(.product-price) { font-size: 15px; }
   .products-grid :deep(.product-seller) { font-size: 11px; }

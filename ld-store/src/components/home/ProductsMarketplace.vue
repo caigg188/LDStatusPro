@@ -131,6 +131,7 @@
         v-for="product in marketProducts"
         :key="product.id"
         class="product-card--marketplace"
+        :stacked-footer="gridColumns === 2"
         :product="product"
         :categories="categories"
         :image-loading="priorityImageIds.has(product.id) ? 'eager' : 'lazy'"

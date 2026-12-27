@@ -16,14 +16,14 @@ export function formatPrice(price, decimals = 2) {
 /**
  * 格式化相对时间
  * @param {number|string|Date} timestamp - 时间戳或日期
+ * @param {number} [now] - 当前毫秒时间戳
  * @returns {string}
  */
-export function formatRelativeTime(timestamp) {
+export function formatRelativeTime(timestamp, now = Date.now()) {
   if (!timestamp) return ''
 
   const date = normalizeTimestampMs(timestamp)
   if (!Number.isFinite(date)) return ''
-  const now = Date.now()
   const diff = Math.max(0, now - date)
   
   const minute = 60 * 1000
