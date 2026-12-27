@@ -1,5 +1,5 @@
 <template>
-  <span class="catalog-loading" role="img" aria-label="正在加载商品">
+  <span class="catalog-loading" role="img" :aria-label="label">
     <span class="card-stack" aria-hidden="true">
       <svg
         v-for="tone in ['slate', 'sage', 'amber']"
@@ -20,6 +20,10 @@
     </span>
   </span>
 </template>
+
+<script setup>
+defineProps({ label: { type: String, default: '正在加载商品' } })
+</script>
 
 <style scoped>
 .catalog-loading {

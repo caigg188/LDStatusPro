@@ -639,7 +639,6 @@ onUnmounted(() => {
 .filter-tag { display: inline-block; margin-left: 8px; padding: 2px 8px; font-size: 11px; color: var(--color-success); background: var(--color-success-bg); border-radius: 10px; }
 .filter-tag.price-tag { color: var(--color-primary); background: var(--color-primary-bg); }
 .products-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--grid-gap); }
-.section-content > .catalog-pagination { display: grid; place-content: center; justify-items: center; min-height: 84px; padding-block: 14px; }
 .products-loading { min-height: 360px; padding: 20px 0; }
 @media (min-width: 768px) { .products-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 1024px) { .products-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

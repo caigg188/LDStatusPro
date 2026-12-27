@@ -52,6 +52,7 @@ onUnmounted(disconnect)
 
 <style scoped>
 .load-more, .loaded-all { grid-column: 1 / -1; min-height: 64px; margin: 0; padding: 20px; text-align: center; color: var(--text-tertiary); font-size: 13px; }
+.catalog-pagination { display: grid; place-content: center; justify-items: center; min-height: 84px; padding-block: 14px; }
 .load-more p { margin: 0 0 12px; color: var(--color-danger); }
 .load-more-btn { min-height: 44px; padding: 10px 28px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-card); color: var(--text-primary); cursor: pointer; }
 .load-more-btn:disabled { opacity: .6; cursor: wait; }
