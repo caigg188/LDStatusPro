@@ -97,6 +97,11 @@
   --appeal-platform: #056755;
   --appeal-platform-surface: #e6f4ef;
 
+  /* 物品封面加载失败 · 云朵抱图 */
+  --product-fallback-sky: radial-gradient(ellipse at 50% 25%, #edf5fc, #dfeaf7 95%);
+  --product-fallback-clouds: #bbcee6;
+  --product-fallback-text: #465d75;
+
   /* Miniature product cards in the catalog pagination indicator. */
   --catalog-card-paper: #fffefb;
   --catalog-card-edge: #afa48f;
@@ -282,6 +287,10 @@
 }
 
 html.dark {
+  --product-fallback-sky: radial-gradient(ellipse at 50% 25%, #293c54, #202c3d 95%);
+  --product-fallback-clouds: #607e9e;
+  --product-fallback-text: #c8d6e8;
+
   --buy-primary-hover: #87e4c5;
   --buy-emphasis: #9de6c9;
   --buy-heading: #ddfff1;

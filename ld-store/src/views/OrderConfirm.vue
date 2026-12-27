@@ -66,7 +66,7 @@
 
               <div class="product-summary">
                 <div class="product-cover">
-                  <img v-if="productImage" :src="productImage" :alt="productName" />
+                  <ProductImage v-if="productImage" class="order-cover-image" :src="productImage" :alt="productName" />
                   <ShoppingBag v-else :size="34" :stroke-width="1.4" aria-hidden="true" />
                 </div>
                 <div class="product-copy">
@@ -360,6 +360,7 @@ import { cleanupPreparedTab, openPaymentPopup, preparePaymentPopup } from '@/uti
 import { trackPaymentPopup } from '@/utils/paymentReturn'
 import CouponPickerDialog from '@/components/checkout/CouponPickerDialog.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
+import ProductImage from '@/components/product/ProductImage.vue'
 import ProductStockIndicator from '@/components/product/ProductStockIndicator.vue'
 import {
   formatPurchaseLimitLabel,
@@ -1008,7 +1009,7 @@ onBeforeUnmount(() => {
   color: var(--text-tertiary);
 }
 
-.product-cover img {
+.order-cover-image {
   width: 100%;
   height: 100%;
   object-fit: cover;
