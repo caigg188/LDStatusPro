@@ -73,6 +73,28 @@ it('首屏和切换分类时只展示不可交互的骨架，首屏失败可重�
   await flushPromises()
   expect(wrapper.text()).toContain('没有符合条件的求购')
 })
+it('短列表只保留维持当前滚动位置所需的高度，回到顶部重新加载后释放', async () => {
+  const first = Promise.withResolvers()
+  await open(first.promise)
+  const panel = wrapper.element
+  vi.stubGlobal('scrollY', 250)
+  vi.spyOn(panel, 'getBoundingClientRect').mockReturnValue({ height: 900 })
+  vi.spyOn(panel.ownerDocument.documentElement, 'scrollHeight', 'get').mockReturnValue(1550)
+  vi.spyOn(panel.ownerDocument.documentElement, 'clientHeight', 'get').mockReturnValue(1060)
+  try {
+    first.resolve(empty)
+    await flushPromises()
+    expect(panel.style.minHeight).toBe('660px')
+
+    vi.stubGlobal('scrollY', 0)
+    fetchMarketplaceBuyRequests.mockResolvedValueOnce(results([1]))
+    await wrapper.findAll('.category-filter button')[1].trigger('click')
+    await flushPromises()
+    expect(panel.style.minHeight).toBe('')
+  } finally {
+    vi.restoreAllMocks()
+  }
+})
 it('触底只请求一次，叠卡加载不清空列表，失败重试同页并按 ID 去重', async () => {
   let fire
   vi.stubGlobal('IntersectionObserver', class {
