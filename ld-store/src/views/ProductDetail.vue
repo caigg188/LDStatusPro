@@ -88,10 +88,18 @@
                 <Eye class="status-icon" :size="16" aria-hidden="true" />
                 <span class="status-text">{{ product.viewCount || 0 }} 浏览</span>
               </div>
-              <div class="status-item">
-                <CalendarClock class="status-icon" :size="16" aria-hidden="true" />
-                <span class="status-text">{{ updateTime }}</span>
-              </div>
+              <time
+                v-if="eventTime"
+                class="status-item product-event-time"
+                :datetime="eventTime.iso"
+                :title="eventTime.title"
+              >
+                <span class="event-label">
+                  <CalendarClock class="status-icon" :size="16" aria-hidden="true" />
+                  {{ eventTime.detail }}
+                </span>
+                <span class="event-date">{{ eventTime.exact }} <span class="sr-only">北京时间</span></span>
+              </time>
             </div>
 
             <div class="detail-side-panel">
@@ -627,7 +635,7 @@ import { isCommentRestricted } from '@/utils/accountSanction'
 import { useCheckoutStore } from '@/stores/checkout'
 import { useToast } from '@/composables/useToast'
 import { useDialog } from '@/composables/useDialog'
-import { formatRelativeTime } from '@/utils/format'
+import { useProductTime } from '@/composables/useProductTime'
 import { renderProductDescription } from '@/utils/renderProductDescription'
 import { prepareNewTab, openInNewTab, cleanupPreparedTab } from '@/utils/newTab'
 import AvatarImage from '@/components/common/AvatarImage.vue'
@@ -910,10 +918,7 @@ function resolveCommentAvatarCandidates(user) {
   ], 96).filter(isValidUrl)
 }
 
-// 时间
-const updateTime = computed(() => 
-  formatRelativeTime(product.value?.updatedAt || product.value?.createdAt)
-)
+const eventTime = useProductTime(() => product.value)
 
 let latestRestockStatusRequestId = 0
 
@@ -2737,6 +2742,26 @@ async function handleOpenStore() {
   gap: var(--space-1);
   font-size: 14px;
   color: var(--text-secondary);
+}
+
+.product-event-time {
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  font-size: 13px;
+}
+
+.event-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  white-space: nowrap;
+}
+
+.event-date {
+  color: var(--text-muted-semantic);
+  font-size: 12px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .status-icon {
