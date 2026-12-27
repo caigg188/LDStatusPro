@@ -1,6 +1,8 @@
 <template>
   <section
     id="home-panel-buy"
+    ref="panel"
+    :style="{ minHeight: panelMinHeight }"
     class="section-content buy-flow"
     role="tabpanel"
     aria-labelledby="home-tab-buy"
@@ -358,6 +360,18 @@ watch(categories, (_, previous) => {
   if (active) loadRequests()
 })
 let active = false
+const panel = ref(null)
+const panelMinHeight = ref('')
+watch(initialLoading, pending => {
+  panelMinHeight.value = ''
+  if (pending || !active || !panel.value || window.scrollY <= 0) return
+
+  // 在骨架移除前扣掉视口下方的距离，只保留避免短列表触发浏览器回滚所需的高度。
+  const root = document.documentElement
+  const below = Math.max(0, root.scrollHeight - root.clientHeight - window.scrollY)
+  const needed = Math.ceil(panel.value.getBoundingClientRect().height - below)
+  if (needed > 0) panelMinHeight.value = needed + 'px'
+})
 function start() {
   if (timer) return
   active = true
@@ -379,6 +393,7 @@ onMounted(start)
 onActivated(start)
 onDeactivated(() => {
   active = false
+  panelMinHeight.value = ''
   stop()
 })
 onUnmounted(stop)
