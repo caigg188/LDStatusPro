@@ -72,39 +72,38 @@
       <button v-if="catalog.categoriesError" type="button" class="shuffle" @click="catalog.fetchCategories(true)">
         重试加载分类
       </button>
-      <div v-if="initialLoading" class="summary-placeholder" aria-hidden="true">
-        <span class="list-placeholder"></span>
-        <div class="list-placeholder"></div>
+      <div v-if="initialLoading" class="market-summary summary-placeholder" aria-hidden="true"></div>
+      <div v-else-if="items.length || !error" class="market-summary">
+        <span class="b-muted"><span>可接单 </span><b>{{ pagination.total }}</b> 条</span>
+        <button
+          v-if="pagination.total > 1"
+          type="button"
+          :disabled="loading"
+          @click="refreshBatch"
+          class="shuffle"
+        >
+          <Shuffle :size="14" />换一批
+        </button>
       </div>
-      <span v-else-if="items.length || !error" class="b-muted">
-        可接单 <b>{{ pagination.total }}</b> 条
-      </span>
-      <button
-        v-if="pagination.total > 1"
-        type="button"
-        :disabled="loading"
-        @click="refreshBatch"
-        class="shuffle"
-      >
-        <Shuffle :size="14" />换一批
-      </button>
     </div>
     <div v-if="initialLoading" role="status" aria-label="正在加载求购">
       <div class="cards skeleton-shine" aria-hidden="true">
-        <div v-for="n in 8" :key="n" class="market-item buy-placeholder">
-          <span class="stamp list-placeholder"></span>
+        <div v-for="(motif, index) in skeletonMotifs" :key="index" class="market-item buy-placeholder">
+          <BuySkeletonStamp class="stamp" :motif="motif" />
           <div class="meta">
             <span class="list-placeholder"></span>
             <span class="list-placeholder"></span>
           </div>
-          <span class="placeholder-title list-placeholder"></span>
-          <div class="placeholder-details">
-            <span class="list-placeholder"></span>
-            <span class="list-placeholder"></span>
+          <div class="card-copy">
+            <span class="placeholder-title list-placeholder"></span>
+            <div class="placeholder-details">
+              <span class="list-placeholder"></span>
+              <span class="list-placeholder"></span>
+            </div>
           </div>
           <span class="placeholder-price list-placeholder"></span>
           <span class="quotes list-placeholder"></span>
-          <footer><span class="list-placeholder"></span></footer>
+          <footer><span class="list-placeholder"></span><span class="list-placeholder"></span></footer>
         </div>
       </div>
     </div>
@@ -142,8 +141,10 @@
             <b>{{ item.category }}</b
             ><small>{{ formatRelativeTime(item.createdAt) }}</small>
           </div>
-          <h3 class="buy-card-title">{{ item.title }}</h3>
-          <p>{{ item.details }}</p>
+          <div class="card-copy">
+            <h3 class="buy-card-title">{{ item.title }}</h3>
+            <p>{{ item.details }}</p>
+          </div>
           <strong class="b-price">{{ item.budgetPrice }} <small>LDC</small></strong>
           <span class="quotes" :class="{ 'soon-mobile': item.deadline && item.deadline - now < 86400000 }"
             >{{ item.quoteCount ? item.quoteCount + ' 份报价' : '暂无报价'
@@ -195,6 +196,7 @@ import {
 import { formatRelativeTime } from '@/utils/format'
 import { fetchMarketplaceBuyRequests } from '@/services/homeMarketplaceService'
 import BuyArt from '@/components/buy/BuyArt.vue'
+import BuySkeletonStamp from './BuySkeletonStamp.vue'
 import LoadMore from '@/components/common/LoadMore.vue'
 import CatalogLoadingCards from './CatalogLoadingCards.vue'
 import CategoryFilter from '@/components/product/CategoryFilter.vue'
@@ -219,6 +221,7 @@ const loading = ref(true),
   saved = ref([]),
   now = ref(Date.now())
 const initialLoading = computed(() => loading.value && !items.value.length)
+const skeletonMotifs = ['letter', 'chat', 'plane', 'note', 'note', 'letter', 'chat', 'plane']
 const shortcuts = [
   ['soon', '即将截止', Timer],
   ['empty', '暂无报价', MessageCircle],
@@ -500,12 +503,30 @@ onUnmounted(stop)
   min-width: 0;
   flex: 1;
 }
-.summary-placeholder {
+.market-summary {
   display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 176px;
   gap: 12px;
 }
-.summary-placeholder .list-placeholder {
-  width: 74px;
+.summary-placeholder::after {
+  content: '';
+  width: 5px;
+  height: 5px;
+  margin-inline: 14px;
+  border-radius: 50%;
+  background: var(--buy-skeleton-dot);
+  box-shadow: -9px 0 var(--buy-skeleton-dot), 9px 0 var(--buy-skeleton-dot);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .summary-placeholder::after {
+    animation: buy-dots 2.2s ease-in-out infinite;
+  }
+}
+@keyframes buy-dots {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
 }
 .categories .shuffle:focus-visible,
 .save:focus-visible {
@@ -550,7 +571,8 @@ onUnmounted(stop)
   align-items: center;
   gap: 0 10px;
   padding: 20px;
-  grid-template-rows: 44px auto 1fr auto auto;
+  /* 两行标题和两行描述共用同一块空间，短文案也保持预算和页脚对齐。 */
+  grid-template-rows: 44px minmax(116px, 1fr) minmax(28px, auto) auto;
 }
 .buy-card-link {
   text-decoration: none;
@@ -577,22 +599,25 @@ footer {
   font-size: 12px;
   color: var(--muted);
 }
+.card-copy {
+  grid-column: 1/-1;
+  align-self: start;
+  padding-top: 14px;
+}
 .market-item h3,
 .market-item p {
-  grid-column: 1/-1;
   display: -webkit-box;
   -webkit-box-orient: vertical;
   overflow: hidden;
   -webkit-line-clamp: 2;
 }
 .market-item h3 {
-  margin: 16px 0 5px;
+  line-height: 1.375;
+  margin-bottom: 4px;
 }
 .market-item p {
-  align-self: start;
   color: var(--muted);
-  min-height: 46px;
-  margin-bottom: 20px;
+  line-height: 1.5;
 }
 .market-item .b-price {
   grid-column: 1/3;
@@ -609,6 +634,7 @@ footer {
   display: flex;
   gap: 5px;
   align-items: center;
+  min-height: 35px;
   margin-top: 14px;
   padding-top: 14px;
   border-top: 1px solid var(--line);
@@ -636,46 +662,96 @@ footer svg:last-child {
 .save[aria-pressed='true'] svg {
   fill: currentColor;
 }
+.skeleton-shine {
+  --line: var(--buy-skeleton-border);
+  --skeleton-shine: var(--buy-skeleton-shine);
+}
 .buy-placeholder {
+  --title-width: 68%;
+  --detail-width: 64%;
+  --label-width: 54px;
+  --price-width: 70px;
+  --sweep-delay: -0.12s;
   pointer-events: none;
 }
-.buy-placeholder .stamp {
-  border-radius: 12px;
+.buy-placeholder:nth-child(4n + 2) {
+  --title-width: 79%;
+  --detail-width: 48%;
+  --label-width: 66px;
+  --price-width: 80px;
+  --sweep-delay: -0.02s;
 }
-.buy-placeholder .meta,
-.placeholder-details {
-  gap: 9px;
+.buy-placeholder:nth-child(4n + 3) {
+  --title-width: 60%;
+  --detail-width: 72%;
+  --label-width: 48px;
+  --price-width: 60px;
+  --sweep-delay: 0.08s;
+}
+.buy-placeholder:nth-child(4n) {
+  --title-width: 74%;
+  --detail-width: 56%;
+  --label-width: 60px;
+  --price-width: 72px;
+  --sweep-delay: 0.18s;
+}
+.buy-placeholder:nth-child(n + 5) > * {
+  opacity: 0.83;
+}
+.buy-placeholder .list-placeholder {
+  height: 8px;
+  background: var(--buy-skeleton-faint);
+}
+.buy-placeholder .list-placeholder::after {
+  animation-delay: var(--sweep-delay);
+}
+.buy-placeholder .meta {
+  gap: 12px;
 }
 .buy-placeholder .meta span:first-child {
-  width: 56%;
+  width: min(var(--label-width), 85%);
+  height: 9px;
+  background: var(--buy-skeleton-base);
 }
-.buy-placeholder .meta span:last-child,
-.placeholder-details span:last-child {
-  width: 76%;
+.buy-placeholder .meta span:last-child {
+  width: min(42px, 68%);
+  height: 7px;
 }
-.placeholder-title {
-  grid-column: 1/-1;
-  width: 88%;
-  height: 16px;
-  margin: 21px 0 10px;
+.buy-placeholder .placeholder-title {
+  width: var(--title-width);
+  height: 11px;
+  margin-block: 6px 20px;
+  background: var(--buy-skeleton-title);
 }
 .placeholder-details {
-  grid-column: 1/-1;
   display: grid;
-  margin: 6px 0 30px;
+  gap: 12px;
 }
-.placeholder-price {
+.placeholder-details span:first-child {
+  width: 95%;
+}
+.placeholder-details span:last-child {
+  width: var(--detail-width);
+}
+.buy-placeholder .placeholder-price {
   grid-column: 1/3;
-  width: min(96px, 85%);
-  height: 18px;
-  margin-block: 5px;
+  width: min(var(--price-width), 95%);
+  height: 12px;
+  background: var(--buy-skeleton-price);
 }
 .buy-placeholder .quotes {
-  width: 56px;
+  width: 48px;
+  background: var(--buy-skeleton-base);
 }
-.buy-placeholder footer span {
-  width: 46%;
-  margin-block: 4px;
+.buy-placeholder footer {
+  border-color: var(--buy-skeleton-rule);
+  justify-content: space-between;
+}
+.buy-placeholder footer span:first-child {
+  width: 28%;
+}
+.buy-placeholder footer span:last-child {
+  width: 21%;
 }
 @media (max-width: 1023px) {
   .illustration {
@@ -701,9 +777,8 @@ footer svg:last-child {
   .buy-placeholder:nth-child(n + 7) {
     display: none;
   }
-  .placeholder-price {
-    margin-block: 3px;
-  }
+}
+@media (max-width: 1279px) {
   .buy-card-link,
   .buy-placeholder {
     padding: 16px;
@@ -747,7 +822,8 @@ footer svg:last-child {
   .placeholder-details,
   .market-item p,
   footer,
-  .categories span {
+  .market-summary .b-muted span,
+  .market-summary:has(.shuffle) .b-muted {
     display: none;
   }
   .market-hero .mine {
@@ -779,14 +855,13 @@ footer svg:last-child {
   .categories .shuffle {
     padding: 0 4px;
   }
-  .summary-placeholder {
-    padding-inline: 8px;
-  }
-  .summary-placeholder .list-placeholder {
-    width: 50px;
+  .market-summary {
+    min-width: 66px;
   }
   .cards {
-    display: block;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1px;
+    background: var(--line);
     border-radius: 14px;
     overflow: hidden;
     border: 1px solid var(--line);
@@ -794,9 +869,6 @@ footer svg:last-child {
   .market-item {
     border: none;
     border-radius: 0;
-  }
-  .market-item + .market-item {
-    border-top: 1px solid var(--line);
   }
   .market-item:hover {
     transform: none;
@@ -807,10 +879,9 @@ footer svg:last-child {
   .buy-card-link,
   .buy-placeholder {
     grid-template-columns: 36px minmax(0, 1fr) auto;
-    gap: 4px 8px;
-    padding: 14px 12px;
-    min-height: 86px;
-    grid-template-rows: auto auto;
+    gap: 3px 8px;
+    padding: 12px;
+    grid-template-rows: minmax(38px, auto) minmax(21px, auto);
   }
   .stamp {
     grid-row: 1/3;
@@ -826,26 +897,30 @@ footer svg:last-child {
   .b-price small {
     font-size: 10px;
   }
+  .card-copy {
+    grid-column: 2/-1;
+    align-self: center;
+    padding: 0 34px 0 0;
+  }
   .market-item h3 {
-    grid-column: 2;
     margin: 0;
     font-size: 14px;
-    line-height: 1.45;
+    line-height: 1.35;
   }
-  .placeholder-title {
-    grid-column: 2;
-    height: 14px;
+  .buy-placeholder .placeholder-title {
+    height: 10px;
     margin: 0;
   }
-  .placeholder-price {
+  .buy-placeholder .placeholder-price {
     grid-column: 3;
     grid-row: 2;
-    width: 62px;
-    height: 15px;
-    margin: 0;
+    width: 52px;
+    height: 10px;
   }
   .buy-placeholder .quotes {
-    width: 72%;
+    width: calc(var(--detail-width) * 0.82);
+    height: 7px;
+    background: var(--buy-skeleton-faint);
   }
   .quotes {
     grid-column: 2;
@@ -870,6 +945,17 @@ footer svg:last-child {
   }
   .illustration {
     width: calc(100% - 182px);
+  }
+  .buy-card-link,
+  .buy-placeholder {
+    padding-inline: 8px;
+    column-gap: 6px;
+  }
+  .card-copy {
+    padding-right: 38px;
+  }
+  .quotes {
+    word-spacing: -0.15em;
   }
   .market-item .b-price {
     font-size: 14px;

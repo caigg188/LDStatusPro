@@ -57,6 +57,28 @@
   --buy-disabled: #e9ecee;
   --buy-on-disabled: #596570;
 
+  /* Buy request loading cards */
+  --buy-skeleton-title: #e7efeb;
+  --buy-skeleton-base: #ebf1ee;
+  --buy-skeleton-faint: #f0f4f2;
+  --buy-skeleton-price: #dbf1e7;
+  --buy-skeleton-border: #e2ede7;
+  --buy-skeleton-rule: #eef3ef;
+  --buy-skeleton-dot: #a5d4c2;
+  --buy-skeleton-shine: rgb(255 255 255 / 56%);
+  --buy-skeleton-letter-tile: #e5f6ef;
+  --buy-skeleton-letter-ink: #8fcbb4;
+  --buy-skeleton-letter-wash: #f4fcf9;
+  --buy-skeleton-chat-tile: #fff2e6;
+  --buy-skeleton-chat-ink: #e7b387;
+  --buy-skeleton-chat-wash: #fffaf4;
+  --buy-skeleton-plane-tile: #eaf2fb;
+  --buy-skeleton-plane-ink: #9bbcdc;
+  --buy-skeleton-plane-wash: #f7faff;
+  --buy-skeleton-note-tile: #f0f4e5;
+  --buy-skeleton-note-ink: #b7c991;
+  --buy-skeleton-note-wash: #fafbf5;
+
   /* Status */
   --status-success: #16733b;
   --status-success-surface: #e6f5eb;
@@ -273,6 +295,28 @@ html.dark {
   --buy-notice-surface: #493127;
   --buy-disabled: #393f43;
   --buy-on-disabled: #c1cbd1;
+
+  /* Buy request loading cards */
+  --buy-skeleton-title: #303937;
+  --buy-skeleton-base: #2c3431;
+  --buy-skeleton-faint: #282e2c;
+  --buy-skeleton-price: #2c4239;
+  --buy-skeleton-border: #2e3a35;
+  --buy-skeleton-rule: #28302c;
+  --buy-skeleton-dot: #4f816f;
+  --buy-skeleton-shine: rgb(255 255 255 / 4.5%);
+  --buy-skeleton-letter-tile: #263b34;
+  --buy-skeleton-letter-ink: #649e88;
+  --buy-skeleton-letter-wash: #2b463b;
+  --buy-skeleton-chat-tile: #3c3128;
+  --buy-skeleton-chat-ink: #b78965;
+  --buy-skeleton-chat-wash: #483a2e;
+  --buy-skeleton-plane-tile: #28353f;
+  --buy-skeleton-plane-ink: #7498b5;
+  --buy-skeleton-plane-wash: #2b3d4c;
+  --buy-skeleton-note-tile: #343b29;
+  --buy-skeleton-note-ink: #91a871;
+  --buy-skeleton-note-wash: #3c442f;
 
   --surface-canvas: #121212;
   --surface-card: #1e1e1e;
