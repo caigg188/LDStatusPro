@@ -89,6 +89,14 @@
   --status-info: #32677d;
   --status-info-surface: #e8f2f6;
 
+  /* Appeal messages keep their participant colors in both order views. */
+  --appeal-buyer: #225eb4;
+  --appeal-buyer-surface: #ebf3ff;
+  --appeal-seller: #7040aa;
+  --appeal-seller-surface: #f4effb;
+  --appeal-platform: #056755;
+  --appeal-platform-surface: #e6f4ef;
+
   /* Miniature product cards in the catalog pagination indicator. */
   --catalog-card-paper: #fffefb;
   --catalog-card-edge: #afa48f;
@@ -345,6 +353,13 @@ html.dark {
   --status-danger-surface: #4a2220;
   --status-info: #91c7d9;
   --status-info-surface: #183844;
+
+  --appeal-buyer: #97c5ff;
+  --appeal-buyer-surface: #1d3553;
+  --appeal-seller: #cfafff;
+  --appeal-seller-surface: #36284e;
+  --appeal-platform: #7fdec6;
+  --appeal-platform-surface: #153e36;
 
   --catalog-card-paper: #2a2926;
   --catalog-card-edge: #918879;
