@@ -34,7 +34,7 @@
       <template #cell-product="{ row: product }">
         <div class="product-ledger-main">
           <button type="button" class="product-ledger-image" :style="getImageStyle(product)" :aria-label="`查看物品 ${product.name}`" @click="viewProduct(product)">
-            <img v-if="hasProductImage(product)" :src="product.imageUrl" alt="" loading="lazy" @error="handleImageError($event, product)" />
+            <ProductImage v-if="product.imageUrl" :src="product.imageUrl" alt="" class="ledger-cover" loading="lazy" />
             <Package v-else :size="20" aria-hidden="true" />
           </button>
           <div class="product-ledger-copy">
@@ -85,7 +85,7 @@
         <div class="product-mobile-head">
           <div class="product-ledger-main">
             <button type="button" class="product-ledger-image" :style="getImageStyle(product)" :aria-label="`查看物品 ${product.name}`" @click="viewProduct(product)">
-              <img v-if="hasProductImage(product)" :src="product.imageUrl" alt="" loading="lazy" @error="handleImageError($event, product)" />
+              <ProductImage v-if="product.imageUrl" :src="product.imageUrl" alt="" class="ledger-cover" loading="lazy" />
               <Package v-else :size="20" aria-hidden="true" />
             </button>
             <div class="product-ledger-copy">
@@ -279,6 +279,7 @@ import { useMerchantEnforcementStore } from '@/stores/merchantEnforcement'
 import { isMaintenanceFeatureEnabled, isRestrictedMaintenanceMode } from '@/config/maintenance'
 import { useToast } from '@/composables/useToast'
 import { useDialog } from '@/composables/useDialog'
+import ProductImage from '@/components/product/ProductImage.vue'
 import ProductRowActions from '@/components/seller/ProductRowActions.vue'
 import SellerDataTable from '@/components/seller/SellerDataTable.vue'
 import SellerPageToolbar from '@/components/seller/SellerPageToolbar.vue'
@@ -329,7 +330,6 @@ const PRODUCT_TYPE_ICONS = {
 }
 const ledgerPriceFormatter = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 })
 const copiedProductId = ref('')
-const failedProductImages = ref(new Set())
 let copiedProductIdTimer = null
 
 // CDK 管理
@@ -797,17 +797,9 @@ function isLowStock(product) {
   return hasLowStock(product)
 }
 
-function getProductImageKey(product) {
-  return `${product?.id ?? 'unknown'}:${product?.imageUrl || ''}`
-}
-
-function hasProductImage(product) {
-  return Boolean(product?.imageUrl) && !failedProductImages.value.has(getProductImageKey(product))
-}
-
 // 获取图片样式
 function getImageStyle(product) {
-  if (hasProductImage(product)) return {}
+  if (product.imageUrl) return {}
   // 根据分类生成渐变背景
   const colors = {
     '游戏': 'linear-gradient(135deg, var(--palette-hex-a5b4a3) 0%, var(--palette-hex-8fa38d) 100%)',
@@ -823,13 +815,6 @@ function getImageStyle(product) {
     }
   }
   return { background: colors.default }
-}
-
-// 处理图片加载错误
-function handleImageError(_event, product) {
-  const next = new Set(failedProductImages.value)
-  next.add(getProductImageKey(product))
-  failedProductImages.value = next
 }
 
 function fallbackCopyText(value) {
@@ -2133,7 +2118,7 @@ watch(
 .seller-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 .product-ledger-main { min-width: 0; width: 100%; display: grid; grid-template-columns: 54px minmax(0, 1fr); align-items: center; gap: 11px; color: inherit; text-align: left; }
 .product-ledger-image { width: 54px; height: 48px; display: grid; place-items: center; overflow: hidden; padding: 0; border: 1px solid var(--seller-border); border-radius: 9px; color: var(--seller-muted); background-color: var(--seller-surface-soft); background-size: cover; background-position: center; cursor: pointer; transition: border-color 160ms ease, box-shadow 160ms ease; }
-.product-ledger-image img { width: 100%; height: 100%; object-fit: cover; }
+.ledger-cover { width: 100%; height: 100%; object-fit: cover; }
 .product-ledger-copy { min-width: 0; }
 .product-ledger-name { max-width: 100%; display: block; padding: 0; border: 0; color: var(--seller-ink); background: transparent; text-align: left; cursor: pointer; }
 .product-ledger-name strong { display: block; overflow: hidden; color: var(--seller-ink); font-size: 13px; line-height: 1.45; text-overflow: ellipsis; white-space: nowrap; }

@@ -50,9 +50,9 @@
             :has-discount="hasDiscount"
             :discount-percent="discountPercent"
             :landscape="isLandscapeDetailLayout"
+            :can-preview="!!coverAspectRatio"
             @open="openImagePreview"
             @load="handleCoverImageLoad"
-            @error="handleImageError"
           />
           
           <!-- 右侧：信息 -->
@@ -589,6 +589,7 @@
           :src="product.imageUrl"
           :alt="product.name" 
           class="preview-image"
+          @error="closeImagePreview"
         />
         <div class="preview-hint">点击空白处或按 ESC 关闭</div>
       </div>
@@ -760,9 +761,7 @@ const {
   canEnterCheckout,
   maintenancePurchaseHint,
   coverStyle,
-  setCoverAspectRatio,
-  syncCoverAspectRatio,
-  stop: stopProductDetail
+  setCoverAspectRatio
 } = useProductDetail({
   product,
   isLoggedIn: computed(() => userStore.isLoggedIn),
@@ -1023,7 +1022,6 @@ function activateDetailInteractions() {
 function deactivateDetailInteractions() {
   commentController.deactivate()
   deactivateInteractionListeners()
-  stopProductDetail()
 }
 
 async function restoreCheckoutReturnState() {
@@ -1059,13 +1057,10 @@ watch(
 )
 
 // 方法
-watch(
-  () => product.value?.imageUrl || '',
-  (imageUrl) => {
-    void syncCoverAspectRatio(imageUrl)
-  },
-  { immediate: true }
-)
+watch(() => product.value?.imageUrl, () => {
+  coverAspectRatio.value = null
+  if (showImagePreview.value) closeImagePreview()
+})
 
 function goLogin() {
   router.push({ name: 'Login', query: { redirect: route.fullPath } })
@@ -1755,15 +1750,9 @@ async function markNotInterested() {
   }
 }
 
-function handleImageError(e) {
-  coverAspectRatio.value = null
-  e.target.style.display = 'none'
-}
-
-// 图片预览
 // 图片预览
 function openImagePreview() {
-  if (product.value?.imageUrl) {
+  if (product.value?.imageUrl && coverAspectRatio.value) {
     showImagePreview.value = true
     syncModalState()
   }

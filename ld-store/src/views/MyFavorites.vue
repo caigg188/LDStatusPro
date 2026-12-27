@@ -97,24 +97,22 @@
                   :style="getCoverStyle(item)"
                   :aria-label="`查看 ${item.name} 的详情`"
                 >
-                  <img
+                  <ProductImage
                     v-if="item.imageUrl"
                     :src="item.imageUrl"
                     :alt="item.name"
                     class="cover-image"
                     loading="lazy"
-                    @error="handleImageError"
                   />
                   <span v-else class="cover-placeholder">{{ item.categoryIcon || '□' }}</span>
                 </router-link>
                 <div v-else class="card-cover" :style="getCoverStyle(item)" aria-hidden="true">
-                  <img
+                  <ProductImage
                     v-if="item.imageUrl"
                     :src="item.imageUrl"
                     alt=""
                     class="cover-image is-muted"
                     loading="lazy"
-                    @error="handleImageError"
                   />
                   <span v-else class="cover-placeholder">{{ item.categoryIcon || '□' }}</span>
                 </div>
@@ -192,6 +190,7 @@ import { useToast } from '@/composables/useToast'
 import { useDialog } from '@/composables/useDialog'
 import { formatPrice, formatRelativeTime } from '@/utils/format'
 import { stripMarkdown } from '@/utils/renderProductDescription'
+import ProductImage from '@/components/product/ProductImage.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
 import LoadMore from '@/components/common/LoadMore.vue'
 
@@ -260,10 +259,6 @@ function getCoverStyle(item) {
   if (item.imageUrl) return {}
   const index = Math.abs(Number(item.id) || 0) % coverColors.length
   return { background: coverColors[index] }
-}
-
-function handleImageError(event) {
-  event.target.style.display = 'none'
 }
 
 function getPrice(item) {

@@ -1,7 +1,7 @@
 <template>
   <router-link :to="`/product/${item.id}`" class="hotboard-product-item">
     <span class="rank-badge" :class="`rank-${item.rank}`">{{ item.rank }}</span>
-    <img v-if="item.imageUrl" :src="item.imageUrl" :alt="item.name" class="product-image" loading="lazy" />
+    <ProductImage v-if="item.imageUrl" :src="item.imageUrl" :alt="item.name" class="product-image" loading="lazy" />
     <div v-else class="product-image placeholder" aria-hidden="true">📦</div>
     <div class="product-info">
       <span class="product-name">{{ item.name }}</span>
@@ -15,6 +15,7 @@
 </template>
 
 <script setup>
+import ProductImage from '@/components/product/ProductImage.vue'
 import { formatPrice } from '@/utils/format'
 
 defineProps({

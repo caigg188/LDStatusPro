@@ -41,23 +41,21 @@
     
     <!-- 商品图片 -->
     <div class="product-cover" :style="coverStyle">
-      <!-- 骨架屏占位 -->
-      <div v-if="product.imageUrl && !imageLoaded" class="cover-skeleton">
-        <div class="skeleton-shimmer"></div>
-      </div>
-      <img
+      <ProductImage
         v-if="product.imageUrl"
         :src="product.imageUrl"
         :alt="product.name"
-        :class="['cover-image', { loaded: imageLoaded }]"
+        class="cover-image"
         :loading="imageLoading"
         :fetchpriority="fetchPriority"
-        @load="handleImageLoad"
-        @error="handleImageError"
-      />
+      >
+        <template #loading>
+          <div class="cover-skeleton"><div class="skeleton-shimmer"></div></div>
+        </template>
+      </ProductImage>
       <component
         :is="categoryIconComponent"
-        v-if="!product.imageUrl"
+        v-else
         :size="52"
         :stroke-width="1.6"
         aria-hidden="true"
@@ -151,6 +149,7 @@ import {
   Wrench
 } from '@lucide/vue'
 import { useProductStore } from '@/stores/product'
+import ProductImage from '@/components/product/ProductImage.vue'
 import AvatarImage from '@/components/common/AvatarImage.vue'
 import { useProductTime } from '@/composables/useProductTime'
 import { formatCompactCount, formatNumber, formatPrice } from '@/utils/format'
@@ -193,9 +192,6 @@ const props = defineProps({
 const productStore = useProductStore()
 const isBlocked = computed(() => productStore.isProductBlocked(props.product.id))
 
-
-// 图片加载状态
-const imageLoaded = ref(false)
 
 // 3D 倾斜效果
 const cardRef = ref(null)
@@ -481,17 +477,6 @@ const coverStyle = computed(() => {
   const index = props.product.id ? Math.abs(props.product.id) % colors.length : 0
   return { background: colors[index] }
 })
-
-// 事件处理
-function handleImageLoad() {
-  imageLoaded.value = true
-}
-
-function handleImageError(e) {
-  imageLoaded.value = true // 隐藏骨架屏
-  e.target.style.display = 'none'
-}
-
 </script>
 
 <style scoped>
@@ -826,14 +811,6 @@ function handleImageError(e) {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0;
-  transform: scale(1.02);
-  transition: opacity 0.4s ease, transform 0.4s ease;
-}
-
-.cover-image.loaded {
-  opacity: 1;
-  transform: scale(1);
 }
 
 .cover-placeholder {
@@ -1168,7 +1145,6 @@ function handleImageError(e) {
   }
 
   .tilt-glare,
-  .cover-image,
   .product-card {
     transition: none;
   }

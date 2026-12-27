@@ -36,7 +36,6 @@ const COVER_FALLBACKS = [
 
 export function useProductDetail(context: ProductDetailContext) {
   const coverAspectRatio = ref<number | null>(null)
-  let coverProbeRequestId = 0
 
   const isCdk = computed(() => isCdkProduct(context.product.value))
   const isStore = computed(() => isStoreProduct(context.product.value))
@@ -126,33 +125,6 @@ export function useProductDetail(context: ProductDetailContext) {
       : null
   }
 
-  async function syncCoverAspectRatio(imageUrl: unknown) {
-    const requestId = ++coverProbeRequestId
-    coverAspectRatio.value = null
-    if (!imageUrl || typeof window === 'undefined') return
-    const image = new window.Image()
-    image.decoding = 'async'
-    image.src = String(imageUrl)
-    if (image.complete && image.naturalWidth > 0 && image.naturalHeight > 0) {
-      if (requestId === coverProbeRequestId) setCoverAspectRatio(image.naturalWidth, image.naturalHeight)
-      return
-    }
-    await new Promise<void>((resolve) => {
-      image.onload = () => {
-        if (requestId === coverProbeRequestId) setCoverAspectRatio(image.naturalWidth, image.naturalHeight)
-        resolve()
-      }
-      image.onerror = () => {
-        if (requestId === coverProbeRequestId) coverAspectRatio.value = null
-        resolve()
-      }
-    })
-  }
-
-  function stop() {
-    coverProbeRequestId += 1
-  }
-
   return {
     coverAspectRatio, isCdk, isStore, isLegacyLink, isPlatformOrder, supportsComments,
     isLandscapeDetailLayout, isTestMode, isSeller, viewerTrustLevel, hasDiscount, discountPercent,
@@ -161,6 +133,6 @@ export function useProductDetail(context: ProductDetailContext) {
     canPurchaseByTrustLevel, purchaseTrustBlockMessage, exchangeQuantityText, purchaseAccountText,
     purchaseAccountTone, deliveryConditionText, isOwnProductPurchaseBlocked,
     isOrderCreationMaintenanceBlocked, canEnterCheckout, maintenancePurchaseHint, coverStyle,
-    setCoverAspectRatio, syncCoverAspectRatio, stop
+    setCoverAspectRatio
   }
 }
