@@ -378,14 +378,21 @@ export const BuyRequestListResponseSchema = looseObject({
   pagination: PostgreSqlCountPaginationSchema
 })
 
-export const BuyRequestDetailResponseSchema = looseObject({
-  request: BuyRequestSchema,
-  viewerRole: optional(union([literal('requester'), literal('provider'), literal('guest')]))
-})
-
 export const BuySessionSchema = looseObject({
   id: EntityIdSchema,
-  status: NonemptyStringSchema
+  status: NonemptyStringSchema,
+  recovery: optional(nullable(looseObject({
+    state: union([literal('available'), literal('incoming'), literal('pending'), literal('declined'), literal('expired'), literal('cooldown')]),
+    version: NonemptyStringSchema,
+    until: optional(number())
+  })))
+})
+
+export const BuyRequestDetailResponseSchema = looseObject({
+  request: BuyRequestSchema,
+  sessions: optional(array(BuySessionSchema)),
+  session: optional(nullable(BuySessionSchema)),
+  viewerRole: optional(union([literal('requester'), literal('provider'), literal('guest')]))
 })
 
 export const BuySessionDetailResponseSchema = looseObject({

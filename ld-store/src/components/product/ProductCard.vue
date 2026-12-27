@@ -12,14 +12,9 @@
         'product-card--featured-selection': isSelectionFeatured
       }
     ]"
-    :style="tiltStyle"
-    @mouseenter="handleMouseEnter"
-    @mousemove="handleMouseMove"
-    @mouseleave="handleMouseLeave"
     @click="handleCardClick"
   >
-    <!-- 3D 光泽效果层 -->
-    <div class="tilt-glare" :style="glareStyle"></div>
+    <CardTilt />
     
     <!-- 折扣标签 -->
     <div v-if="showFeaturedBadge" class="badge-stack badge-stack--right">
@@ -149,6 +144,7 @@ import {
   Wrench
 } from '@lucide/vue'
 import { useProductStore } from '@/stores/product'
+import CardTilt from '@/components/common/CardTilt.vue'
 import ProductImage from '@/components/product/ProductImage.vue'
 import AvatarImage from '@/components/common/AvatarImage.vue'
 import { useProductTime } from '@/composables/useProductTime'
@@ -192,27 +188,7 @@ const props = defineProps({
 const productStore = useProductStore()
 const isBlocked = computed(() => productStore.isProductBlocked(props.product.id))
 
-
-// 3D 倾斜效果
 const cardRef = ref(null)
-const tiltStyle = ref({})
-const glareStyle = ref({})
-const isHovering = ref(false)
-
-// 配置
-const maxTilt = 10 // 最大倾斜角度
-const perspective = 1000 // 透视距离
-const scale = 1.02 // 悬停缩放
-const speed = 400 // 过渡速度
-
-let currentX = 0
-let currentY = 0
-let targetX = 0
-let targetY = 0
-let currentScale = 1
-let currentGlareOpacity = 0
-let animationFrame = null
-let resetTimer = null
 let stopImpressionObserver = () => {}
 let stopDuoObserver = () => {}
 
@@ -250,86 +226,7 @@ function setupDuoObserver() {
 onMounted(setupDuoObserver)
 watch([() => props.product?.duoPromotion?.token, () => props.product?.duoObservation, () => props.product?.discoveryToken, () => authSession.value.revision], setupDuoObserver, { flush: 'post' })
 onUnmounted(() => stopDuoObserver())
-
-
-function lerp(start, end, factor) {
-  return start + (end - start) * factor
-}
-
-function updateTilt() {
-  if (!isHovering.value) return
-  
-  currentX = lerp(currentX, targetX, 0.08)
-  currentY = lerp(currentY, targetY, 0.08)
-  currentScale = lerp(currentScale, scale, 0.06)
-  currentGlareOpacity = lerp(currentGlareOpacity, 1, 0.05)
-  
-  const rotateX = currentY * maxTilt
-  const rotateY = -currentX * maxTilt
-  
-  tiltStyle.value = {
-    transform: `perspective(${perspective}px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(${currentScale}, ${currentScale}, ${currentScale})`,
-    willChange: 'transform'
-  }
-  
-  // 光泽跟随
-  const glareX = (currentX + 1) * 50
-  const glareY = (currentY + 1) * 50
-  glareStyle.value = {
-    background: `radial-gradient(circle at ${glareX}% ${glareY}%, var(--palette-rgba-255-255-255-0p25) 0%, transparent 60%)`,
-    opacity: currentGlareOpacity
-  }
-  
-  animationFrame = requestAnimationFrame(updateTilt)
-}
-
-function handleMouseEnter() {
-  // 触摸设备和减少动态效果偏好下不创建临时 3D 合成层。
-  if (
-    'ontouchstart' in window
-    || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-  ) return
-  if (resetTimer) window.clearTimeout(resetTimer)
-  tiltStyle.value = { willChange: 'transform' }
-  isHovering.value = true
-  animationFrame = requestAnimationFrame(updateTilt)
-}
-
-function handleMouseMove(e) {
-  if (!cardRef.value || !isHovering.value) return
-  const rect = cardRef.value.$el.getBoundingClientRect()
-  targetX = ((e.clientX - rect.left) / rect.width) * 2 - 1
-  targetY = ((e.clientY - rect.top) / rect.height) * 2 - 1
-}
-
-function handleMouseLeave() {
-  isHovering.value = false
-  if (animationFrame) cancelAnimationFrame(animationFrame)
-  
-  currentX = 0
-  currentY = 0
-  targetX = 0
-  targetY = 0
-  currentScale = 1
-  currentGlareOpacity = 0
-  
-  tiltStyle.value = {
-    transform: `perspective(${perspective}px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`,
-    transition: `transform ${speed}ms cubic-bezier(0.23, 1, 0.32, 1)`
-  }
-  glareStyle.value = { opacity: 0 }
-
-  // 回弹结束后释放合成层；列表中的所有卡片永久占层会导致滚动时频繁重栅格化。
-  resetTimer = window.setTimeout(() => {
-    if (!isHovering.value) tiltStyle.value = {}
-  }, speed)
-}
-
-onUnmounted(() => {
-  if (animationFrame) cancelAnimationFrame(animationFrame)
-  if (resetTimer) window.clearTimeout(resetTimer)
-  stopImpressionObserver()
-})
+onUnmounted(() => stopImpressionObserver())
 
 // 商品类型
 const isCdk = computed(() => isCdkProduct(props.product))
@@ -526,17 +423,6 @@ const coverStyle = computed(() => {
   box-shadow: var(--product-featured-shadow);
 }
 
-
-/* 3D 光泽层 */
-.tilt-glare {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  z-index: 20;
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
 
 .product-card--featured .product-cover,
 .product-card--featured .product-body {
@@ -1122,7 +1008,6 @@ const coverStyle = computed(() => {
     animation: none;
   }
 
-  .tilt-glare,
   .product-card {
     transition: none;
   }

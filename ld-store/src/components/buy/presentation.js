@@ -6,6 +6,8 @@ export function remaining(time, now = Date.now()) {
   return hours < 24 ? '还剩 ' + Math.floor(hours) + ' 小时' : '还剩 ' + Math.floor(hours / 24) + ' 天'
 }
 const labels = {
+  recovery_incoming: '待你确认恢复',
+  recovery_pending: '等待对方确认',
   payment_review: '支付待核账',
   payment_blocked: '支付暂停',
   deadline_passed: '已截止',
@@ -41,6 +43,9 @@ function buyState(item) {
     if (item.receiptPending || item.paymentOverdue) return 'payment_review'
     if (item.paymentBlocked) return 'payment_blocked'
   }
+  if (item.status === 'closed' && ['incoming', 'pending'].includes(item.recovery?.state) &&
+      (!item.recovery.until || item.recovery.until > Date.now()))
+    return 'recovery_' + item.recovery.state
   const state = item.reversalStatus || item.serviceStage || item.status
   if (['open', 'negotiating'].includes(state) && item.deadline && item.deadline <= Date.now())
     return 'deadline_passed'
@@ -53,6 +58,8 @@ export function buyTone(item) {
     return 'danger'
   if (
     [
+      'recovery_incoming',
+      'recovery_pending',
       'pending_review',
       'pending',
       'delivered',

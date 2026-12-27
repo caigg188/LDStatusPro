@@ -10,6 +10,7 @@ const mainStyles = readSource('../src/styles/main.css')
 const themeSource = readSource('../src/composables/useTheme.js')
 const themeToggleSource = readSource('../src/components/common/ThemeToggle.vue')
 const homeSource = readSource('../src/views/Home.vue')
+const tiltSource = readSource('../src/components/common/CardTilt.vue')
 const productCardSource = readSource('../src/components/product/ProductCard.vue')
 const productsSource = readSource('../src/components/home/ProductsMarketplace.vue')
 const storesSource = readSource('../src/components/home/StoresMarketplace.vue')
@@ -49,7 +50,7 @@ describe('主题过渡边界', () => {
 
 describe('商城动效性能约束', () => {
   it('目标页面和组件不使用 transition all 或布局属性过渡', () => {
-    const targetSources = [homeSource, productCardSource, themeToggleSource, productsSource, storesSource, buyRequestsSource, hotboardSource]
+    const targetSources = [homeSource, tiltSource, productCardSource, themeToggleSource, productsSource, storesSource, buyRequestsSource, hotboardSource]
 
     for (const source of targetSources) {
       expect(source).not.toMatch(/transition:\s*all\b/)
@@ -79,7 +80,11 @@ describe('商城动效性能约束', () => {
     expect(productReducedMotion).toContain('.product-card')
     expect(productReducedMotion).toContain('transition: none')
 
-    for (const source of [buyRequestsSource, hotboardSource, hotboardRowSource]) {
+    for (const source of [productCardSource, buyRequestsSource]) {
+      expect(source).toContain('<CardTilt />')
+    }
+    expect(buyRequestsSource).not.toContain('.market-item:hover')
+    for (const source of [hotboardSource, hotboardRowSource]) {
       const reducedMotion = source.slice(source.indexOf('@media (prefers-reduced-motion: reduce)'))
       expect(reducedMotion).toContain(':hover { transform: none; }')
     }
