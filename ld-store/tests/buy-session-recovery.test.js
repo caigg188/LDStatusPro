@@ -12,6 +12,9 @@ const mocks = vi.hoisted(() => ({
   history: vi.fn(),
   messages: vi.fn(),
   recover: vi.fn(),
+  read: vi.fn(async () => ({ success: true })),
+  send: vi.fn(async () => ({ success: true })),
+  receive: vi.fn(),
   replace: vi.fn(async () => {})
 }))
 vi.mock('vue-router', () => ({
@@ -20,7 +23,7 @@ vi.mock('vue-router', () => ({
 }))
 vi.mock('@/stores/user', () => ({ useUserStore: () => ({ isLoggedIn: true }) }))
 vi.mock('@/stores/notificationSummary', () => ({
-  useNotificationSummaryStore: () => ({ isRealtimeConnected: true, subscribeEvents: vi.fn() })
+  useNotificationSummaryStore: () => ({ isRealtimeConnected: true, subscribeEvents: fn => { mocks.receive = fn } })
 }))
 vi.mock('@/composables/useDialog', () => ({ useDialog: () => ({ confirm: mocks.confirm }) }))
 vi.mock('@/composables/useToast', () => ({ useToast: () => ({ error: vi.fn(), success: vi.fn() }) }))
@@ -29,7 +32,8 @@ vi.mock('@/services/shop/buyRequestService', () => ({
   fetchBuySessionDetailRequest: mocks.history,
   fetchBuySessionMessagesRequest: mocks.messages,
   reopenBuySessionRequest: mocks.recover,
-  markBuySessionReadRequest: vi.fn()
+  markBuySessionReadRequest: mocks.read,
+  sendBuySessionMessageRequest: mocks.send
 }))
 
 const request = { id: 1, title: '绘制线性图标', status: 'open', flowVersion: 2, details: '说明', budgetPrice: 100 }
@@ -51,6 +55,7 @@ async function render(data) {
 afterEach(() => {
   wrapper?.unmount()
   mocks.route.query = {}
+  vi.restoreAllMocks()
   vi.clearAllMocks()
 })
 describe('会话恢复', () => {
@@ -121,6 +126,89 @@ describe('会话恢复', () => {
     wrapper = mount(BuySessionRecovery, { props: { session, now: Date.now() } })
     expect(wrapper.find('button').exists()).toBe(false)
     if (state === 'pending') expect(buyLabel(session)).toContain('等待对方')
+  })
+  it('后台页加载不消除未读，回到前台只确认已显示的游标', async () => {
+    const visibility = vi.spyOn(globalThis.document, 'visibilityState', 'get').mockReturnValue('hidden')
+    await render({ viewerRole: 'provider', session: { ...closed } })
+    expect(mocks.read).not.toHaveBeenCalled()
+    visibility.mockReturnValue('visible')
+    globalThis.document.dispatchEvent(new globalThis.Event('visibilitychange'))
+    await flushPromises()
+    expect(mocks.read).toHaveBeenCalledWith(7, 1)
+    mocks.receive({ type: 'buy-message.created', data: { sessionId: 7 } })
+    await flushPromises()
+    expect(mocks.read).toHaveBeenCalledTimes(1)
+  })
+  it('翻历史期间的恢复通知触发增量补查，按服务端游标顺序读到最新消息', async () => {
+    await render({ viewerRole: 'provider', session: { ...closed } })
+    mocks.messages.mockResolvedValueOnce(response({
+      messages: [{id: 2, content: '已申请', createdAt: 123}], pagination: { hasMoreBefore: true }
+    }))
+    await wrapper.vm.loadMessages(true)
+    let release
+    mocks.messages.mockReturnValueOnce(new Promise(done => { release = done }))
+    const history = wrapper.vm.loadOlderMessages()
+    mocks.receive({ type: 'buy-message.created', data: { sessionId: 7 } })
+    mocks.messages.mockResolvedValueOnce(response({
+      session: { ...closed, status: 'negotiating', recovery: null, canSendMessage: true, roundVersion: 'next' },
+      messages: [{id: 3, messageType: 'recovery_accepted', content: '已恢复', createdAt: 120}],
+      pagination: { latestMessageId: 3 }
+    }))
+    release(response({ messages: [{id: 1, content: '早期记录', createdAt: 118}], pagination: {} }))
+    await history
+    await flushPromises()
+    expect(mocks.messages).toHaveBeenLastCalledWith(7, expect.objectContaining({ sinceId: 2 }))
+    expect(wrapper.get('.history').text()).toMatch(/早期记录.*已申请.*已恢复/)
+    expect(mocks.read).toHaveBeenLastCalledWith(7, 3)
+    await wrapper.get('.composer input').setValue('确认新的交付细节')
+    await wrapper.get('.composer').trigger('submit')
+    await flushPromises()
+    expect(mocks.send).toHaveBeenCalledWith(7, '确认新的交付细节', 'next')
+  })
+  it('历史会话不存在时不自动打开另一人的洽谈或确认其已读', async () => {
+    mocks.route.query = { session: '25' }
+    mocks.history.mockResolvedValue({ success: false, status: 404 })
+    await render({ viewerRole: 'requester', sessions: [{ ...closed, role:'requester' }] })
+    expect(mocks.read).not.toHaveBeenCalled()
+    expect(mocks.messages).not.toHaveBeenCalled()
+    expect(wrapper.find('.decision').exists()).toBe(false)
+    expect(wrapper.text()).toContain('无法打开指定会话')
+  })
+  it('会话在屏幕下方或正在查看旧消息时保留未读，滑到末尾再回执', async () => {
+    const visibility = vi.spyOn(globalThis.document, 'visibilityState', 'get').mockReturnValue('hidden')
+    await render({ viewerRole: 'provider', session: { ...closed } })
+    const history = wrapper.get('.history')
+    const bounds = vi.spyOn(history.element, 'getBoundingClientRect').mockReturnValue({ bottom: globalThis.window.innerHeight + 100 })
+    visibility.mockReturnValue('visible')
+    globalThis.window.dispatchEvent(new globalThis.Event('scroll'))
+    expect(mocks.read).not.toHaveBeenCalled()
+    bounds.mockReturnValue({ bottom: 300 })
+    Object.defineProperty(history.element, 'scrollHeight', {value: 600})
+    await history.trigger('scroll')
+    expect(mocks.read).not.toHaveBeenCalled()
+    await wrapper.get('.summary .primary').trigger('click')
+    await flushPromises()
+    expect(history.element.scrollTop).toBe(600)
+    expect(mocks.read).toHaveBeenCalledWith(7, 1)
+  })
+  it('买家停留在刚发布的详情时，收到首条洽谈通知会加载记录', async () => {
+    await render({ viewerRole: 'requester', sessions: [] })
+    mocks.detail.mockResolvedValue(response({request, viewerRole: 'requester', sessions: [
+      { ...closed, role: 'requester', status: 'negotiating', recovery: null, canSendMessage: true }
+    ]}))
+    mocks.receive({ type: 'buy-message.created', data: { sessionId: 7 } })
+    await flushPromises()
+    expect(wrapper.get('.history').text()).toContain('以往报价 7')
+  })
+  it('重审撤回访问后不继续展示旧的报价和发送入口', async () => {
+    await render({ viewerRole: 'provider', session: { ...closed, status:'negotiating', canSendMessage:true, recovery:null } })
+    mocks.messages.mockResolvedValueOnce({ success:false, status:404 })
+    mocks.detail.mockResolvedValueOnce({ success:false, status:404, error:'暂不可见' })
+    mocks.receive({type:'buy-message.created',data:{sessionId:7}})
+    await flushPromises()
+    expect(wrapper.text()).toContain('暂时不可见')
+    expect(wrapper.find('.quote').exists()).toBe(false)
+    expect(wrapper.find('.composer').exists()).toBe(false)
   })
   it('申请到期即移除确认入口', async () => {
     wrapper = mount(BuySessionRecovery, { props: { session: closed, now: Date.now() } })

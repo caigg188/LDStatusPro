@@ -273,7 +273,7 @@
 <script setup>
 import { buyLabel } from '@/components/buy/presentation'
 import { normalizeResourceId } from '@/utils/resourceId'
-import { onMounted, onUnmounted, reactive, ref, computed } from 'vue'
+import { onMounted, onUnmounted, reactive, ref, computed, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRouter } from 'vue-router'
 import {
@@ -337,6 +337,7 @@ const buyLoading = ref(true)
 const buyLoaded = ref(false)
 const buyError = ref('')
 let buyRequestId = 0
+let applyingBuySummary = false
 const sessions = ref([])
 const buyFilter = reactive({
   role: '',
@@ -556,6 +557,7 @@ async function loadSessions(reset = false, background = false) {
   if (reset) buyPagination.page = 1
 
   const requestId = ++buyRequestId
+  const syncAtStart = lastSuccessfulSyncAt.value
   const silent = background && buyLoaded.value && !buyLoading.value && !buyError.value
   buyError.value = ''
   buyLoading.value = !silent
@@ -579,11 +581,15 @@ async function loadSessions(reset = false, background = false) {
     buyPagination.total = Number(pageData.total || 0)
     buyPagination.totalPages = Number(pageData.totalPages || 0)
 
-    notificationSummaryStore.setBuyChatSummary({
-      totalUnread: Number(result.data?.summary?.totalUnread || 0),
-      sessionsWithUnread: Number(result.data?.summary?.sessionsWithUnread || 0),
-      totalSessions: Number(pageData.total || 0)
-    })
+    // A filtered page is not the global total. Never undo a newer SSE snapshot.
+    if (syncAtStart === lastSuccessfulSyncAt.value && result.data?.summary) {
+      applyingBuySummary = true
+      try {
+        notificationSummaryStore.setBuyChatSummary(result.data.summary)
+      } finally {
+        applyingBuySummary = false
+      }
+    }
   } catch (error) {
     if (requestId !== buyRequestId) return
     const message = error.message || '加载会话失败'
@@ -624,17 +630,34 @@ function switchTab(tab) {
   refreshActiveTab()
 }
 
-function handleRealtimeEvent(event) {
-  if (document.visibilityState === 'hidden') return
-  if (event.type === 'system-message.changed') staleTabs.add('system')
-  else if (event.type === 'buy-message.created') staleTabs.add('buy')
-  else return
-  if (!staleTabs.has(activeTab.value)) return
+function invalidateTab(tab) {
+  staleTabs.add(tab)
+  if (document.visibilityState !== 'visible' || activeTab.value !== tab) return
   clearTimeout(realtimeRefreshTimer)
   realtimeRefreshTimer = setTimeout(refreshActiveTab, 120)
 }
 
+function handleRealtimeEvent(event) {
+  if (event.type === 'system-message.changed') invalidateTab('system')
+  if (event.type === 'buy-message.created') invalidateTab('buy')
+}
+
+function resumeInbox() {
+  if (document.visibilityState !== 'visible') return
+  // Reconnect and foreground transitions can miss changes with no net unread delta.
+  invalidateTab('buy')
+  if (activeTab.value === 'system') refreshActiveTab()
+}
+
+watch(() => notificationSummaryStore.isRealtimeConnected, connected => {
+  if (connected) resumeInbox()
+})
+watch(buyChatUnread, () => {
+  if (!applyingBuySummary) invalidateTab('buy')
+}, { flush: 'sync' })
+
 onMounted(() => {
+  document.addEventListener('visibilitychange', resumeInbox)
   unsubscribeRealtime = notificationSummaryStore.subscribeEvents(handleRealtimeEvent)
   loadSystemMessages(true)
   loadSessions(true)
@@ -643,6 +666,7 @@ onMounted(() => {
 onUnmounted(() => {
   systemRequestId++
   buyRequestId++
+  document.removeEventListener('visibilitychange', resumeInbox)
   unsubscribeRealtime?.()
   unsubscribeRealtime = null
   if (realtimeRefreshTimer) clearTimeout(realtimeRefreshTimer)

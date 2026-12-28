@@ -381,6 +381,7 @@ export const BuyRequestListResponseSchema = looseObject({
 export const BuySessionSchema = looseObject({
   id: EntityIdSchema,
   status: NonemptyStringSchema,
+  roundVersion: optional(nullable(NonemptyStringSchema)),
   recovery: optional(nullable(looseObject({
     state: union([literal('available'), literal('incoming'), literal('pending'), literal('declined'), literal('expired'), literal('cooldown')]),
     version: NonemptyStringSchema,
