@@ -102,6 +102,7 @@ export async function createBuySessionRequest(requestId: string | number) {
 
 export async function fetchBuySessionMessagesRequest(sessionId: string | number, options: BuyMessageListOptions = {}) {
   const params = new URLSearchParams({
+    markRead: 'false',
     limit: String(options.limit || 50)
   })
   if (options.sinceId) params.set('sinceId', String(options.sinceId))
@@ -123,9 +124,9 @@ export async function markBuySessionReadRequest(sessionId: string | number, last
   )
 }
 
-export async function sendBuySessionMessageRequest(sessionId: string | number, content: string) {
+export async function sendBuySessionMessageRequest(sessionId: string | number, content: string, roundVersion?: string | null) {
   return withServiceFailure(async () => validateServiceResult(
-    await api.post(`/api/shop/buy-sessions/${sessionId}/messages`, { content }, { auth: 'required' }),
+    await api.post(`/api/shop/buy-sessions/${sessionId}/messages`, roundVersion ? { content, roundVersion } : { content }, { auth: 'required' }),
     BuyMessageCreatedResponseSchema,
     '/api/shop/buy-sessions/:id/messages',
     'BuyMessageCreatedResponse'
@@ -141,9 +142,9 @@ export async function createBuySessionPaymentRequest(sessionId: string | number,
   ), '创建支付订单失败，请稍后重试')
 }
 
-export async function closeBuySessionRequest(sessionId: string | number) {
+export async function closeBuySessionRequest(sessionId: string | number, roundVersion?: string | null) {
   return withServiceFailure(async () => validateServiceResult(
-    await api.post(`/api/shop/buy-sessions/${sessionId}/close`, {}, { auth: 'required' }),
+    await api.post(`/api/shop/buy-sessions/${sessionId}/close`, roundVersion ? { roundVersion } : {}, { auth: 'required' }),
     BuySessionMutationResponseSchema,
     '/api/shop/buy-sessions/:id/close',
     'BuySessionMutationResponse'

@@ -125,7 +125,8 @@ const mayQuote = computed(
     (!props.request.deadline || props.request.deadline > now.value) &&
     (provider.value || quote.value)
 )
-const stale = computed(() => draft.value.expectedVersion !== (quote.value?.version || null))
+const stale = computed(() => draft.value.expectedVersion !== (quote.value?.version || null) ||
+  draft.value.roundVersion !== (props.session.roundVersion || undefined))
 const warning = computed(() => {
   const { amount, days, scope = '', acceptance = '' } = draft.value
   if (!(amount >= 0.01 && amount <= 99999.99) || !/^\d+(?:\.\d{1,2})?$/.test(String(amount)))
@@ -141,6 +142,7 @@ function edit() {
   const q = quote.value
   draft.value = {
     expectedVersion: q?.version || null,
+    roundVersion: props.session.roundVersion || undefined,
     amount: q ? q.cents / 100 : props.request.budgetPrice,
     days: q?.days || 3,
     scope: q?.scope || props.request.deliverables || '',

@@ -36,7 +36,13 @@
           关闭求购
         </button>
       </BuyRequestSummary>
-      <div v-if="activeSession" ref="room" class="room" tabindex="-1">
+      <div v-if="missingSession" class="b-panel b-stack" role="status">
+        <p>无法打开指定会话，请重新选择洽谈</p>
+        <button v-for="s in sessions" :key="s.id" class="b-btn" @click="selectSession(s.id)">
+          {{ s.counterpartyPublicUsername }} · {{ buyLabel(s) }}
+        </button>
+      </div>
+      <div v-else-if="activeSession" ref="room" class="room" tabindex="-1">
         <button
           v-if="viewerRole === 'provider' && sessions.length > 1 && activeSessionId !== sessions[0].id"
           class="b-btn"
@@ -94,7 +100,7 @@
               结束洽谈
             </button>
           </header>
-          <div ref="chatMessageListRef" class="history" role="log" aria-label="私聊记录">
+          <div ref="chatMessageListRef" class="history" @scroll.passive="acknowledgeVisibleMessages" role="log" aria-label="私聊记录">
             <button
               v-if="hasOlderMessages"
               class="b-btn"
@@ -105,12 +111,12 @@
             </button>
             <div v-for="(m, i) in visibleMessages" :key="m.id" class="bubble" :class="messageClass(m)">
               <time :title="formatMessageTime(m.createdAt)">{{ formatRelativeTime(m.createdAt) }}</time>
-              <small v-if="m.messageType === 'offer' && (!activeSession.offer || i < lastRecovery)" class="past">历史报价 · 仅供参考</small>
+              <small v-if="m.messageType === 'offer' && (!activeSession.offer || i < lastRevision)" class="past">历史报价 · 仅供参考</small>
               <p class="b-text">{{ m.content }}</p>
             </div>
             <BuyQuote
               v-if="canNegotiate(requestData, activeSession)"
-              :key="activeSession.id"
+              :key="[activeSession.id, activeSession.roundVersion].join('/')"
               :session="activeSession"
               :request="requestData"
               :saving="actionLoading"
@@ -208,14 +214,24 @@ const requestData = ref(null)
 const viewerRole = ref('guest')
 const sessions = ref([])
 const activeSessionId = ref(0)
+const missingSession = ref(false)
 const room = ref(null)
 const now = ref(Date.now())
 let clock = null
 
+let jumpAfterLoad = false
 async function jumpToChat() {
+  if (!messages.value.length && loadingMessages.value) {
+    jumpAfterLoad = true
+    return
+  }
   await nextTick()
   room.value?.focus({ preventScroll: true })
-  room.value?.scrollIntoView?.({ block: 'start' })
+  await scrollToBottom()
+  // Keep the decision buttons above the mobile navigation and the latest event in view.
+  const footer = room.value?.querySelector('.thread footer')
+  if (footer) footer.scrollIntoView?.({ block: 'end' })
+  void acknowledgeVisibleMessages()
 }
 
 const choices = ref(null)
@@ -252,6 +268,8 @@ let chatFallbackTimer = null
 let unsubscribeRealtime = null
 let messageFetchVersion = 0
 let messageReloadPending = false
+let acknowledgedId = 0
+let disposed = false
 const MESSAGE_SYNC_TOAST_INTERVAL = 15000
 const MESSAGE_FETCH_LIMIT = 50
 const CHAT_FALLBACK_INTERVAL = 15000
@@ -277,7 +295,11 @@ const visibleMessages = computed(() => {
     : messages.value
 })
 
-const lastRecovery = computed(() => visibleMessages.value.findLastIndex(m => m.messageType === 'recovery_accepted'))
+const lastRevision = computed(() => visibleMessages.value.findLastIndex(m =>
+  ['recovery_accepted', 'request_revised'].includes(m.messageType)))
+watch(() => activeSession.value?.roundVersion, () => {
+  messageInput.value = ''
+})
 watch(() => activeSession.value?.canSendMessage, (enabled) => {
   if (!enabled) messageInput.value = ''
 })
@@ -344,7 +366,8 @@ function mergeMessages(currentList = [], incomingList = []) {
     const id = normalizeResourceId(item?.id || 0)
     if (!!id) merged.set(id, item)
   }
-  return Array.from(merged.values()).sort((a, b) => Number(a.createdAt || 0) - Number(b.createdAt || 0))
+  // The API pages in insertion order. Timestamps can tie or move backwards.
+  return Array.from(merged.values())
 }
 
 function notifyMessageSyncError(message, immediate = false) {
@@ -364,6 +387,27 @@ function isNearBottom(threshold = 64) {
   const el = chatMessageListRef.value
   if (!el) return true
   return el.scrollHeight - el.scrollTop - el.clientHeight <= threshold
+}
+
+async function acknowledgeVisibleMessages() {
+  const el = chatMessageListRef.value
+  const id = activeSessionId.value
+  const last = normalizeResourceId(messages.value.at(-1)?.id || 0)
+  if (!el || !id || !last || last === acknowledgedId || disposed || loadingOlderMessages.value ||
+      document.visibilityState !== 'visible' || !isNearBottom()) return
+  // A long brief can put the entire conversation below the fold, especially on mobile.
+  const { bottom } = el.getBoundingClientRect()
+  const visibleEnd = window.visualViewport?.height ?? window.innerHeight
+  if (bottom < 0 || bottom > visibleEnd) return
+  acknowledgedId = last
+  try {
+    const result = await markBuySessionReadRequest(id, last)
+    if (!result?.success) throw new Error('同步已读状态失败')
+    if (activeSessionId.value === id && !disposed && !notificationSummaryStore.isRealtimeConnected)
+      void notificationSummaryStore.refresh({ force: true })
+  } catch {
+    if (activeSessionId.value === id && acknowledgedId === last) acknowledgedId = 0
+  }
 }
 
 async function scrollToBottom() {
@@ -387,6 +431,8 @@ watch(
   () => {
     // Never show or send the previous counterparty's draft while a different session loads.
     ++messageFetchVersion
+    acknowledgedId = 0
+    jumpAfterLoad = false
     messages.value = []
     messageInput.value = ''
     hasOlderMessages.value = false
@@ -429,12 +475,16 @@ async function applyDetailState(data = {}, version) {
     const exists = sessions.value.some((item) => item.id === activeSessionId.value)
     const preferredExists = !!preferredSessionId && sessions.value.some((item) => item.id === preferredSessionId)
 
-    if (preferredExists) {
+    missingSession.value = !!route.query.session && !preferredExists
+    if (missingSession.value) {
+      activeSessionId.value = 0
+    } else if (preferredExists) {
       activeSessionId.value = preferredSessionId
     } else if (!exists) {
       activeSessionId.value = sessions.value[0].id
     }
   } else {
+    missingSession.value = false
     activeSessionId.value = 0
     messages.value = []
     hasOlderMessages.value = false
@@ -522,14 +572,13 @@ async function loadMessages(options = {}) {
   const normalizedOptions = typeof options === 'boolean' ? { reset: options } : options || {}
   const reset = !!normalizedOptions.reset
   const loadBefore = !!normalizedOptions.before
-  if (!activeSessionId.value) return
+  if (disposed || !activeSessionId.value) return
   if ((loadingMessages.value || loadingOlderMessages.value) && !reset) {
     if (!loadBefore) messageReloadPending = true
     return
   }
 
   const targetSessionId = activeSessionId.value
-  const fetchVersion = ++messageFetchVersion
   const currentMessages = [...messages.value]
   const beforeId = loadBefore ? normalizeResourceId(currentMessages[0]?.id || 0) : 0
   const sinceId =
@@ -537,6 +586,11 @@ async function loadMessages(options = {}) {
       ? 0
       : normalizeResourceId(currentMessages[currentMessages.length - 1]?.id || 0)
   if (loadBefore && !beforeId) return
+  const fetchVersion = ++messageFetchVersion
+  if (reset) {
+    loadingOlderMessages.value = false
+    messageReloadPending = false
+  }
   const shouldAutoScroll = reset || (!loadBefore && isNearBottom())
   const previousScrollTop = loadBefore ? Number(chatMessageListRef.value?.scrollTop || 0) : 0
   const previousScrollHeight = loadBefore ? Number(chatMessageListRef.value?.scrollHeight || 0) : 0
@@ -552,15 +606,19 @@ async function loadMessages(options = {}) {
       sinceId,
       beforeId
     })
+    if (fetchVersion !== messageFetchVersion || activeSessionId.value !== targetSessionId) return
     if (!result.success) {
+      if (result.status === 403 || result.status === 404) {
+        await loadDetail(false)
+        return
+      }
       notifyMessageSyncError(result.error || '加载会话消息失败，请稍后重试', reset || currentMessages.length === 0)
       return
     }
-    if (fetchVersion !== messageFetchVersion || activeSessionId.value !== targetSessionId) return
 
     const list = result.data?.messages || []
     const pagination = result.data?.pagination || {}
-    if (reset) {
+    if (reset || !currentMessages.length) {
       messages.value = mergeMessages([], list)
       hasOlderMessages.value = !!pagination.hasMoreBefore
     } else if (loadBefore) {
@@ -571,22 +629,8 @@ async function loadMessages(options = {}) {
     }
 
     if (!loadBefore && pagination.hasMoreAfter) messageReloadPending = true
-    const currentSession = sessions.value.find((item) => item.id === targetSessionId)
-    const unreadBefore = Number(currentSession?.unreadCount || 0)
-    if (!loadBefore && currentSession && unreadBefore > 0) {
-      currentSession.unreadCount = 0
-      notificationSummaryStore.markBuyChatRead(unreadBefore)
-    }
-
-    const latestMessageId = normalizeResourceId(
-      pagination.latestMessageId || messages.value[messages.value.length - 1]?.id || 0
-    )
-    if (!loadBefore && !!latestMessageId && document.visibilityState === 'visible') {
-      void markBuySessionReadRequest(targetSessionId, latestMessageId)
-    }
-
     const sessionState = result.data?.session || null
-    if (sessionState && activeSession.value) {
+    if (!loadBefore && sessionState && activeSession.value) {
       const changed =
         activeSession.value.paymentOrderStatus !== sessionState.paymentOrderStatus ||
         (sessionState.requestStatus && requestData.value?.status !== sessionState.requestStatus)
@@ -597,23 +641,32 @@ async function loadMessages(options = {}) {
       }
     }
 
+    if (fetchVersion !== messageFetchVersion) return
     if (loadBefore) {
       await restoreScrollPosition(previousScrollTop, previousScrollHeight)
     } else if (shouldAutoScroll) {
       await scrollToBottom()
     }
+
+    if (!loadBefore) {
+      await nextTick()
+      if (fetchVersion === messageFetchVersion) void acknowledgeVisibleMessages()
+    }
   } catch (error) {
-    notifyMessageSyncError(error.message || '加载会话消息失败，请稍后重试', reset || currentMessages.length === 0)
+    if (fetchVersion === messageFetchVersion)
+      notifyMessageSyncError(error.message || '加载会话消息失败，请稍后重试', reset || currentMessages.length === 0)
   } finally {
-    if (fetchVersion === messageFetchVersion && !loadBefore) {
+    if (fetchVersion === messageFetchVersion) {
       loadingMessages.value = false
-    }
-    if (loadBefore) {
       loadingOlderMessages.value = false
-    }
-    if (!loadBefore && messageReloadPending) {
-      messageReloadPending = false
-      void loadMessages(false)
+      if (jumpAfterLoad) {
+        jumpAfterLoad = false
+        if (activeSessionId.value === targetSessionId && requestData.value) void jumpToChat()
+      }
+      if (messageReloadPending) {
+        messageReloadPending = false
+        void loadMessages(false)
+      }
     }
   }
 }
@@ -635,7 +688,7 @@ function syncChatFallback() {
 function handleRealtimeNotification(event) {
   if (event.type !== 'buy-message.created') return
   if (normalizeResourceId(event.data?.sessionId || 0) !== activeSessionId.value) {
-    if (viewerRole.value === 'requester' && document.visibilityState === 'visible') void loadDetail(false)
+    if (viewerRole.value === 'requester' && document.visibilityState === 'visible') void refreshRoster()
     return
   }
   if (document.visibilityState === 'hidden') return
@@ -644,6 +697,7 @@ function handleRealtimeNotification(event) {
 
 async function selectSession(sessionId) {
   if (!sessionId) return
+  missingSession.value = false
   activeSessionId.value = sessionId
   router
     .replace({
@@ -691,7 +745,7 @@ async function sendMessage() {
   const targetSessionId = activeSessionId.value
   sendingMessage.value = true
   try {
-    const result = await sendBuySessionMessageRequest(targetSessionId, content)
+    const result = await sendBuySessionMessageRequest(targetSessionId, content, activeSession.value?.roundVersion)
     if (targetSessionId !== activeSessionId.value) return
     if (!result.success) {
       if (result.status === 400 && result.error && messageInput.value.trim() === content) {
@@ -699,6 +753,7 @@ async function sendMessage() {
         return
       }
       toast.error(result.error || '发送失败')
+      if (result.status === 409) await loadMessages(false)
       return
     }
     if (messageInput.value.trim() === content) messageInput.value = ''
@@ -775,17 +830,19 @@ async function closeSession() {
   if (actionLoading.value) return
   if (!activeSessionId.value) return
   const target = activeSessionId.value
+  const roundVersion = activeSession.value?.roundVersion
   const confirmed = await dialog.confirm(
     '聊天记录会保留，当前报价会失效。符合条件时，恢复洽谈需要双方同意。',
     { title: '结束这次洽谈', confirmText: '结束洽谈' }
   )
-  if (!confirmed || target !== activeSessionId.value) return
+  if (!confirmed || target !== activeSessionId.value || roundVersion !== activeSession.value?.roundVersion) return
 
   actionLoading.value = true
   try {
-    const result = await closeBuySessionRequest(target)
+    const result = await closeBuySessionRequest(target, roundVersion)
     if (!result.success) {
       toast.error(result.error || '关闭失败')
+      if (result.status === 409) await loadMessages(false)
       return
     }
     toast.success('会话已关闭')
@@ -837,9 +894,16 @@ function tick() {
   }
 }
 
+async function refreshRoster() {
+  const previous = activeSessionId.value
+  await loadDetail(false)
+  if (activeSessionId.value && activeSessionId.value !== previous && !loadingMessages.value)
+    await loadMessages(true)
+}
+
 function handleVisibilityChange() {
   if (document.visibilityState === 'visible') {
-    if (viewerRole.value === 'requester') void loadDetail(false)
+    if (viewerRole.value === 'requester') void refreshRoster()
     loadMessages(false)
   }
 }
@@ -851,11 +915,15 @@ onMounted(async () => {
   if (activeSessionId.value) {
     await loadMessages(true)
   }
+  if (disposed) return
   syncChatFallback()
   document.addEventListener('visibilitychange', handleVisibilityChange)
+  window.addEventListener('scroll', acknowledgeVisibleMessages, { passive: true })
+  window.addEventListener('resize', acknowledgeVisibleMessages)
 })
 
 onUnmounted(() => {
+  disposed = true
   clearInterval(clock)
   ++detailVersion
   ++messageFetchVersion
@@ -864,6 +932,8 @@ onUnmounted(() => {
   unsubscribeRealtime?.()
   unsubscribeRealtime = null
   document.removeEventListener('visibilitychange', handleVisibilityChange)
+  window.removeEventListener('scroll', acknowledgeVisibleMessages)
+  window.removeEventListener('resize', acknowledgeVisibleMessages)
 })
 
 watch(
@@ -876,6 +946,7 @@ watch(
 
 watch([requestId, () => userStore.sessionKey, isLoggedIn], async () => {
   ++detailVersion
+  missingSession.value = false
   activeSessionId.value = 0
   requestData.value = null
   requestDetailState.value = null
@@ -889,9 +960,9 @@ watch(
   () => route.query.session,
   async () => {
     const preferredSessionId = getPreferredSessionId()
-    if (!preferredSessionId) return
-    if (preferredSessionId === activeSessionId.value) return
-    if (!sessions.value.some((item) => item.id === preferredSessionId)) {
+    if (!preferredSessionId && !route.query.session && !missingSession.value) return
+    if (preferredSessionId && preferredSessionId === activeSessionId.value) return
+    if (!preferredSessionId || !sessions.value.some((item) => item.id === preferredSessionId)) {
       if (!sessions.value.length || loading.value) return
       await loadDetail(false)
       await loadMessages(true)
@@ -1014,6 +1085,7 @@ watch(
 }
 .thread footer {
   gap: 8px;
+  scroll-margin-bottom: 16px;
 }
 .composer {
   display: grid;
@@ -1079,6 +1151,9 @@ watch(
 }
 @media (max-width: 767px) {
   .room { gap: 8px; }
+  .thread footer, .thread footer :deep(button) {
+    scroll-margin-bottom: calc(var(--mobile-nav-height) + 12px + env(safe-area-inset-bottom, 0px));
+  }
   .bookmark span, .choices small { display: none; }
   .choices button {
     flex-basis: 145px;
