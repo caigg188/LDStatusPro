@@ -385,10 +385,15 @@ watch(
 
 <style scoped>
 .corner-menu {
+  /* 顶栏控件、上下内边距和安全区之外，再留 8px 给按钮及焦点轮廓。 */
+  --header-clearance: calc(env(safe-area-inset-top, 0px) + var(--header-profile-size) + var(--space-6) + var(--space-2));
+  --menu-height: var(--corner-size, 52px);
+  --menu-bottom: var(--corner-offset, 80px);
+  --max-lift: max(0px, calc(100dvh - var(--header-clearance) - var(--menu-height) - var(--menu-bottom)));
   position: fixed;
   right: 20px;
-  bottom: var(--corner-offset, 80px);
-  translate: 0 calc(-1 * var(--avoid-lift));
+  bottom: var(--menu-bottom);
+  translate: 0 calc(-1 * min(var(--avoid-lift), var(--max-lift)));
   width: 190px;
   height: 190px;
   z-index: 120;
@@ -455,10 +460,12 @@ watch(
   --corner-merchant-hover-shadow: 0 14px 26px var(--palette-rgba-104-66-10-0p28), inset 0 1px 0 var(--palette-rgba-255-240-214-0p1);
 }
 
-.corner-menu.is-open {
-  /* 展开时为上方扇形菜单留出半径、按钮高度和边距。 */
-  --menu-height: 176px;
-  translate: 0 min(0px, max(calc(-1 * var(--avoid-lift)), calc(var(--menu-height) + var(--corner-offset, 80px) - 100dvh)));
+/* 扇形半径 116px、最大按钮 46px、底部偏移 6px。 */
+.corner-menu.is-open { --menu-height: 168px; }
+
+@media (min-width: 768px) {
+  .corner-menu:not(.is-open):has(.backtop-button) { --menu-height: 116px; }
+  .corner-menu.is-open:has(.backtop-button) { --menu-height: 244px; }
 }
 
 .corner-menu.is-visible {
@@ -697,8 +704,10 @@ watch(
   transform: rotate(45deg) scale(0.9);
 }
 
-@media (max-width: 767px) {
+@media (max-width: 767px), (max-height: 800px) {
   /* 回顶排在扇形左端，横屏也不需要再向上占一行。 */
+  .corner-menu.is-open:has(.backtop-button) { --menu-height: 168px; }
+
   .corner-menu.is-open .backtop-button {
     bottom: 0;
     right: 0;
@@ -708,8 +717,8 @@ watch(
 
 @media (max-width: 639px) {
   .corner-menu {
+    --menu-bottom: var(--corner-offset, 96px);
     right: 16px;
-    bottom: var(--corner-offset, 96px);
     width: 170px;
     height: 170px;
   }
