@@ -2070,13 +2070,13 @@ async function handleOpenStore() {
 }
 
 .nav-type.cdk {
-  background: var(--status-info-surface);
-  color: var(--status-info);
+  background: var(--color-info-bg);
+  color: var(--color-info);
 }
 
 .nav-type.store {
-  background: var(--status-success-surface);
-  color: var(--status-success);
+  background: var(--color-success-bg);
+  color: var(--color-success);
 }
 
 /* 主内容区 - 桌面端左右布局 */
@@ -2601,7 +2601,7 @@ async function handleOpenStore() {
   align-items: baseline;
   gap: 12px;
   padding: 16px 20px;
-  background: var(--price-surface);
+  background: var(--price-background);
   border-radius: 14px;
 }
 
@@ -2625,7 +2625,7 @@ async function handleOpenStore() {
 }
 
 .price-main.discounted {
-  color: var(--status-danger);
+  color: var(--color-danger);
 }
 
 .price-original {
@@ -2680,12 +2680,12 @@ async function handleOpenStore() {
 }
 
 .status-text.low {
-  color: var(--status-danger);
+  color: var(--color-danger);
   font-weight: 500;
 }
 
 .status-item.hot .status-text {
-  color: var(--status-warning);
+  color: var(--color-warning);
   font-weight: 500;
 }
 
@@ -2764,7 +2764,7 @@ async function handleOpenStore() {
 .purchase-limit-order-link {
   width: fit-content;
   margin-top: var(--space-1);
-  color: var(--status-info);
+  color: var(--color-info);
   font-size: 12px;
   font-weight: 600;
   line-height: 1.4;
@@ -2784,17 +2784,17 @@ async function handleOpenStore() {
 }
 
 .purchase-condition-item.is-satisfied .purchase-condition-icon {
-  background: var(--status-success-surface);
-  color: var(--status-success);
+  background: var(--color-success-bg);
+  color: var(--color-success);
 }
 
 .purchase-condition-item.is-blocked .purchase-condition-icon,
 .purchase-condition-item.is-blocked .purchase-condition-copy strong {
-  color: var(--status-danger);
+  color: var(--color-danger);
 }
 
 .purchase-condition-item.is-blocked .purchase-condition-icon {
-  background: var(--status-danger-surface);
+  background: var(--color-danger-bg);
 }
 
 .maintenance-order-notice {
@@ -3225,8 +3225,8 @@ async function handleOpenStore() {
   align-items: center;
   padding: 2px 8px;
   border-radius: 999px;
-  background: var(--status-success-surface);
-  color: var(--status-success);
+  background: var(--palette-hex-e8f6e8);
+  color: var(--palette-hex-2f855a);
   font-size: 11px;
   font-weight: 600;
 }
@@ -3316,7 +3316,7 @@ async function handleOpenStore() {
 }
 
 .comment-action-item.danger {
-  color: var(--status-danger);
+  color: var(--color-danger);
 }
 
 .comment-action-item:disabled {

@@ -1320,13 +1320,13 @@ button.order-option-row:disabled {
 }
 
 .coupon-error {
-  color: var(--status-warning);
-  background: var(--status-warning-surface);
+  color: var(--color-warning);
+  background: var(--color-warning-bg);
 }
 
 .coupon-selection-notice {
-  color: var(--status-success);
-  background: var(--status-success-surface);
+  color: var(--color-success);
+  background: var(--color-success-bg);
 }
 
 .checkout-sidebar {
@@ -1539,8 +1539,8 @@ button.order-option-row:disabled {
 .submit-block-message {
   padding: var(--space-3);
   border-radius: 10px;
-  background: var(--status-warning-surface);
-  color: var(--status-warning);
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
 }
 
 .confirm-button {
@@ -1550,16 +1550,16 @@ button.order-option-row:disabled {
   justify-content: center;
   gap: var(--space-2);
   border-radius: 14px;
-  background: var(--status-success);
-  box-shadow: var(--elevation-sm);
-  color: var(--text-inverse);
+  background: var(--publish-btn-bg);
+  box-shadow: var(--publish-btn-shadow);
+  color: var(--publish-btn-color);
   font-size: 14px;
   font-weight: 750;
   transition: filter .2s ease, box-shadow .2s ease, transform .15s ease;
 }
 
 .confirm-button:hover:not(:disabled) {
-  box-shadow: var(--elevation-md);
+  box-shadow: var(--publish-btn-hover-shadow);
   filter: brightness(1.03);
 }
 

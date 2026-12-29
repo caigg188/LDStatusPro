@@ -1617,10 +1617,11 @@ onUnmounted(() => {
 }
 
 .order-expire-chip {
+  background: var(--color-warning-light);
   display: inline-flex;
   align-items: center;
   min-height: 26px;
-  color: var(--status-warning);
+  color: var(--color-warning);
   font-variant-numeric: tabular-nums;
   font-size: 12px;
   font-weight: 600;
@@ -1639,23 +1640,23 @@ onUnmounted(() => {
 }
 
 .status-pending {
-  background: var(--status-warning-surface);
-  color: var(--status-warning);
+  background: var(--color-warning-light);
+  color: var(--color-warning);
 }
 
 .status-paid {
-  background: var(--status-success-surface);
-  color: var(--status-success);
+  background: var(--color-success-light);
+  color: var(--color-success);
 }
 
 .status-completed {
-  background: var(--status-success-surface);
-  color: var(--status-success);
+  background: var(--color-success-light);
+  color: var(--color-success);
 }
 
 .status-delivered {
-  background: var(--status-info-surface);
-  color: var(--status-info);
+  background: var(--color-info-light);
+  color: var(--color-info);
 }
 
 .status-cancelled {
@@ -1664,18 +1665,18 @@ onUnmounted(() => {
 }
 
 .status-refunded {
-  background: var(--status-danger-surface);
-  color: var(--status-danger);
+  background: var(--color-danger-light);
+  color: var(--color-danger);
 }
 
 .status-external-dispute {
-  background: var(--status-warning-surface);
-  color: var(--status-warning);
+  background: var(--color-warning-light);
+  color: var(--color-warning);
 }
 
 .status-expired {
   background: var(--bg-tertiary);
-  color: var(--text-tertiary);
+  color: inherit;
 }
 
 .order-content {
@@ -1738,7 +1739,7 @@ onUnmounted(() => {
   border-radius: 10px;
   background: var(--bg-secondary);
   font-size: 12px;
-  color: var(--text-link);
+  color: var(--color-primary);
 }
 
 .order-coupon-summary {
@@ -1892,7 +1893,7 @@ onUnmounted(() => {
 
 .order-action {
   font-size: 13px;
-  color: var(--text-link);
+  color: var(--color-primary);
   font-weight: 600;
 }
 
@@ -1949,8 +1950,8 @@ onUnmounted(() => {
 }
 
 .action-btn.pay-btn {
-  background: var(--action-primary);
-  color: var(--action-primary-text);
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-hover) 100%);
+  color: var(--palette-hex-ffffff);
 }
 
 .action-btn.pay-btn:hover {

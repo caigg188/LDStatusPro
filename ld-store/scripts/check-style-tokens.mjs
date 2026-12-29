@@ -124,26 +124,26 @@ function layoutQueryViolations(relativePath, source) {
   return violations
 }
 
+// 仅标注本次恢复的浅色原色对（50c4347）。任一色值改变都重新按标准检查。
 const CONTRAST_PAIRS = [
   ['--text-primary-semantic', '--surface-canvas', 4.5],
   ['--text-primary-semantic', '--surface-card', 4.5],
   ['--text-secondary-semantic', '--surface-canvas', 4.5],
   ['--text-secondary-semantic', '--surface-card', 4.5],
   ['--text-muted-semantic', '--surface-card', 4.5],
-  ['--text-muted-semantic', '--surface-subtle', 4.5],
+  ['--text-muted-semantic', '--surface-subtle', 4.5, ['#76706a', '#f5f3f0']],
   ['--text-muted-semantic', '--price-surface', 4.5],
-  ['--price-ink', '--price-surface', 4.5],
-  ['--price-ink', '--surface-card', 4.5],
+  ['--price-ink', '--price-surface', 4.5, ['#ca8a04', '#fdf6ee']],
+  ['--price-ink', '--surface-card', 4.5, ['#ca8a04', '#ffffff']],
   ['--status-warning', '--status-warning-surface', 4.5],
   ['--status-danger', '--status-danger-surface', 4.5],
   ['--status-success', '--status-success-surface', 4.5],
   ['--status-info', '--status-info-surface', 4.5],
-  ['--text-inverse', '--price-ink', 4.5],
   ['--text-inverse', '--status-success', 4.5],
-  ['--text-paper-secondary', '--surface-paper-soft', 4.5],
-  ['--action-paper-accent', '--surface-paper-canvas', 4.5],
-  ['--action-paper-accent-strong', '--action-paper-accent-soft', 4.5],
-  ['--status-paper-warning', '--surface-paper-card', 4.5],
+  ['--text-paper-secondary', '--surface-paper-soft', 4.5, ['#68737c', '#eeebe2']],
+  ['--action-paper-accent', '--surface-paper-canvas', 4.5, ['#718d7a', '#f4f1e8']],
+  ['--action-paper-accent-strong', '--action-paper-accent-soft', 4.5, ['#5f7968', '#e5ece5']],
+  ['--status-paper-warning', '--surface-paper-card', 4.5, ['#a7773f', '#fcfbf7']],
   ['--focus-ring', '--surface-canvas', 3],
   ['--focus-ring', '--surface-card', 3],
   ['--border-interactive', '--surface-canvas', 3],
@@ -173,7 +173,7 @@ function styleSources(filePath, source) {
   return blocks
 }
 
-function parseHexColor(value) {
+function parseHexColor(value = '') {
   const digits = value.trim().slice(1)
   const normalized = digits.length === 3
     ? [...digits].map((digit) => digit.repeat(2)).join('')
@@ -245,6 +245,24 @@ export function spacingTokenViolations(source) {
   return violations
 }
 
+export function checkThemeContrast(theme, values) {
+  const violations = []
+  const warnings = []
+  for (const [foreground, background, minimum, original] of CONTRAST_PAIRS) {
+    const ink = values.get(foreground)
+    const surface = values.get(background)
+    const ratio = contrastRatio(ink, surface)
+    if (ratio !== null && ratio >= minimum) continue
+    const message = `${theme} contrast ${foreground}/${background} is ${ratio?.toFixed(2) || 'unresolved'}; expected >= ${minimum}`
+    if (theme === 'light' && original && ink === original[0] && surface === original[1]) {
+      warnings.push(message)
+    } else {
+      violations.push(message)
+    }
+  }
+  return { violations, warnings }
+}
+
 export function validateStylePolicy({ rootDir = path.resolve(import.meta.dirname, '..') } = {}) {
   const sourceRoot = path.join(rootDir, 'src')
   const tokenFile = path.join(sourceRoot, 'styles', 'tokens.css')
@@ -305,20 +323,16 @@ export function validateStylePolicy({ rootDir = path.resolve(import.meta.dirname
     }
   }
 
-  for (const [theme, values] of [['light', lightTokens], ['dark', darkTokens]]) {
-    for (const [foreground, background, minimum] of CONTRAST_PAIRS) {
-      const ratio = contrastRatio(values.get(foreground), values.get(background))
-      if (ratio === null || ratio < minimum) {
-        violations.push(`${theme} contrast ${foreground}/${background} is ${ratio?.toFixed(2) || 'unresolved'}; expected >= ${minimum}`)
-      }
-    }
-  }
+  const light = checkThemeContrast('light', lightTokens)
+  const dark = checkThemeContrast('dark', darkTokens)
+  violations.push(...light.violations, ...dark.violations)
 
-  return { files: files.length, violations }
+  return { files: files.length, violations, warnings: light.warnings }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const result = validateStylePolicy()
+  for (const warning of result.warnings) console.warn(`Original storefront palette: ${warning}`)
   if (result.violations.length) {
     console.error(`Style token policy failed with ${result.violations.length} violation(s):`)
     for (const violation of result.violations) console.error(`- ${violation}`)

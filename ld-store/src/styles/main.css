@@ -48,9 +48,9 @@ html.theme-transition *::after {
   /* 文本色 */
   --text-primary: var(--text-primary-semantic);
   --text-secondary: var(--text-secondary-semantic);
-  --text-tertiary: var(--text-muted-semantic);
+  --text-tertiary: var(--palette-hex-999999);
   --text-muted: var(--palette-hex-b5a898);
-  --text-placeholder: var(--text-muted-semantic);
+  --text-placeholder: var(--palette-hex-b5a898);
   
   /* 边框色 */
   --border-light: var(--palette-hex-f0ede9);
