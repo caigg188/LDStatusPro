@@ -51,7 +51,7 @@
               @keyup.enter="loadSystemMessages(true)"
             />
             <button class="toolbar-search-btn" aria-label="执行系统消息搜索" title="搜索" @click="loadSystemMessages(true)">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <Search :size="16" aria-hidden="true" />
             </button>
             <button v-if="systemFilter.search" class="toolbar-search-clear" aria-label="清空系统消息搜索" title="清空" @click="resetSystemFilter">×</button>
           </div>
@@ -175,7 +175,7 @@
               @keyup.enter="loadSessions(true)"
             />
             <button class="toolbar-search-btn" aria-label="执行求购洽谈搜索" title="搜索" @click="loadSessions(true)">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <Search :size="16" aria-hidden="true" />
             </button>
             <button v-if="buyFilter.role || buyFilter.status || buyFilter.search" class="toolbar-search-clear" aria-label="清空求购洽谈筛选" title="清空" @click="resetBuyFilter">×</button>
           </div>
@@ -271,6 +271,7 @@
 </template>
 
 <script setup>
+import { Search } from '@lucide/vue'
 import { buyLabel } from '@/components/buy/presentation'
 import { normalizeResourceId } from '@/utils/resourceId'
 import { onMounted, onUnmounted, reactive, ref, computed, watch } from 'vue'
@@ -694,6 +695,8 @@ onUnmounted(() => {
 
 .page-title {
   margin: 0;
+  line-height: 1.2;
+  font-weight: 700;
   font-size: var(--text-display);
   color: var(--text-primary);
 }
@@ -728,6 +731,7 @@ onUnmounted(() => {
 }
 
 .summary-value {
+  font-variant-numeric: tabular-nums;
   display: flex;
   align-items: center;
   height: 1.5em;
@@ -739,7 +743,7 @@ onUnmounted(() => {
 .summary-value .list-placeholder { height: 19px; width: 40px; }
 
 .summary-value.highlight {
-  color: var(--color-warning);
+  color: var(--status-warning);
 }
 
 /* tab-switch via LiquidTabs */
@@ -806,8 +810,8 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   padding: 0;
   border-radius: 8px;
   background: var(--glass-bg-heavy);
@@ -1261,10 +1265,6 @@ onUnmounted(() => {
 @media (max-width: 639px) {
   .system-card.message-placeholder { min-height: 101px; }
   .session-card.message-placeholder { min-height: 194px; }
-
-  .page-title {
-    font-size: 20px;
-  }
 
   .page-subtitle {
     font-size: 12px;

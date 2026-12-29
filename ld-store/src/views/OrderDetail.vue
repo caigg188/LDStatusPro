@@ -1384,7 +1384,7 @@ onUnmounted(() => {
   padding: 0;
   border: none;
   background: none;
-  color: var(--color-primary);
+  color: var(--text-link);
   cursor: pointer;
   transition: opacity 0.2s ease;
 }
@@ -1413,7 +1413,8 @@ onUnmounted(() => {
 .info-value.price {
   font-size: 20px;
   font-weight: 700;
-  color: var(--palette-hex-cfa76f);
+  font-variant-numeric: tabular-nums;
+  color: var(--price-ink);
 }
 
 /* 订单类型标签（避免和全局 .type-badge 冲突） */
@@ -1694,8 +1695,8 @@ onUnmounted(() => {
 .pay-btn {
   flex: 1;
   padding: 16px 32px;
-  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-hover) 100%);
-  color: var(--palette-hex-ffffff);
+  background: var(--action-primary);
+  color: var(--action-primary-text);
   border: none;
   border-radius: 14px;
   font-size: 16px;

@@ -4,7 +4,12 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { createRouter, createMemoryHistory } from 'vue-router'
 import CornerActionMenu from './CornerActionMenu.vue'
 let wrapper
-afterEach(() => { wrapper?.unmount(); vi.useRealTimers() })
+afterEach(() => {
+  wrapper?.unmount()
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+  vi.useRealTimers()
+})
 it('keeps collapsed actions inert, restores focus on Escape, and routes announcements from the expanded menu', async () => {
   vi.useFakeTimers()
   const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/:pathMatch(.*)*', component: { template: '<div />' } }] })
@@ -26,4 +31,39 @@ it('keeps collapsed actions inert, restores focus on Escape, and routes announce
   await flushPromises()
   expect(router.currentRoute.value.path).toBe('/announcements')
   expect(trigger.attributes('aria-expanded')).toBe('false')
+})
+
+it('lifts a floating button above filters and returns it when the path clears', async () => {
+  vi.useFakeTimers()
+  vi.stubGlobal('innerWidth', 360)
+  vi.stubGlobal('innerHeight', 640)
+  const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/:pathMatch(.*)*', component: { template: '<div />' } }] })
+  await router.push('/')
+  wrapper = mount({
+    components: { CornerActionMenu },
+    template: '<div><main class="main-content"><button>筛选</button></main><nav class="app-footer"></nav><CornerActionMenu /></div>'
+  }, { attachTo: document.body, global: { plugins: [router] } })
+  const filter = wrapper.get('main button').element
+  const previous = Object.getOwnPropertyDescriptor(document, 'elementsFromPoint')
+  try {
+    const menu = wrapper.get('.corner-menu').element
+    const trigger = wrapper.get('.corner-fab').element
+    menu.style.position = 'fixed'
+    menu.style.bottom = '72px'
+    Object.defineProperty(trigger, 'offsetHeight', { value: 44 })
+    vi.spyOn(trigger, 'getBoundingClientRect').mockReturnValue({ left: 300, width: 44 })
+    vi.spyOn(filter, 'getBoundingClientRect').mockReturnValue({ top: 508 })
+    const hits = vi.fn((x, y) => x >= 280 && y >= 508 && y < 552 ? [trigger, filter] : [])
+    Object.defineProperty(document, 'elementsFromPoint', { value: hits, configurable: true })
+    await vi.advanceTimersByTimeAsync(500)
+    expect(menu.style.getPropertyValue('--avoid-lift')).toBe('68px')
+
+    hits.mockReturnValue([])
+    window.dispatchEvent(new Event('scroll'))
+    await vi.advanceTimersByTimeAsync(32)
+    expect(menu.style.getPropertyValue('--avoid-lift')).toBe('0px')
+  } finally {
+    if (previous) Object.defineProperty(document, 'elementsFromPoint', previous)
+    else delete document.elementsFromPoint
+  }
 })

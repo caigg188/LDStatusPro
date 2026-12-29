@@ -68,6 +68,7 @@
             <div class="list-placeholder cover"></div>
             <div class="placeholder-body">
               <span class="list-placeholder title"></span>
+              <span class="list-placeholder title-line"></span>
               <span class="list-placeholder details"></span>
               <span class="list-placeholder seller"></span>
               <span class="list-placeholder price"></span>
@@ -559,12 +560,15 @@ onBeforeUnmount(stopSearch)
 .rank { font-weight: 600; color: var(--text-muted-semantic); width: 20px; flex: none; }
 .rank.popular { color: var(--color-warning); font-weight: 750; }
 button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-.products-grid { --result-body-height: 154px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--grid-gap); }
+.products-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--grid-gap); }
 .result-placeholder { border: 1px solid var(--border-light); border-radius: var(--card-radius); background: var(--bg-card); overflow: hidden; box-shadow: var(--elevation-sm); }
 .result-placeholder .cover { height: var(--card-cover-h); border-radius: 0; background: var(--skeleton-base); }
-.placeholder-body, .products-grid :deep(.product-body) { min-height: var(--result-body-height); }
-.placeholder-body { padding: var(--card-pad); display: flex; flex-direction: column; gap: 15px; }
-.placeholder-body .title { margin-top: 5px; height: 13px; width: 72%; }
+.placeholder-body { padding: var(--card-pad); display: flex; flex-direction: column; gap: var(--space-3); }
+.placeholder-body .title { width: 80%; height: 14px; }
+.placeholder-body .title-line { width: 52%; height: 14px; }
+@media (max-width: 1279px) {
+  .placeholder-body::after { content: ""; height: 12px; }
+}
 .placeholder-body .details { margin-top: auto; width: 45%; }
 .placeholder-body .seller { width: 58%; }
 .placeholder-body .price { width: 40%; height: 16px; margin-bottom: 4px; }
@@ -579,15 +583,15 @@ button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px
   .products-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 639px) {
-  .products-grid { --card-cover-h: 95px; --result-body-height: 145px; }
+  .products-grid { --card-cover-h: 95px; }
   .products-grid :deep(.product-meta) { gap: var(--space-1); font-size: 10px; }
-  .products-grid :deep(.product-footer) { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; }
   .products-grid :deep(.product-price) { font-size: 15px; }
   .products-grid :deep(.product-seller) { font-size: 11px; }
   .products-grid :deep(.seller-name) { flex: 1; min-width: 0; }
   .products-grid :deep(.product-stock) { flex-shrink: 0; }
 }
 @media (max-width: 359px) {
-  .products-grid { grid-template-columns: minmax(0, 1fr); --card-cover-h: 142px; }
+  .products-grid { grid-template-columns: minmax(0, 1fr); --card-cover-h: 142px; --product-title-height: 0px; }
+  .placeholder-body .title-line { display: none; }
 }
 </style>

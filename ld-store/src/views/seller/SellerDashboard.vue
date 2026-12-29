@@ -554,7 +554,7 @@ onUnmounted(() => chartObserver?.disconnect())
 .chart-data-table-wrap th, .chart-data-table-wrap td { padding: 9px; border-bottom: 1px solid var(--seller-border); text-align: right; font-variant-numeric: tabular-nums; }
 .chart-data-table-wrap th:first-child, .chart-data-table-wrap td:first-child { text-align: left; }
 
-.section-count { min-width: 28px; height: 28px; display: grid; place-items: center; border-radius: 999px; color: var(--seller-navy); background: var(--seller-jade-soft); font: 700 11px/1 ui-monospace, monospace; }
+.section-count { min-width: 28px; height: 28px; display: grid; place-items: center; border-radius: 999px; color: var(--seller-jade-strong); background: var(--seller-jade-soft); font: 700 11px/1 ui-monospace, monospace; }
 .task-list { padding: 0 14px 16px; }
 .task-item { min-height: 68px; display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 10px; padding: 10px 8px; border-bottom: 1px solid var(--seller-border); color: var(--seller-ink); }
 .task-item:last-child { border-bottom: 0; }

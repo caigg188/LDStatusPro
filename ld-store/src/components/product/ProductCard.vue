@@ -7,7 +7,6 @@
       'product-card',
       {
         'out-of-stock': isOutOfStock,
-        'product-card--stacked': stackedFooter,
         'product-card--featured': showFeaturedBadge,
         'product-card--featured-selection': isSelectionFeatured
       }
@@ -16,12 +15,11 @@
   >
     <CardTilt />
     
-    <!-- 折扣标签 -->
-    <div v-if="showFeaturedBadge" class="badge-stack badge-stack--right">
-      <span v-if="showFeaturedBadge" class="selection-badge" :style="featuredBadgeStyle">{{ featuredBadgeText }}</span>
+    <!-- 付费置顶服务标记 -->
+    <div v-if="showFeaturedBadge" class="badge-stack badge-stack--right" data-avoid-fab>
+      <span class="selection-badge" :style="featuredBadgeStyle">{{ featuredBadgeText }}</span>
     </div>
     
-    <span v-if="product.duoPromotion?.kind === 'paid'" class="duo-ad-label" title="DUO+ 推广">广告</span>
     <!-- 类型标签 -->
     <div v-if="isTestMode || isCdk || isNormal || isStore || isLegacyLink" class="badge-stack">
       <span v-if="isTestMode" class="type-tag test type-tag--stacked">
@@ -36,6 +34,7 @@
     
     <!-- 商品图片 -->
     <div class="product-cover" :style="coverStyle">
+      <span v-if="product.duoPromotion?.kind === 'paid'" class="duo-ad-label" data-avoid-fab title="DUO+ 推广">广告</span>
       <ProductImage
         v-if="product.imageUrl"
         :src="product.imageUrl"
@@ -59,7 +58,7 @@
     </div>
     
     <!-- 商品信息 -->
-    <div class="product-body">
+    <div class="product-body" data-avoid-fab>
       <h3 class="product-name">{{ product.name }}</h3>
       
       <div class="product-meta">
@@ -70,13 +69,6 @@
         <span v-if="hasDiscount" class="product-stock product-discount">
           {{ discountFoldLabel }}
         </span>
-        <time
-          v-if="eventTime && !stackedFooter"
-          class="product-time"
-          :datetime="eventTime.iso"
-          :title="eventTime.title"
-          :aria-label="eventTime.title"
-        >{{ eventTime.card }}</time>
       </div>
       
       <!-- 卖家信息 -->
@@ -115,7 +107,7 @@
             <span class="sr-only">{{ viewCountLabel }}</span>
           </span>
           <time
-            v-if="eventTime && stackedFooter"
+            v-if="eventTime"
             class="product-time"
             :datetime="eventTime.iso"
             :title="eventTime.title"
@@ -172,7 +164,6 @@ const props = defineProps({
     type: Array,
     default: () => []
   },
-  stackedFooter: Boolean,
   imageLoading: {
     type: String,
     default: 'lazy',
@@ -355,7 +346,19 @@ const coverStyle = computed(() => {
 </script>
 
 <style scoped>
-.duo-ad-label { position:absolute; z-index:2; right:10px; bottom:10px; padding:2px 7px; border:1px solid var(--border-color); border-radius:5px; color:var(--text-secondary); background:var(--bg-card); font-size:12px; line-height:1.5; }
+.duo-ad-label {
+  position: absolute;
+  z-index: 2;
+  right: var(--space-2);
+  bottom: var(--space-2);
+  padding: 2px var(--space-2);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-xs);
+  color: var(--text-primary);
+  background: var(--bg-card);
+  font-size: 12px;
+  line-height: 1.5;
+}
 
 .product-card {
   --product-featured-border: var(--palette-rgba-197-151-49-0p24);
@@ -364,7 +367,7 @@ const coverStyle = computed(() => {
     0 1px 0 var(--palette-rgba-255-255-255-0p68) inset,
     0 0 0 1px var(--palette-rgba-255-241-205-0p52) inset;
   --product-featured-cover-shadow: inset 0 -1px 0 var(--palette-rgba-190-149-55-0p18);
-  --product-featured-title: var(--palette-hex-b88622);
+  --product-featured-title: var(--price-ink);
   --product-featured-meta: var(--palette-hex-8a6b37);
   --product-featured-category-bg: var(--palette-hex-f3efe2);
   --product-featured-category-text: var(--palette-hex-8b6520);
@@ -380,7 +383,6 @@ const coverStyle = computed(() => {
   display: flex;
   flex-direction: column;
   height: 100%;
-  container-type: inline-size;
   background-color: var(--product-card-bg, var(--bg-card));
   border-radius: var(--card-radius);
   overflow: hidden;
@@ -430,23 +432,24 @@ const coverStyle = computed(() => {
   z-index: 1;
 }
 
-.product-card.out-of-stock {
+.out-of-stock .product-cover > :not(.duo-ad-label) {
   opacity: 0.7;
 }
 
-.product-card.out-of-stock::after {
+.out-of-stock .product-cover::after {
   content: '已售罄';
   position: absolute;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%) rotate(-15deg);
-  background: var(--product-card-overlay, var(--overlay-bg));
+  background: var(--palette-rgba-0-0-0-0p9);
   color: var(--palette-hex-ffffff);
-  padding: 8px 16px;
-  border-radius: 4px;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-xs);
   font-size: 14px;
   font-weight: 600;
-  z-index: 10;
+  z-index: 1;
+  white-space: nowrap;
 }
 
 .type-tag {
@@ -465,8 +468,8 @@ const coverStyle = computed(() => {
 
 .badge-stack {
   position: absolute;
-  top: 10px;
-  left: 10px;
+  top: var(--space-2);
+  left: var(--space-2);
   z-index: 5;
   display: flex;
   flex-direction: column;
@@ -476,7 +479,7 @@ const coverStyle = computed(() => {
 
 .badge-stack--right {
   left: auto;
-  right: 10px;
+  right: var(--space-2);
   align-items: flex-end;
 }
 
@@ -693,6 +696,8 @@ const coverStyle = computed(() => {
 
 
 .product-name {
+  min-height: var(--product-title-height, 2.8em);
+  min-height: var(--product-title-height, 2lh);
   font-size: 14px;
   font-weight: 600;
   color: var(--text-primary);
@@ -707,11 +712,6 @@ const coverStyle = computed(() => {
 
 .product-card--featured-selection .product-name {
   color: var(--product-featured-title);
-}
-
-.product-card--marketplace .product-name {
-  min-height: 2.8em; /* 旧浏览器按 1.4 倍行高预留两行 */
-  min-height: 2lh;
 }
 
 .product-meta {
@@ -750,32 +750,32 @@ const coverStyle = computed(() => {
 
 /* 库存充足 (>5) - 绿色 */
 .product-stock.normal {
-  background: var(--color-success-bg);
-  color: var(--color-success);
+  background: var(--status-success-surface);
+  color: var(--status-success);
 }
 
 /* 库存紧张 (3-5) - 黄色 */
 .product-stock.warning {
-  background: var(--color-warning-bg);
-  color: var(--color-warning);
+  background: var(--status-warning-surface);
+  color: var(--status-warning);
 }
 
 /* 库存告急 (≤2) - 红色 */
 .product-stock.danger {
-  background: var(--color-danger-bg);
-  color: var(--color-danger);
+  background: var(--status-danger-surface);
+  color: var(--status-danger);
 }
 
 /* 售罄 (0) - 红色加粗 */
 .product-stock.out {
-  background: var(--color-danger-bg);
-  color: var(--color-danger);
+  background: var(--status-danger-surface);
+  color: var(--status-danger);
   font-weight: 700;
 }
 
 .product-discount {
   background: var(--product-card-discount-bg, var(--palette-hex-fce8ec));
-  color: var(--product-card-discount-text, var(--palette-hex-e11d48));
+  color: var(--product-card-discount-text, var(--status-danger));
   box-shadow: inset 0 0 0 1px var(--product-card-discount-ring, var(--palette-hex-f5c6d0));
 }
 
@@ -825,14 +825,15 @@ const coverStyle = computed(() => {
   margin-left: auto;
   white-space: nowrap;
   font-size: 11px;
-  color: var(--color-warning);
+  color: var(--status-warning);
+  font-variant-numeric: tabular-nums;
 }
 
 /* 底部 */
 .product-footer {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: flex-end;
+  container: product-footer / inline-size;
+  display: flex;
+  flex-direction: column;
   gap: var(--space-2);
   min-width: 0;
   margin-top: auto;
@@ -840,7 +841,6 @@ const coverStyle = computed(() => {
 
 .price-block {
   min-width: 0;
-  overflow: hidden;
 }
 
 .price-row {
@@ -853,9 +853,14 @@ const coverStyle = computed(() => {
 }
 
 .product-price {
+  /* 极窄卡片优先保留完整金额，放不下时仅将 LDC 换到下一行。 */
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  row-gap: var(--space-1);
   font-size: var(--text-price);
   font-weight: 700;
-  color: var(--product-card-price, var(--color-warning));
+  color: var(--product-card-price, var(--price-ink));
   line-height: 1;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
@@ -875,16 +880,9 @@ const coverStyle = computed(() => {
 }
 
 .product-price.discounted {
-  color: var(--product-card-price-discounted, var(--palette-hex-ef4444));
+  color: var(--product-card-price-discounted, var(--status-danger));
 }
 
-/* 极窄卡片优先保留完整金额，放不下时仅将 LDC 换到下一行。 */
-.product-card--marketplace .product-price {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  row-gap: var(--space-1);
-}
 
 .original-price {
   font-size: 11px;
@@ -895,14 +893,12 @@ const coverStyle = computed(() => {
   font-variant-numeric: tabular-nums;
 }
 
-.product-activity { display: contents; }
-
 .product-views {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 12px;
-  color: var(--text-secondary);
+  font-size: inherit;
+  color: var(--text-muted-semantic);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
@@ -911,62 +907,8 @@ const coverStyle = computed(() => {
   flex-shrink: 0;
 }
 
-@container (max-width: 230px) {
-  .product-footer {
-    grid-template-columns: minmax(0, 1fr);
-    align-items: start;
-    gap: var(--space-2);
-  }
-
-  .product-views {
-    justify-self: start;
-  }
-}
-
-/* 同排卡片共享封面、标题、标签、卖家和价格的行高，折扣标签换行也不会推低单个头像。 */
-@supports (grid-template-rows: subgrid) {
-  .product-card--marketplace,
-  .product-card--marketplace .product-body {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: subgrid;
-    row-gap: 0;
-  }
-
-  .product-card--marketplace {
-    grid-row: span 5;
-    container-type: normal;
-  }
-
-  .product-card--marketplace .product-body { grid-row: span 4; }
-  .product-card--marketplace .product-meta { align-self: start; }
-  .product-card--marketplace .original-price { line-height: 1; }
-
-  /* 卡片自身的尺寸隔离会阻断 subgrid，改在价格区内测量可用宽度。 */
-  .product-card--marketplace .product-footer {
-    container: marketplace-price / inline-size;
-    align-self: start;
-    align-items: start;
-    margin-top: 0;
-  }
-
-  /* 沿用 230px 卡片断点，扣除两侧各 12px 的卡片内边距。 */
-  @container marketplace-price (max-width: 206px) {
-    .price-block, .product-views { grid-column: 1 / -1; }
-    .product-views { justify-self: start; }
-  }
-}
-
-/* 两列广场将浏览与时间收在同一行，标签换行和折前价均不推低同行时间。 */
-.product-card--marketplace.product-card--stacked .product-footer {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  align-self: stretch;
-  gap: var(--space-2);
-}
-
-.product-card--stacked .product-activity {
+/* 四个入口共享行高。价格独占一行，窄屏的时间和浏览量一起贴底。 */
+.product-activity {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -976,18 +918,61 @@ const coverStyle = computed(() => {
   font-size: 11px;
 }
 
-.product-card--stacked .product-views {
-  font-size: inherit;
-  color: var(--text-muted-semantic);
-}
+@supports (grid-template-rows: subgrid) {
+  .product-card,
+  .product-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: subgrid;
+    row-gap: 0;
+  }
 
-@media (max-width: 359px) {
-  .product-card--stacked .product-activity {
-    font-size: 10px;
+  .product-card { grid-row: span 5; }
+  .product-body { grid-row: span 4; }
+  .product-meta { align-self: start; }
+  .product-footer { margin-top: 0; }
+
+  /* 宽屏把同一个时间放到标签右侧，浏览量放到现价右侧。 */
+  @media (min-width: 1280px) {
+    .product-body {
+      grid-template-columns: minmax(0, 1fr) auto;
+      column-gap: var(--space-2);
+    }
+
+    .product-name, .product-seller { grid-column: 1 / -1; }
+    .product-footer, .product-activity { display: contents; }
+    .product-time {
+      grid-area: 2 / 2;
+      align-self: start;
+      padding-top: 2px;
+      font-size: 11px;
+    }
+    .price-block { grid-area: 4 / 1; }
+    .product-views {
+      grid-area: 4 / 2;
+      justify-self: end;
+      align-self: start;
+      font-size: 12px;
+    }
   }
 }
 
+@container product-footer (max-width: 132px) {
+  .product-activity { font-size: 10px; column-gap: 2px; }
+  .product-views { gap: 2px; }
+  .product-views svg { width: 12px; }
+}
+
+@media (max-width: 359px) {
+  .product-body { padding-inline: var(--space-2); }
+}
+
 @media (max-width: 639px) {
+  /* 极窄封面右侧可能同时出现浮球和推广标记，给售罄章留出完整宽度。 */
+  .out-of-stock .product-cover::after {
+    left: min(50%, calc(100% - 2 * var(--touch-target)));
+  }
+
   .product-meta {
     gap: var(--space-1);
   }

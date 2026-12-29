@@ -185,6 +185,12 @@ watch(
 onUnmounted(() => controller?.abort())
 </script>
 <style scoped>
+.ordertop h1 {
+  margin: 0;
+  font-size: var(--text-display);
+  font-weight: 700;
+  line-height: 1.2;
+}
 nav {
   display: flex;
   gap: 32px;
@@ -350,7 +356,7 @@ nav button[aria-pressed='true'] {
     grid-column: 1/-1;
   }
   .ordertop h1 {
-    font-size: 18px;
+    font-size: 20px;
   }
 }
 </style>

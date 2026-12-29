@@ -37,7 +37,7 @@
 
     <form class="tools" role="search" @submit.prevent="loadRequests()">
       <div class="lookup">
-        <button aria-label="搜索求购"><Search :size="19" /></button
+        <button aria-label="搜索求购"><Search :size="18" /></button
         ><input
           type="search"
           v-model="keyword"
@@ -478,7 +478,7 @@ onUnmounted(stop)
   display: grid;
   grid-template-columns: minmax(0, 1fr) repeat(3, auto) 150px;
   gap: 12px;
-  margin: 24px 0 12px;
+  margin: var(--space-6) 0 var(--space-4);
 }
 .lookup {
   position: relative;
@@ -513,7 +513,7 @@ onUnmounted(stop)
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-bottom: 14px;
+  margin-bottom: var(--space-4);
   white-space: nowrap;
 }
 .categories .category-filter {
@@ -623,6 +623,9 @@ footer {
   -webkit-box-orient: vertical;
   overflow: hidden;
   -webkit-line-clamp: 2;
+}
+@media (min-width: 768px) {
+  .buy-card-title { min-height: 2.75em; min-height: 2lh; }
 }
 .market-item h3 {
   line-height: 1.375;
@@ -845,7 +848,7 @@ footer svg:last-child {
   .tools {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 8px;
-    margin: 12px 0 6px;
+    margin: var(--space-3) 0;
   }
   .lookup {
     grid-column: 1/3;
@@ -862,7 +865,7 @@ footer svg:last-child {
     gap: 4px;
   }
   .categories {
-    margin-bottom: 10px;
+    margin-bottom: var(--space-3);
     gap: 0;
   }
   .categories .shuffle {

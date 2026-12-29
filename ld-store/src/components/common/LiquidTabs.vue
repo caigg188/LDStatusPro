@@ -234,14 +234,14 @@ onUnmounted(stopObserving)
   max-width: 100%;
   box-sizing: border-box;
   gap: 2px;
-  padding: 5px;
+  padding: var(--space-1);
   overflow-x: auto;
   scrollbar-width: none;
   overscroll-behavior-x: contain;
   background: var(--liquid-tabs-shell-bg, var(--glass-bg-heavy));
   border: 1px solid var(--liquid-tabs-shell-border, var(--glass-border));
   border-radius: var(--liquid-tabs-radius, 16px);
-  box-shadow: var(--liquid-tabs-shell-shadow, 0 4px 20px var(--glass-shadow), 0 1px 3px var(--glass-shadow-light), inset 0 1px 0 var(--glass-shine-strong));
+  box-shadow: var(--liquid-tabs-shell-shadow, var(--elevation-sm), inset 0 1px 0 var(--glass-shine-strong));
 }
 .liquid-tabs::-webkit-scrollbar { display: none; }
 .liquid-tabs--equal { display: flex; width: 100%; }
@@ -251,7 +251,7 @@ onUnmounted(stopObserving)
   position: absolute;
   top: 0;
   left: 0;
-  border-radius: var(--liquid-tab-radius, 12px);
+  border-radius: var(--liquid-tab-radius, var(--indicator-radius, 12px));
   pointer-events: none;
   z-index: 0;
   transition: transform 220ms cubic-bezier(.4, 0, .2, 1), width 180ms cubic-bezier(.4, 0, .2, 1), opacity 120ms ease;
@@ -262,7 +262,7 @@ onUnmounted(stopObserving)
   background: var(--liquid-indicator-bg, var(--glass-bg-heavy));
   border-radius: inherit;
   border: 1px solid var(--liquid-indicator-border, var(--glass-border-light));
-  box-shadow: var(--liquid-indicator-shadow, 0 4px 16px var(--glass-shadow), 0 2px 8px var(--glass-shadow-light), inset 0 1px 2px var(--glass-shine-strong));
+  box-shadow: var(--liquid-indicator-shadow, 0 2px 6px var(--glass-shadow), inset 0 1px 2px var(--glass-shine-strong));
 }
 .liquid-shine {
   position: absolute;
@@ -285,7 +285,7 @@ onUnmounted(stopObserving)
   min-height: 44px;
   padding: 10px 20px;
   border: none;
-  border-radius: var(--liquid-tab-radius, 12px);
+  border-radius: var(--liquid-tab-radius, var(--indicator-radius, 12px));
   background: transparent;
   color: var(--liquid-tab-text, var(--text-secondary));
   font-size: 14px;
@@ -317,7 +317,7 @@ onUnmounted(stopObserving)
 }
 
 @media (max-width: 767px) {
-  .liquid-tabs { border-radius: var(--liquid-tabs-radius, 14px); }
+  .liquid-tabs { --indicator-radius: var(--radius-sm); border-radius: var(--liquid-tabs-radius, 14px); }
   .liquid-tabs .liquid-tab { min-height: 44px; padding: 10px 14px; font-size: 13px; }
   .liquid-tabs--equal .has-description { flex-direction: column; gap: 4px; text-align: center; }
   /* Description remains associated through aria-describedby on compact screens. */

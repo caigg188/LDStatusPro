@@ -48,9 +48,9 @@ html.theme-transition *::after {
   /* 文本色 */
   --text-primary: var(--text-primary-semantic);
   --text-secondary: var(--text-secondary-semantic);
-  --text-tertiary: var(--palette-hex-999999);
+  --text-tertiary: var(--text-muted-semantic);
   --text-muted: var(--palette-hex-b5a898);
-  --text-placeholder: var(--palette-hex-b5a898);
+  --text-placeholder: var(--text-muted-semantic);
   
   /* 边框色 */
   --border-light: var(--palette-hex-f0ede9);
@@ -144,9 +144,9 @@ html.dark {
   /* 文本色 */
   --text-primary: var(--text-primary-semantic);
   --text-secondary: var(--text-secondary-semantic);
-  --text-tertiary: var(--palette-hex-737373);
+  --text-tertiary: var(--text-muted-semantic);
   --text-muted: var(--palette-hex-8a8070);
-  --text-placeholder: var(--palette-hex-6b6053);
+  --text-placeholder: var(--text-muted-semantic);
   
   /* 边框色 */
   --border-light: var(--palette-hex-2a2a2a);

@@ -57,6 +57,7 @@
             <strong>{{ formatHubNumber(item.count) }}</strong>
             <span class="attention-label">{{ item.label }}</span>
             <small v-if="item.hint">{{ item.hint }}</small>
+            <ChevronRight v-if="visibleAttentionItems.length === 1" class="attention-arrow" :size="16" aria-hidden="true" />
           </router-link>
         </div>
         <p v-else class="quiet-empty">
@@ -484,7 +485,7 @@ async function handleLogout() {
   --user-empty-bg: var(--palette-hex-f8f5ef);
   --user-track-bg: var(--palette-hex-e7dfd3);
   --user-accent: var(--palette-hex-7f9681);
-  --user-accent-text: var(--palette-hex-5f7565);
+  --user-accent-text: var(--action-paper-accent);
   --user-avatar-border: var(--palette-rgba-255-255-255-0p92);
   --user-skeleton-bg: var(--palette-hex-e2e8f0);
   --user-skeleton-shine: var(--palette-rgba-255-255-255-0p68);
@@ -671,7 +672,7 @@ async function handleLogout() {
 .trust-chip.trust-unknown { color: var(--palette-hex-667085); background: var(--palette-hex-eef1f5); border-color: var(--palette-hex-d8dee7); }
 .trust-chip.trust-new { color: var(--palette-hex-7b6c5f); background: var(--palette-hex-f2ebe2); border-color: var(--palette-hex-dfd3c5); }
 .trust-chip.trust-basic { color: var(--palette-hex-6d7b66); background: var(--palette-hex-edf2ea); border-color: var(--palette-hex-d4ded0); }
-.trust-chip.trust-mid { color: var(--palette-hex-617a71); background: var(--palette-hex-e7efeb); border-color: var(--palette-hex-d0ddd7); }
+.trust-chip.trust-mid { color: var(--action-paper-accent); background: var(--palette-hex-e7efeb); border-color: var(--palette-hex-d0ddd7); }
 .trust-chip.trust-high { color: var(--palette-hex-587168); background: var(--palette-hex-e2ebe7); border-color: var(--palette-hex-c4d4ce); }
 .trust-chip.trust-elite { color: var(--palette-hex-4e685f); background: var(--palette-hex-dce7e3); border-color: var(--palette-hex-bfcec8); }
 
@@ -763,6 +764,23 @@ async function handleLogout() {
   min-height: 88px;
   padding: 12px;
 }
+
+.attention-card:only-child {
+  grid-column: 1 / -1;
+  min-height: 0;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--space-2);
+}
+
+.attention-card:only-child .attention-label {
+  margin-top: 0;
+  color: var(--text-secondary);
+  font-size: var(--hub-body);
+}
+
+.attention-card:only-child small { grid-column: 3; overflow-wrap: anywhere; }
+.attention-arrow { grid-area: 1 / 4; color: var(--text-tertiary); }
 
 .attention-card strong {
   font-size: 20px;
@@ -1119,7 +1137,7 @@ async function handleLogout() {
 @media (min-width: 1024px) {
   .hub-split {
     grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
-    align-items: stretch;
+    align-items: start;
   }
 
   .record-grid {

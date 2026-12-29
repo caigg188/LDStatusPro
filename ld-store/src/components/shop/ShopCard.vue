@@ -35,7 +35,7 @@
     <!-- 小店信息 -->
     <div class="shop-info">
       <!-- 小店名称 -->
-      <h3 class="shop-name">{{ shop.name }}</h3>
+      <h3 class="shop-name" data-avoid-fab>{{ shop.name }}</h3>
       
       <!-- 店主信息 -->
       <div class="shop-owner">
@@ -306,7 +306,9 @@ const getTagClass = (tag) => {
 }
 
 .shop-name {
-  margin: 0 0 10px;
+  min-height: 2.6em;
+  min-height: 2lh;
+  margin: 0 0 var(--space-2);
   font-size: 16px;
   font-weight: 600;
   color: var(--text-primary);
@@ -344,56 +346,55 @@ const getTagClass = (tag) => {
 .shop-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--space-1);
 }
 
 .shop-tag {
   display: inline-flex;
   align-items: center;
-  padding: 3px 10px;
+  padding: 2px var(--space-2);
   font-size: 11px;
   font-weight: 500;
-  border-radius: 12px;
+  border-radius: var(--radius-xs);
   background: var(--bg-secondary);
   color: var(--text-secondary);
 }
 
 /* 标签颜色 */
 .shop-tag.tag-subscription {
-  background: var(--color-success-bg);
-  color: var(--color-success);
+  background: var(--status-success-surface);
+  color: var(--status-success);
 }
 
 .shop-tag.tag-service {
-  background: var(--color-info-bg);
-  color: var(--color-info);
+  background: var(--status-info-surface);
+  color: var(--status-info);
 }
 
 .shop-tag.tag-vps {
-  background: var(--color-warning-bg);
-  color: var(--color-warning);
+  background: var(--status-warning-surface);
+  color: var(--status-warning);
 }
 
 .shop-tag.tag-ai {
   background: var(--palette-rgba-124-58-237-0p12);
-  color: var(--palette-hex-a78bfa);
+  color: color-mix(in srgb, var(--palette-hex-a78bfa) 35%, var(--text-primary));
 }
 
 .shop-tag.tag-entertainment {
   background: var(--palette-rgba-190-18-60-0p12);
-  color: var(--palette-hex-fb7185);
+  color: color-mix(in srgb, var(--palette-hex-fb7185) 35%, var(--text-primary));
 }
 
 .shop-tag.tag-charity {
   background: var(--palette-rgba-190-24-93-0p12);
-  color: var(--palette-hex-f472b6);
+  color: color-mix(in srgb, var(--palette-hex-f472b6) 35%, var(--text-primary));
 }
 
 /* 移动端适配 */
 @media (max-width: 639px) {
   .shop-name {
     font-size: 15px;
-    margin-bottom: 8px;
   }
   
   .owner-avatar {

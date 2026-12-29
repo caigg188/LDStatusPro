@@ -1,5 +1,5 @@
 <template>
-  <div class="app-container min-h-screen">
+  <div class="app-container min-h-screen" :class="{ 'has-corner-menu': showDecorativeShell }">
     <NavigationProgress />
 
     <!-- 涂鸦背景 -->
@@ -64,7 +64,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import { useNotificationSummaryStore } from '@/stores/notificationSummary'
@@ -82,7 +82,6 @@ import Dialog from '@/components/common/Dialog.vue'
 import LoadingOverlay from '@/components/common/LoadingOverlay.vue'
 import NavigationProgress from '@/components/common/NavigationProgress.vue'
 import DoodleBackground from '@/components/common/DoodleBackground.vue'
-import CornerActionMenu from '@/components/common/CornerActionMenu.vue'
 import { resolveAppViewKey } from '@/utils/sellerNavigation'
 import {
   MAINTENANCE_STATE,
@@ -90,6 +89,8 @@ import {
   isRestrictedMaintenanceMode,
 } from '@/config/maintenance'
 
+// 仅普通商城页面加载浮球，交易操作条从首帧开始就为它留位。
+const CornerActionMenu = defineAsyncComponent(() => import('@/components/common/CornerActionMenu.vue'))
 const route = useRoute()
 const userStore = useUserStore()
 const notificationSummaryStore = useNotificationSummaryStore()
@@ -221,8 +222,8 @@ onUnmounted(() => {
 }
 
 /* 求购列表的收藏、报价和履约按钮沿右侧排列。窄屏时为快捷菜单留独立的页尾位置。 */
-@media (max-width: 1439px) {
-  .app-container:has(.corner-menu):has(.buy-flow, .buy-messages, .buy-orders) {
+@media (min-width: 768px) and (max-width: 1439px) {
+  .app-container.has-corner-menu:has(.buy-flow, .buy-messages, .buy-orders) {
     position: relative;
     padding-bottom: calc(2 * var(--space-8));
   }
@@ -242,6 +243,13 @@ onUnmounted(() => {
 @media (max-width: 767px) {
   .app-container:has(.app-footer) {
     --page-end: calc(var(--mobile-nav-height) + var(--space-4));
+    --corner-size: var(--touch-target);
+    --corner-offset: calc(var(--mobile-nav-height) + var(--space-3) + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* 浮球独立悬浮在底栏上方，回顶在菜单展开后可用。 */
+  .app-footer ~ .corner-menu:not(.is-open) :deep(.backtop-button) {
+    visibility: hidden;
   }
 
   .main-content:has(.action-bottom, .mobile-confirm-bar, .order-detail-page .actions) {
@@ -249,9 +257,9 @@ onUnmounted(() => {
   }
 
   /* 小屏交易操作条为快捷菜单预留独立触控位。菜单展开后仍可回顶。 */
-  .app-container:has(.corner-menu):has(.action-bottom, .mobile-confirm-bar, .order-detail-page .actions) {
-    --transaction-menu-size: var(--touch-target);
-    --transaction-menu-space: calc(var(--transaction-menu-size) + var(--space-3));
+  .app-container.has-corner-menu:has(.action-bottom, .mobile-confirm-bar, .order-detail-page .actions) {
+    --corner-size: var(--touch-target);
+    --transaction-menu-space: calc(var(--corner-size) + var(--space-3));
     --corner-offset: calc(var(--space-3) + var(--corner-lift, 0px) + env(safe-area-inset-bottom, 0px));
   }
 
