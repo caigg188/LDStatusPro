@@ -458,8 +458,8 @@ onUnmounted(() => {
   align-items: center;
   padding: 4px 10px;
   border-radius: 999px;
-  background: var(--action-secondary-hover);
-  color: var(--text-link);
+  background: transparent;
+  color: var(--color-primary);
   font-size: 12px;
 }
 
@@ -509,8 +509,8 @@ onUnmounted(() => {
   padding: 8px 12px;
   border: none;
   border-radius: 10px;
-  background: var(--action-primary);
-  color: var(--action-primary-text);
+  background: var(--color-primary);
+  color: var(--palette-hex-ffffff);
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;

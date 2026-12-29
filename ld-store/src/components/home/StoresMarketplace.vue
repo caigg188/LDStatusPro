@@ -193,20 +193,21 @@ onUnmounted(() => {
 <style scoped>
 .section-content { min-height: 360px; animation: fade-in .3s ease; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
-.stores-header { margin-bottom: var(--space-4); padding: var(--space-4); background: var(--status-success-surface); border-radius: 14px; }
-.stores-desc { margin: 0; font-size: 14px; color: var(--status-success); }
+.stores-header { margin-bottom: var(--space-4); padding: var(--space-4); background: var(--color-success-bg); border-radius: 14px; }
+.stores-desc { margin: 0; font-size: 14px; color: var(--color-success); }
 .stores-filter, .stores-tag-filter, .products-header { display: flex; align-items: center; }
 .stores-filter { gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
 .stores-tag-filter { gap: var(--space-2); flex-wrap: wrap; }
 .stores-tag-btn { min-height: 34px; display: inline-flex; align-items: center; gap: 4px; padding: 5px 12px; font-size: 12px; font-weight: 500; border-radius: 14px; border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-secondary); cursor: pointer; transition: color .2s, border-color .2s, background-color .2s; }
-.stores-tag-btn:hover, .stores-tag-btn:focus-visible { border-color: var(--border-interactive); color: var(--text-link); }
-.stores-tag-btn.active { font-weight: 600; border-color: transparent; color: var(--text-primary); background: var(--action-secondary-hover); }
-.stores-tag-btn.tag-subscription { background: var(--status-success-surface); color: var(--status-success); }
-.stores-tag-btn.tag-service { background: var(--status-info-surface); color: var(--status-info); }
-.stores-tag-btn.tag-vps { background: var(--status-warning-surface); color: var(--status-warning); }
-.stores-tag-btn.tag-ai { background: var(--palette-rgba-124-58-237-0p12); }
-.stores-tag-btn.tag-entertainment, .stores-tag-btn.tag-charity { background: var(--palette-rgba-190-18-60-0p12); }
-.tag-remove { display: inline-grid; place-items: center; width: 14px; height: 14px; border-radius: 50%; background: var(--action-primary); color: var(--action-primary-text); font-size: 10px; }
+.stores-tag-btn:hover, .stores-tag-btn:focus-visible { border-color: var(--color-primary); color: var(--color-primary); }
+.stores-tag-btn.active { font-weight: 600; border-color: transparent; }
+.tag-subscription { background: var(--palette-hex-e2e8df); color: var(--palette-hex-6d7f6d); }
+.tag-service { background: var(--palette-hex-dde2ea); color: var(--palette-hex-5f6f80); }
+.tag-vps { background: var(--palette-hex-e8e2d8); color: var(--palette-hex-7d7060); }
+.tag-ai { background: var(--palette-hex-e3dfe8); color: var(--palette-hex-706480); }
+.tag-entertainment { background: var(--palette-hex-e8dee0); color: var(--palette-hex-806068); }
+.tag-charity { background: var(--palette-hex-e5dde3); color: var(--palette-hex-706070); }
+.tag-remove { display: inline-grid; place-items: center; width: 14px; height: 14px; border-radius: 50%; background: var(--palette-rgba-0-0-0-p2); color: var(--palette-hex-ffffff); font-size: 10px; }
 .stores-search { flex: 1; position: relative; min-width: 180px; }
 .stores-search-input { width: 100%; min-height: 40px; box-sizing: border-box; border: 1px solid var(--border-color); border-radius: 10px; background: var(--input-bg); color: var(--text-primary); font-size: 14px; padding: 10px 44px 10px 12px; }
 .stores-search-input:focus { outline: 0; background: var(--input-focus-bg); border-color: var(--input-focus-border); box-shadow: 0 2px 8px var(--glass-shadow-light); }

@@ -409,10 +409,22 @@ watch(
   --corner-backtop-border: var(--glass-border-light);
   --corner-backtop-shadow: 0 10px 22px var(--glass-shadow), inset 0 1px 0 var(--glass-shine);
   --corner-backtop-hover-shadow: 0 14px 28px var(--palette-rgba-15-23-42-0p16), inset 0 1px 0 var(--palette-rgba-255-255-255-0p35);
-  --corner-fab-bg: var(--action-primary);
-  --corner-fab-icon: var(--action-primary-text);
-  --corner-fab-border: var(--glass-border-light);
-  --corner-fab-shadow: 0 3px 10px var(--glass-shadow);
+  --corner-fab-bg: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--color-primary) 75%, var(--palette-hex-ffffff)) 0%,
+    color-mix(in srgb, var(--color-primary) 85%, var(--palette-hex-7e6e5f)) 100%
+  );
+  --corner-fab-shadow: var(--shadow-primary), 0 12px 26px var(--palette-rgba-159-143-125-0p28);
+  --corner-fab-border: var(--palette-rgba-255-255-255-0p55);
+  --corner-fab-hover-shadow: 0 10px 24px var(--palette-rgba-159-143-125-0p35), 0 0 0 6px var(--palette-rgba-181-168-152-0p08);
+  --corner-fab-open-shadow: 0 12px 26px var(--palette-rgba-159-143-125-0p35), 0 0 0 8px var(--palette-rgba-181-168-152-0p12);
+  --corner-fab-sparkle:
+    radial-gradient(circle at 30% 30%, var(--palette-rgba-255-255-255-0p45) 0 2px, transparent 3px),
+    radial-gradient(circle at 70% 40%, var(--palette-rgba-255-255-255-0p35) 0 1.5px, transparent 3px),
+    radial-gradient(circle at 45% 70%, var(--palette-rgba-255-255-255-0p3) 0 1.8px, transparent 3px);
+  --corner-fab-dash: var(--palette-rgba-255-255-255-0p35);
+  --corner-fab-glow: radial-gradient(circle, var(--palette-rgba-255-255-255-0p4), transparent 60%);
+  --corner-fab-icon: var(--palette-hex-ffffff);
   --corner-doodle-bg: linear-gradient(135deg, var(--palette-rgba-181-168-152-0p2), var(--palette-rgba-255-255-255-0p9));
   --corner-doodle-active-bg: var(--color-primary-light);
   --corner-support-color: var(--palette-hex-ef7a7a);
@@ -444,6 +456,12 @@ watch(
   --corner-backtop-hover-shadow: 0 16px 30px var(--palette-rgba-0-0-0-0p34), inset 0 1px 0 var(--palette-rgba-255-240-214-0p1);
   --corner-fab-bg: var(--palette-hex-372f28);
   --corner-fab-icon: var(--palette-hex-f0c978);
+  --corner-fab-open-bg: var(--action-primary);
+  --corner-fab-open-icon: var(--action-primary-text);
+  --corner-fab-hover-shadow: var(--corner-fab-shadow);
+  --corner-fab-open-shadow: var(--corner-fab-shadow);
+  --corner-fab-hover-border: var(--corner-fab-icon);
+  --corner-doodle-active-color: var(--text-link);
   --corner-fab-border: color-mix(in srgb, var(--corner-fab-icon) 50%, var(--corner-fab-bg));
   --corner-fab-shadow: 0 3px 12px var(--palette-rgba-0-0-0-0p3), inset 0 1px 0 var(--palette-rgba-255-240-214-0p08);
   --corner-doodle-bg: linear-gradient(135deg, var(--palette-rgba-197-184-168-0p22), var(--palette-rgba-58-48-40-0p96));
@@ -507,7 +525,7 @@ watch(
 }
 
 .corner-action.is-active {
-  color: var(--text-link);
+  color: var(--corner-doodle-active-color, var(--color-primary));
   border-color: var(--color-primary);
   background: var(--corner-doodle-active-bg);
 }
@@ -676,16 +694,41 @@ watch(
   transform: translateY(-50%) translateX(0);
 }
 
+/* 浅色球的高光、星点和虚线圈不占布局空间，也不裁切外侧提示。 */
+:global(html:not(.dark) .corner-menu .corner-fab::before),
+:global(html:not(.dark) .corner-menu .corner-fab::after) {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+:global(html:not(.dark) .corner-menu .corner-fab::before) {
+  inset: 0;
+  background: var(--corner-fab-glow) center / 140% 140% no-repeat;
+  opacity: 0.8;
+}
+
+:global(html:not(.dark) .corner-menu .corner-fab::after) {
+  inset: 6px;
+  background: var(--corner-fab-sparkle);
+  outline: 1px dashed var(--corner-fab-dash);
+  outline-offset: -3px;
+  opacity: 0.7;
+}
+
 .corner-fab:hover {
   transform: translateY(-1px);
-  border-color: var(--corner-fab-icon);
+  border-color: var(--corner-fab-hover-border, var(--corner-fab-border));
+  box-shadow: var(--corner-fab-hover-shadow);
 }
 
 .corner-menu.is-open .corner-fab {
   transform: translateY(-1px) scale(1.02);
-  background: var(--action-primary);
-  color: var(--action-primary-text);
+  background: var(--corner-fab-open-bg, var(--corner-fab-bg));
+  color: var(--corner-fab-open-icon, var(--corner-fab-icon));
   border-color: var(--corner-fab-border);
+  box-shadow: var(--corner-fab-open-shadow);
 }
 
 .corner-fab:active {

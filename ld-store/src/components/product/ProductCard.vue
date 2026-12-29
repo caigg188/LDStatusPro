@@ -354,7 +354,7 @@ const coverStyle = computed(() => {
   padding: 2px var(--space-2);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-xs);
-  color: var(--text-primary);
+  color: var(--text-secondary);
   background: var(--bg-card);
   font-size: 12px;
   line-height: 1.5;
@@ -367,7 +367,7 @@ const coverStyle = computed(() => {
     0 1px 0 var(--palette-rgba-255-255-255-0p68) inset,
     0 0 0 1px var(--palette-rgba-255-241-205-0p52) inset;
   --product-featured-cover-shadow: inset 0 -1px 0 var(--palette-rgba-190-149-55-0p18);
-  --product-featured-title: var(--price-ink);
+  --product-featured-title: var(--palette-hex-b88622);
   --product-featured-meta: var(--palette-hex-8a6b37);
   --product-featured-category-bg: var(--palette-hex-f3efe2);
   --product-featured-category-text: var(--palette-hex-8b6520);
@@ -442,7 +442,7 @@ const coverStyle = computed(() => {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%) rotate(-15deg);
-  background: var(--palette-rgba-0-0-0-0p9);
+  background: var(--product-card-overlay, var(--overlay-bg));
   color: var(--palette-hex-ffffff);
   padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-xs);
@@ -750,32 +750,32 @@ const coverStyle = computed(() => {
 
 /* 库存充足 (>5) - 绿色 */
 .product-stock.normal {
-  background: var(--status-success-surface);
-  color: var(--status-success);
+  background: var(--color-success-bg);
+  color: var(--color-success);
 }
 
 /* 库存紧张 (3-5) - 黄色 */
 .product-stock.warning {
-  background: var(--status-warning-surface);
-  color: var(--status-warning);
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
 }
 
 /* 库存告急 (≤2) - 红色 */
 .product-stock.danger {
-  background: var(--status-danger-surface);
-  color: var(--status-danger);
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
 }
 
 /* 售罄 (0) - 红色加粗 */
 .product-stock.out {
-  background: var(--status-danger-surface);
-  color: var(--status-danger);
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
   font-weight: 700;
 }
 
 .product-discount {
   background: var(--product-card-discount-bg, var(--palette-hex-fce8ec));
-  color: var(--product-card-discount-text, var(--status-danger));
+  color: var(--product-card-discount-text, var(--palette-hex-e11d48));
   box-shadow: inset 0 0 0 1px var(--product-card-discount-ring, var(--palette-hex-f5c6d0));
 }
 
@@ -825,7 +825,7 @@ const coverStyle = computed(() => {
   margin-left: auto;
   white-space: nowrap;
   font-size: 11px;
-  color: var(--status-warning);
+  color: var(--color-warning);
   font-variant-numeric: tabular-nums;
 }
 
@@ -880,7 +880,7 @@ const coverStyle = computed(() => {
 }
 
 .product-price.discounted {
-  color: var(--product-card-price-discounted, var(--status-danger));
+  color: var(--product-card-price-discounted, var(--palette-hex-ef4444));
 }
 
 
@@ -950,6 +950,7 @@ const coverStyle = computed(() => {
     .price-block { grid-area: 4 / 1; }
     .product-views {
       grid-area: 4 / 2;
+      color: var(--text-secondary);
       justify-self: end;
       align-self: start;
       font-size: 12px;

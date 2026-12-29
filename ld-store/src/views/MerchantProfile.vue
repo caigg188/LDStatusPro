@@ -448,7 +448,7 @@ onUnmounted(() => { profileRequest++; controller?.abort() })
 
 .trust-chip--0 { background: var(--palette-hex-eef1f5); color: var(--palette-hex-596172); }
 .trust-chip--1 { background: var(--palette-hex-e8eef8); color: var(--palette-hex-1d4ed8); }
-.trust-chip--2 { background: var(--status-success-surface); color: var(--status-success); }
+.trust-chip--2 { background: var(--palette-hex-e8f3eb); color: var(--palette-hex-15803d); }
 .trust-chip--3 { background: var(--palette-hex-f5eee3); color: var(--palette-hex-a16207); }
 .trust-chip--4 { background: var(--palette-hex-f5eaea); color: var(--palette-hex-b91c1c); }
 
@@ -487,7 +487,7 @@ onUnmounted(() => { profileRequest++; controller?.abort() })
   font-size: 20px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  color: var(--action-paper-accent-strong);
+  color: var(--merchant-accent);
   line-height: 1.1;
 }
 

@@ -102,14 +102,18 @@ function isActive(path) {
   transition: color 0.2s;
 }
 
+:global(html:not(.dark) .app-footer .nav-item:not(.active) .nav-icon) {
+  opacity: 0.6;
+}
+
 .nav-item.active .nav-icon {
-  color: var(--text-link);
+  color: var(--color-primary);
   opacity: 1;
   transform: scale(1.1);
 }
 
 .nav-item.active .nav-label {
-  color: var(--text-link);
+  color: var(--color-primary);
   font-weight: 600;
 }
 

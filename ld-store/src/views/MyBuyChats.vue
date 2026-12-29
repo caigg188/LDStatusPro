@@ -743,7 +743,7 @@ onUnmounted(() => {
 .summary-value .list-placeholder { height: 19px; width: 40px; }
 
 .summary-value.highlight {
-  color: var(--status-warning);
+  color: var(--color-warning);
 }
 
 /* tab-switch via LiquidTabs */

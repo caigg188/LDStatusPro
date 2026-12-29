@@ -993,9 +993,9 @@ onBeforeUnmount(() => {
 .pay-return-banner {
   margin-bottom: var(--space-4);
   padding: var(--space-4);
-  border: 1px solid color-mix(in srgb, var(--status-warning) 32%, transparent);
+  border: 1px solid var(--palette-rgba-245-158-11-0p65);
   border-radius: var(--card-radius);
-  background: var(--status-warning-surface);
+  background: linear-gradient(135deg, var(--palette-rgba-245-158-11-0p18), var(--palette-rgba-239-68-68-0p12));
 }
 
 .pay-return-title {
@@ -1004,7 +1004,7 @@ onBeforeUnmount(() => {
   gap: 8px;
   font-size: 16px;
   font-weight: 700;
-  color: var(--status-warning);
+  color: var(--palette-hex-b45309);
   margin-bottom: var(--space-2);
 }
 
@@ -1020,7 +1020,7 @@ onBeforeUnmount(() => {
 }
 
 .pay-return-text strong {
-  color: var(--status-warning);
+  color: var(--palette-hex-b45309);
 }
 
 .pay-return-meta {
@@ -1054,23 +1054,38 @@ onBeforeUnmount(() => {
 }
 
 .pay-return-btn.reopen {
-  background: var(--status-info-surface);
-  color: var(--status-info);
+  background: var(--palette-rgba-59-130-246-0p15);
+  color: var(--palette-hex-1d4ed8);
+}
+
+.pay-return-btn.reopen:hover:not(:disabled) {
+  background: var(--palette-rgba-59-130-246-0p22);
 }
 
 .pay-return-btn.confirm {
-  background: var(--status-success);
-  color: var(--text-inverse);
+  background: var(--palette-rgba-34-197-94-0p18);
+  color: var(--palette-hex-166534);
+}
+
+.pay-return-btn.confirm:hover:not(:disabled) {
+  background: var(--palette-rgba-34-197-94-0p28);
 }
 
 .pay-return-btn.cancel {
-  background: var(--surface-card);
-  color: var(--text-secondary);
+  background: var(--palette-rgba-107-114-128-0p16);
+  color: var(--palette-hex-374151);
 }
 
-.pay-return-btn:hover:not(:disabled) {
-  box-shadow: var(--elevation-sm);
+.pay-return-btn.cancel:hover:not(:disabled) {
+  background: var(--palette-rgba-107-114-128-0p26);
 }
+
+/* 半透明提示和操作底色在夜间叠在深色画布上，文字使用亮色。 */
+:global(html.dark .ld-image-page .pay-return-title),
+:global(html.dark .ld-image-page .pay-return-text strong) { color: var(--status-warning); }
+:global(html.dark .ld-image-page .pay-return-btn.reopen) { color: var(--status-info); }
+:global(html.dark .ld-image-page .pay-return-btn.confirm) { color: var(--status-success); }
+:global(html.dark .ld-image-page .pay-return-btn.cancel) { color: var(--text-primary); }
 
 .pay-return-btn:disabled {
   opacity: 0.6;
@@ -1297,8 +1312,8 @@ onBeforeUnmount(() => {
 .login-btn {
   display: inline-block;
   padding: 12px 32px;
-  background: var(--status-success);
-  color: var(--text-inverse);
+  background: linear-gradient(135deg, var(--color-success) 0%, var(--palette-hex-7a9a7a) 100%);
+  color: var(--palette-hex-ffffff);
   text-decoration: none;
   border-radius: 12px;
   font-weight: 600;
@@ -1435,7 +1450,7 @@ onBeforeUnmount(() => {
 
 .upload-count {
   font-size: 12px;
-  color: var(--text-tertiary);
+  color: var(--text-muted);
   margin-left: 4px;
 }
 
@@ -1513,10 +1528,10 @@ onBeforeUnmount(() => {
 .next-tier-hint {
   margin: 10px 0 0;
   padding: 8px 12px;
-  background: var(--status-warning-surface);
+  background: transparent;
   border-radius: 6px;
   font-size: 12px;
-  color: var(--status-warning);
+  color: var(--color-warning);
   text-align: center;
 }
 
@@ -1544,8 +1559,7 @@ onBeforeUnmount(() => {
 }
 
 .upload-btn:disabled {
-  background: var(--surface-subtle);
-  color: var(--text-secondary);
+  opacity: 0.6;
   cursor: not-allowed;
 }
 
@@ -2008,10 +2022,10 @@ onBeforeUnmount(() => {
 .pay-error {
   margin-top: 16px;
   padding: 12px;
-  background: var(--status-danger-surface);
+  background: var(--palette-rgba-239-68-68-0p1);
   border-radius: 8px;
   font-size: 14px;
-  color: var(--status-danger);
+  color: var(--color-danger);
   text-align: center;
 }
 

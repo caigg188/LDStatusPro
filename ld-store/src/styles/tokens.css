@@ -18,7 +18,7 @@
   /* Text */
   --text-primary-semantic: #3d3d3d;
   --text-secondary-semantic: #666666;
-  --text-muted-semantic: #706961;
+  --text-muted-semantic: #76706a;
   --text-inverse: #ffffff;
   --text-link: #5f5349;
 
@@ -79,11 +79,14 @@
   --buy-skeleton-note-ink: #b7c991;
   --buy-skeleton-note-wash: #fafbf5;
 
+  /* Prices use the storefront gold, independent of warning text and button fills. */
+  --price-ink: #ca8a04;
+  --price-surface: #fdf6ee;
+  --price-background: linear-gradient(135deg, var(--palette-hex-fef9f3) 0%, var(--price-surface) 100%);
+
   /* Status */
   --status-success: #16733b;
   --status-success-surface: #e6f5eb;
-  --price-surface: #fcf6ee;
-  --price-ink: #925b0c;
   --status-warning: #875b00;
   --status-warning-surface: #fff4cf;
   --status-danger: #b42318;
@@ -125,17 +128,17 @@
   --surface-paper-muted: #f5f2ea;
   --surface-paper-strong: #fffefa;
   --text-paper-primary: #1f2a34;
-  --text-paper-secondary: #5d6770;
+  --text-paper-secondary: #68737c;
   --action-paper-primary: #10243e;
   --action-paper-primary-hover: #193451;
-  --action-paper-accent: #526f5e;
-  --action-paper-accent-strong: #47604e;
+  --action-paper-accent: #718d7a;
+  --action-paper-accent-strong: #5f7968;
   --action-paper-accent-soft: #e5ece5;
   --border-paper-default: #d8d2c7;
   --border-paper-strong: #c5beb1;
   --status-paper-success: #54745e;
   --status-paper-danger: #a5534d;
-  --status-paper-warning: #895e2e;
+  --status-paper-warning: #a7773f;
   --elevation-paper-sm: 0 3px 12px rgba(31, 42, 52, 0.05);
   --elevation-paper-md: 0 18px 48px rgba(31, 42, 52, 0.08);
   --elevation-paper-overlay: 0 18px 48px rgba(31, 42, 52, 0.16);
@@ -356,10 +359,12 @@ html.dark {
   --action-danger-hover: #ffaaa3;
   --action-danger-text: #1e1e1e;
 
+  --price-ink: #facc15;
+  --price-surface: #382d21;
+  --price-background: var(--price-surface);
+
   --status-success: #7ddc9a;
   --status-success-surface: #183b27;
-  --price-surface: #382d21;
-  --price-ink: #ffd166;
   --status-warning: #ffd166;
   --status-warning-surface: #453614;
   --status-danger: #f28b82;

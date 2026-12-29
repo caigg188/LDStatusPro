@@ -362,33 +362,33 @@ const getTagClass = (tag) => {
 
 /* 标签颜色 */
 .shop-tag.tag-subscription {
-  background: var(--status-success-surface);
-  color: var(--status-success);
+  background: var(--color-success-bg);
+  color: var(--color-success);
 }
 
 .shop-tag.tag-service {
-  background: var(--status-info-surface);
-  color: var(--status-info);
+  background: var(--color-info-bg);
+  color: var(--color-info);
 }
 
 .shop-tag.tag-vps {
-  background: var(--status-warning-surface);
-  color: var(--status-warning);
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
 }
 
 .shop-tag.tag-ai {
   background: var(--palette-rgba-124-58-237-0p12);
-  color: color-mix(in srgb, var(--palette-hex-a78bfa) 35%, var(--text-primary));
+  color: var(--palette-hex-a78bfa);
 }
 
 .shop-tag.tag-entertainment {
   background: var(--palette-rgba-190-18-60-0p12);
-  color: color-mix(in srgb, var(--palette-hex-fb7185) 35%, var(--text-primary));
+  color: var(--palette-hex-fb7185);
 }
 
 .shop-tag.tag-charity {
   background: var(--palette-rgba-190-24-93-0p12);
-  color: color-mix(in srgb, var(--palette-hex-f472b6) 35%, var(--text-primary));
+  color: var(--palette-hex-f472b6);
 }
 
 /* 移动端适配 */
