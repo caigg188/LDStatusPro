@@ -130,8 +130,6 @@
       <ProductCard
         v-for="product in marketProducts"
         :key="product.id"
-        class="product-card--marketplace"
-        :stacked-footer="gridColumns === 2"
         :product="product"
         :categories="categories"
         :image-loading="priorityImageIds.has(product.id) ? 'eager' : 'lazy'"
@@ -621,24 +619,24 @@ onUnmounted(() => {
 .catalog-filters { justify-content: flex-end; gap: 12px; flex: 1 1 360px; flex-wrap: wrap; }
 .sort-btn { min-height: 36px; padding: var(--space-1) var(--space-3); font-size: 12px; color: var(--text-tertiary); background: transparent; border: 0; border-radius: 12px; cursor: pointer; white-space: nowrap; transition: color .2s ease, background-color .2s ease; }
 .sort-btn:hover { color: var(--text-secondary); background: var(--bg-tertiary); }
-.sort-btn.active { color: var(--color-primary); background: var(--color-primary-bg); font-weight: 500; }
+.sort-btn.active { color: var(--text-link); background: var(--action-secondary-hover); font-weight: 600; box-shadow: inset 0 -2px currentColor; }
 .price-filter { gap: 8px; flex-wrap: wrap; }
 .price-filter-input { width: 112px; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-card); color: var(--text-primary); font-size: 12px; }
 .price-filter-input:focus { outline: 0; border-color: var(--color-primary); box-shadow: 0 0 0 3px var(--palette-rgba-34-197-94-p12); }
 .price-filter-separator, .products-count { font-size: 13px; color: var(--text-tertiary); }
-.price-filter-btn { min-height: 34px; padding: 8px 12px; border: 0; border-radius: 10px; background: var(--color-primary); color: var(--palette-hex-ffffff); font-size: 12px; font-weight: 600; cursor: pointer; }
+.price-filter-btn { min-height: 34px; padding: 8px 12px; border: 0; border-radius: 10px; background: var(--action-primary); color: var(--action-primary-text); font-size: 12px; font-weight: 600; cursor: pointer; }
 .price-filter-btn.secondary { background: var(--bg-tertiary); color: var(--text-secondary); }
 .stock-filter { position: relative; gap: var(--space-2); cursor: pointer; user-select: none; flex-shrink: 0; }
 .stock-filter-input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .checkbox { width: 16px; height: 16px; border: 1.5px solid var(--border-color); border-radius: 4px; display: grid; place-items: center; background: var(--bg-primary); }
-.checkbox.checked { background: var(--color-primary); border-color: var(--color-primary); }
-.checkmark { color: var(--palette-hex-ffffff); font-size: 10px; font-weight: 700; }
+.checkbox.checked { background: var(--action-primary); border-color: var(--action-primary); }
+.checkmark { color: var(--action-primary-text); font-size: 10px; font-weight: 700; }
 .filter-label { font-size: 12px; color: var(--text-secondary); white-space: nowrap; }
-.sort-btn:focus-visible, .price-filter-btn:focus-visible, .stock-filter-input:focus-visible + .checkbox { outline: 2px solid var(--color-primary); outline-offset: 3px; }
+.sort-btn:focus-visible, .price-filter-btn:focus-visible, .stock-filter-input:focus-visible + .checkbox { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
 .products-header { justify-content: space-between; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
 .products-count strong { color: var(--text-primary); }
-.filter-tag { display: inline-block; margin-left: 8px; padding: 2px 8px; font-size: 11px; color: var(--color-success); background: var(--color-success-bg); border-radius: 10px; }
-.filter-tag.price-tag { color: var(--color-primary); background: var(--color-primary-bg); }
+.filter-tag { display: inline-block; margin-left: 8px; padding: 2px 8px; font-size: 11px; color: var(--status-success); background: var(--status-success-surface); border-radius: 10px; }
+.filter-tag.price-tag { color: var(--text-link); background: var(--action-secondary-hover); }
 .products-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--grid-gap); }
 .products-loading { min-height: 360px; padding: 20px 0; }
 @media (min-width: 768px) { .products-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

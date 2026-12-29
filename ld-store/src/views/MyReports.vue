@@ -127,9 +127,10 @@ onBeforeUnmount(() => generation++);
 .overview, .counts, .counts div, .toolbar, .types, .filter, .state, .pages { display: flex; align-items: center; }
 .overview, .toolbar, .pages { justify-content: space-between; gap: 16px; }
 .overview { margin-bottom: var(--section-gap); }
-h1 { font-size: clamp(28px, 3vw, 36px); font-weight: 600; letter-spacing: -.04em; }
+h1 { margin: 0; font-size: var(--text-display); font-weight: 700; line-height: 1.2; }
+.overview p { margin: var(--space-2) 0 0; }
 .overview p, .reason, .decision { color: var(--text-secondary); font-size: 14px; }
-.counts div { align-items: baseline; gap: 9px; padding-inline: 16px; border-inline-start: 1px solid var(--border-light); }
+.counts div { align-items: baseline; gap: var(--space-2); padding-inline: 16px; border-inline-start: 1px solid var(--border-light); }
 .counts div:first-child { border: 0; padding-left: 0; }
 .counts div:last-child { padding-right: 0; }
 .counts dt, .submitted span, .kind, .decision { font-size: 12px; color: var(--text-muted-semantic); }

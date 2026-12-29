@@ -5,9 +5,9 @@
         <!-- Tab selection/focus belongs to each control; pending feedback belongs to the list. -->
         <SellerTabs :modelValue="currentRole" :tabs="roleTabs" class="seller-source-tabs" size="sm" aria-label="订单来源" @update:modelValue="switchRole" />
         <OrderStatusFilter v-if="currentRole !== 'buy'" variant="seller" :modelValue="statusFilter" class="seller-status-tabs" size="sm" aria-label="订单状态" @update:modelValue="selectStatus" />
-        <AppSelect v-model="timeRange" class="seller-order-select" :options="timeRangeOptions" placeholder="选择时间范围" @change="applyFilters" />
+        <AppSelect v-model="timeRange" class="seller-order-select" full-width :options="timeRangeOptions" placeholder="选择时间范围" @change="applyFilters" />
         <form class="seller-order-search" role="search" @submit.prevent="applyFilters">
-          <Search :size="17" aria-hidden="true" />
+          <Search :size="16" aria-hidden="true" />
           <label class="seller-sr-only" for="seller-order-search">搜索订单</label>
           <input id="seller-order-search" v-model.trim="orderSearch" type="search" placeholder="搜索订单号、商品名" />
           <button type="submit" :disabled="loading">搜索</button>
@@ -126,8 +126,8 @@
             placeholder="搜索订单号、商品名"
             @keyup.enter="applyFilters"
           />
-          <button class="filter-search-btn" :disabled="loading || loadingMore" @click="applyFilters">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <button class="filter-search-btn" aria-label="搜索订单" :disabled="loading || loadingMore" @click="applyFilters">
+            <Search :size="16" aria-hidden="true" />
           </button>
           <button v-if="orderSearch" class="filter-search-clear" :disabled="loading || loadingMore" @click="clearSearch">×</button>
         </div>
@@ -1349,6 +1349,7 @@ onUnmounted(() => {
 }
 
 .page-title {
+  line-height: 1.2;
   font-size: var(--text-display);
   font-weight: 700;
   color: var(--text-primary);
@@ -1610,6 +1611,7 @@ onUnmounted(() => {
 }
 
 .order-date {
+  font-variant-numeric: tabular-nums;
   font-size: 13px;
   color: var(--text-tertiary);
 }
@@ -1618,10 +1620,8 @@ onUnmounted(() => {
   display: inline-flex;
   align-items: center;
   min-height: 26px;
-  padding: 0 10px;
-  border-radius: 999px;
-  background: var(--color-warning-light);
-  color: var(--color-warning);
+  color: var(--status-warning);
+  font-variant-numeric: tabular-nums;
   font-size: 12px;
   font-weight: 600;
 }
@@ -1632,30 +1632,30 @@ onUnmounted(() => {
   justify-content: center;
   min-height: 30px;
   padding: 0 12px;
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
 }
 
 .status-pending {
-  background: var(--color-warning-light);
-  color: var(--color-warning);
+  background: var(--status-warning-surface);
+  color: var(--status-warning);
 }
 
 .status-paid {
-  background: var(--color-success-light);
-  color: var(--color-success);
+  background: var(--status-success-surface);
+  color: var(--status-success);
 }
 
 .status-completed {
-  background: var(--color-success-light);
-  color: var(--color-success);
+  background: var(--status-success-surface);
+  color: var(--status-success);
 }
 
 .status-delivered {
-  background: var(--color-info-light);
-  color: var(--color-info);
+  background: var(--status-info-surface);
+  color: var(--status-info);
 }
 
 .status-cancelled {
@@ -1664,18 +1664,18 @@ onUnmounted(() => {
 }
 
 .status-refunded {
-  background: var(--color-danger-light);
-  color: var(--color-danger);
+  background: var(--status-danger-surface);
+  color: var(--status-danger);
 }
 
 .status-external-dispute {
-  background: var(--color-warning-light);
-  color: var(--color-warning);
+  background: var(--status-warning-surface);
+  color: var(--status-warning);
 }
 
 .status-expired {
   background: var(--bg-tertiary);
-  color: var(--text-quaternary);
+  color: var(--text-tertiary);
 }
 
 .order-content {
@@ -1738,7 +1738,7 @@ onUnmounted(() => {
   border-radius: 10px;
   background: var(--bg-secondary);
   font-size: 12px;
-  color: var(--color-primary);
+  color: var(--text-link);
 }
 
 .order-coupon-summary {
@@ -1880,7 +1880,8 @@ onUnmounted(() => {
 .order-amount {
   font-size: 18px;
   font-weight: 700;
-  color: var(--color-warning);
+  font-variant-numeric: tabular-nums;
+  color: var(--price-ink);
   line-height: 1.2;
 }
 
@@ -1891,7 +1892,7 @@ onUnmounted(() => {
 
 .order-action {
   font-size: 13px;
-  color: var(--color-primary);
+  color: var(--text-link);
   font-weight: 600;
 }
 
@@ -1948,8 +1949,8 @@ onUnmounted(() => {
 }
 
 .action-btn.pay-btn {
-  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-hover) 100%);
-  color: var(--palette-hex-ffffff);
+  background: var(--action-primary);
+  color: var(--action-primary-text);
 }
 
 .action-btn.pay-btn:hover {
@@ -2118,8 +2119,6 @@ onUnmounted(() => {
 
   .order-expire-chip {
     min-height: 22px;
-    padding: 0 8px;
-    font-size: 11px;
   }
 
   .order-status {
@@ -2244,16 +2243,29 @@ onUnmounted(() => {
   }
 }
 
-.seller-orders-page { min-height: auto; background: transparent; }
+.seller-orders-page {
+  /* 两侧各一条边框和 4px 内边距，中间保留完整触控高度。 */
+  --order-control-height: calc(var(--touch-target) + 2 * var(--space-1) + 2px);
+  min-height: auto;
+  background: transparent;
+}
 .seller-source-tabs { flex: 0 0 auto; }
-.seller-status-tabs { flex: 1 1 360px; }
+.seller-source-tabs :deep(.seller-tab) { min-height: var(--touch-target); }
+.seller-status-tabs { flex: 1 1 276px; }
 .seller-order-ledger { transition: opacity 140ms ease; }
 .seller-order-ledger.is-filter-pending { opacity: .58; pointer-events: none; }
-.seller-order-select { min-width: 142px; }
-.seller-order-search { min-width: min(100%, 286px); height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 6px 0 12px; border: 1px solid var(--seller-border); border-radius: 10px; color: var(--seller-muted); background: var(--seller-surface); }
+.seller-order-select.full-width { width: 168px; }
+.seller-order-select :deep(.select-trigger) {
+  min-height: var(--order-control-height);
+  border-color: var(--seller-border);
+  border-radius: var(--radius-md);
+  background: var(--seller-surface);
+  box-shadow: none;
+}
+.seller-order-search { flex: 1 1 286px; min-width: min(100%, 286px); min-height: var(--order-control-height); display: flex; align-items: center; gap: 8px; padding: 0 var(--space-1) 0 var(--space-3); border: 1px solid var(--seller-border); border-radius: 10px; color: var(--seller-muted); background: var(--seller-surface); }
 .seller-order-search:focus-within { border-color: var(--seller-jade); box-shadow: 0 0 0 3px color-mix(in srgb, var(--seller-jade) 18%, transparent); }
-.seller-order-search input { min-width: 0; flex: 1; border: 0; outline: 0; color: var(--seller-ink); background: transparent; font-size: 14px; }
-.seller-order-search button { min-width: 52px; min-height: 34px; border-radius: 8px; color: var(--palette-hex-ffffff); background: var(--seller-navy); font-size: 12px; font-weight: 700; }
+.seller-order-search input { min-height: var(--touch-target); min-width: 0; flex: 1; border: 0; outline: 0; color: var(--seller-ink); background: transparent; font-size: 14px; }
+.seller-order-search button { min-width: 52px; min-height: var(--touch-target); border-radius: 8px; color: var(--palette-hex-ffffff); background: var(--seller-navy); font-size: 12px; font-weight: 700; }
 .seller-filter-chip { min-height: 30px; display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; color: var(--seller-muted); background: var(--seller-jade-soft); font-size: 12px; }
 .seller-filter-clear { min-height: 30px; padding: 4px 10px; color: var(--seller-jade); font-size: 12px; font-weight: 700; }
 .seller-order-total { margin-left: auto; color: var(--seller-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
@@ -2293,14 +2305,22 @@ onUnmounted(() => {
 .seller-orders-empty strong { color: var(--seller-ink); font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", STSong, serif; font-size: 18px; }
 .seller-orders-empty p { margin: 0; font-size: 13px; }
 
+@media (min-width: 768px) and (max-width: 1279px) {
+  .seller-orders-page :deep(.seller-filter-bar:has(.seller-status-tabs)) {
+    display: grid;
+    grid-template-columns: 168px minmax(0, 1fr);
+  }
+}
+
 @media (max-width: 767px) {
+  .seller-order-search { flex: 0 0 auto; }
   .seller-status-tabs {
     width: 100%;
-    min-height: 54px;
+    min-height: var(--order-control-height);
     flex: 0 0 auto;
     align-self: stretch;
   }
-  .seller-order-search, .seller-order-select { width: 100%; }
+  .seller-order-search, .seller-order-select.full-width { width: 100%; }
   .seller-order-total { margin-left: 0; }
 }
 @media (prefers-reduced-motion: reduce) {

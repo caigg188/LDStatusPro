@@ -54,7 +54,7 @@
         </Transition>
       </div>
 
-      <div class="pay-return-banner">
+      <div v-if="showPaymentReminder" class="pay-return-banner" data-avoid-fab>
         <div class="pay-return-title">
           <TriangleAlert :size="18" aria-hidden="true" />
           <span>支付完成后请立即回到本页确认</span>
@@ -140,7 +140,7 @@
           </div>
 
           <!-- 费用说明 -->
-          <div class="fee-notice">
+          <div class="fee-notice" data-avoid-fab>
             <Coins class="fee-icon" :size="19" aria-hidden="true" />
             <span class="fee-text">
               <template v-if="isFreeUser">
@@ -513,6 +513,10 @@ const currentMaxSizeMB = computed(() => Number(priceInfo.value?.currentMaxSizeMB
 const canUpload = computed(() => {
   return selectedFile.value && uploadStatus.value === 'idle'
 })
+// 已发起的支付优先展示，避免资格刷新后用户无法返回确认。
+const showPaymentReminder = computed(() =>
+  Boolean(paymentOrderNo.value) || uploadStatus.value === 'paying' || (!priceLoading.value && !isFreeUser.value)
+)
 const showPayOrderActions = computed(() => {
   return uploadStatus.value === 'paying' && !!paymentOrderNo.value
 })
@@ -987,13 +991,11 @@ onBeforeUnmount(() => {
 }
 
 .pay-return-banner {
-  margin-bottom: 16px;
-  padding: 14px 16px;
-  border: 2px solid var(--palette-rgba-245-158-11-0p65);
-  border-radius: 14px;
-  background: linear-gradient(135deg, var(--palette-rgba-245-158-11-0p18), var(--palette-rgba-239-68-68-0p12));
-  box-shadow: 0 8px 20px var(--palette-rgba-245-158-11-0p2);
-  animation: pay-reminder-pulse 1.8s ease-in-out infinite;
+  margin-bottom: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid color-mix(in srgb, var(--status-warning) 32%, transparent);
+  border-radius: var(--card-radius);
+  background: var(--status-warning-surface);
 }
 
 .pay-return-title {
@@ -1002,8 +1004,8 @@ onBeforeUnmount(() => {
   gap: 8px;
   font-size: 16px;
   font-weight: 700;
-  color: var(--palette-hex-b45309);
-  margin-bottom: 6px;
+  color: var(--status-warning);
+  margin-bottom: var(--space-2);
 }
 
 .pay-return-title svg {
@@ -1018,19 +1020,21 @@ onBeforeUnmount(() => {
 }
 
 .pay-return-text strong {
-  color: var(--palette-hex-b45309);
+  color: var(--status-warning);
 }
 
 .pay-return-meta {
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
   margin: 8px 0 0;
   font-size: 13px;
   color: var(--text-secondary);
 }
 
 .pay-return-actions {
-  margin-top: 10px;
+  margin-top: var(--space-3);
   display: flex;
-  gap: 10px;
+  gap: var(--space-2);
   flex-wrap: wrap;
 }
 
@@ -1038,7 +1042,8 @@ onBeforeUnmount(() => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: var(--space-1);
+  min-height: var(--touch-target);
   border: none;
   border-radius: 10px;
   padding: 10px 12px;
@@ -1049,40 +1054,27 @@ onBeforeUnmount(() => {
 }
 
 .pay-return-btn.reopen {
-  background: var(--palette-rgba-59-130-246-0p15);
-  color: var(--palette-hex-1d4ed8);
-}
-
-.pay-return-btn.reopen:hover {
-  background: var(--palette-rgba-59-130-246-0p22);
+  background: var(--status-info-surface);
+  color: var(--status-info);
 }
 
 .pay-return-btn.confirm {
-  background: var(--palette-rgba-34-197-94-0p18);
-  color: var(--palette-hex-166534);
-}
-
-.pay-return-btn.confirm:hover:not(:disabled) {
-  background: var(--palette-rgba-34-197-94-0p28);
+  background: var(--status-success);
+  color: var(--text-inverse);
 }
 
 .pay-return-btn.cancel {
-  background: var(--palette-rgba-107-114-128-0p16);
-  color: var(--palette-hex-374151);
+  background: var(--surface-card);
+  color: var(--text-secondary);
 }
 
-.pay-return-btn.cancel:hover:not(:disabled) {
-  background: var(--palette-rgba-107-114-128-0p26);
+.pay-return-btn:hover:not(:disabled) {
+  box-shadow: var(--elevation-sm);
 }
 
 .pay-return-btn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
-}
-
-@keyframes pay-reminder-pulse {
-  0%, 100% { box-shadow: 0 8px 20px var(--palette-rgba-245-158-11-0p2); }
-  50% { box-shadow: 0 10px 26px var(--palette-rgba-245-158-11-0p32); }
 }
 
 .page-title {
@@ -1305,8 +1297,8 @@ onBeforeUnmount(() => {
 .login-btn {
   display: inline-block;
   padding: 12px 32px;
-  background: linear-gradient(135deg, var(--color-success) 0%, var(--palette-hex-7a9a7a) 100%);
-  color: var(--palette-hex-ffffff);
+  background: var(--status-success);
+  color: var(--text-inverse);
   text-decoration: none;
   border-radius: 12px;
   font-weight: 600;
@@ -1427,7 +1419,7 @@ onBeforeUnmount(() => {
 }
 
 .fee-icon {
-  color: var(--color-warning);
+  color: var(--price-ink);
   flex-shrink: 0;
 }
 
@@ -1437,13 +1429,13 @@ onBeforeUnmount(() => {
 }
 
 .fee-text strong {
-  color: var(--color-warning);
+  color: var(--price-ink);
   font-weight: 600;
 }
 
 .upload-count {
   font-size: 12px;
-  color: var(--text-muted);
+  color: var(--text-tertiary);
   margin-left: 4px;
 }
 
@@ -1509,7 +1501,8 @@ onBeforeUnmount(() => {
 .tier-price {
   font-size: 14px;
   font-weight: 600;
-  color: var(--color-warning);
+  color: var(--price-ink);
+  font-variant-numeric: tabular-nums;
 }
 
 .tier-item.active .tier-range,
@@ -1520,10 +1513,10 @@ onBeforeUnmount(() => {
 .next-tier-hint {
   margin: 10px 0 0;
   padding: 8px 12px;
-  background: rgba(var(--color-warning-rgb), 0.1);
+  background: var(--status-warning-surface);
   border-radius: 6px;
   font-size: 12px;
-  color: var(--color-warning);
+  color: var(--status-warning);
   text-align: center;
 }
 
@@ -1551,7 +1544,8 @@ onBeforeUnmount(() => {
 }
 
 .upload-btn:disabled {
-  opacity: 0.6;
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
   cursor: not-allowed;
 }
 
@@ -2014,10 +2008,10 @@ onBeforeUnmount(() => {
 .pay-error {
   margin-top: 16px;
   padding: 12px;
-  background: var(--palette-rgba-239-68-68-0p1);
+  background: var(--status-danger-surface);
   border-radius: 8px;
   font-size: 14px;
-  color: var(--color-danger);
+  color: var(--status-danger);
   text-align: center;
 }
 
@@ -2272,7 +2266,6 @@ onBeforeUnmount(() => {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pay-return-banner,
   .skeleton,
   .viewer-image-wrap,
   .icon-spin,

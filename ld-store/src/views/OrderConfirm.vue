@@ -993,7 +993,7 @@ onBeforeUnmount(() => {
   align-items: center;
   margin-top: var(--space-4);
   padding: var(--space-4);
-  border-radius: 18px;
+  border-radius: var(--radius-md);
   background: var(--bg-secondary);
 }
 
@@ -1004,7 +1004,7 @@ onBeforeUnmount(() => {
   place-items: center;
   overflow: hidden;
   border: 1px solid var(--border-light);
-  border-radius: 16px;
+  border-radius: 8px;
   background: var(--bg-card);
   color: var(--text-tertiary);
 }
@@ -1320,13 +1320,13 @@ button.order-option-row:disabled {
 }
 
 .coupon-error {
-  color: var(--color-warning);
-  background: var(--color-warning-bg);
+  color: var(--status-warning);
+  background: var(--status-warning-surface);
 }
 
 .coupon-selection-notice {
-  color: var(--color-success);
-  background: var(--color-success-bg);
+  color: var(--status-success);
+  background: var(--status-success-surface);
 }
 
 .checkout-sidebar {
@@ -1338,7 +1338,7 @@ button.order-option-row:disabled {
   top: 92px;
   overflow: hidden;
   padding: 24px;
-  border-radius: 22px;
+  border-radius: var(--card-radius);
 }
 
 .receipt-card::before {
@@ -1482,7 +1482,7 @@ button.order-option-row:disabled {
   gap: var(--space-2) var(--space-4);
   margin-top: var(--space-4);
   padding: 16px;
-  border-radius: 16px;
+  border-radius: var(--radius-md);
   background: var(--color-primary-light);
   flex-wrap: wrap;
 }
@@ -1539,8 +1539,8 @@ button.order-option-row:disabled {
 .submit-block-message {
   padding: var(--space-3);
   border-radius: 10px;
-  background: var(--color-warning-bg);
-  color: var(--color-warning);
+  background: var(--status-warning-surface);
+  color: var(--status-warning);
 }
 
 .confirm-button {
@@ -1550,16 +1550,16 @@ button.order-option-row:disabled {
   justify-content: center;
   gap: var(--space-2);
   border-radius: 14px;
-  background: var(--publish-btn-bg);
-  box-shadow: var(--publish-btn-shadow);
-  color: var(--publish-btn-color);
+  background: var(--status-success);
+  box-shadow: var(--elevation-sm);
+  color: var(--text-inverse);
   font-size: 14px;
   font-weight: 750;
   transition: filter .2s ease, box-shadow .2s ease, transform .15s ease;
 }
 
 .confirm-button:hover:not(:disabled) {
-  box-shadow: var(--publish-btn-hover-shadow);
+  box-shadow: var(--elevation-md);
   filter: brightness(1.03);
 }
 
@@ -1666,7 +1666,6 @@ button.order-option-row:disabled {
 
   .checkout-card {
     padding: var(--space-4);
-    border-radius: 19px;
   }
 
   .product-summary {

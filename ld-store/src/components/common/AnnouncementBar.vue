@@ -153,7 +153,7 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  width: min(calc(100% - 24px), 1180px);
+  width: min(100% - 2 * var(--page-gutter), var(--page-max) - 2 * var(--page-gutter));
   margin: var(--space-3) auto 0;
   padding: var(--space-2) var(--space-4);
   border: 1px solid var(--border-default-semantic);

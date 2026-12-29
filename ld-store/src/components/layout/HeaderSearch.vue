@@ -25,7 +25,7 @@
       <X :size="16" aria-hidden="true" />
     </button>
     <button class="search-btn" aria-label="搜索" :disabled="searchLocked" @mousedown.prevent>
-      <Search :size="17" aria-hidden="true" />
+      <Search :size="18" aria-hidden="true" />
     </button>
     <div v-if="panelVisible" id="search-panel" class="search-panel" @mousedown.prevent>
       <template v-if="term">

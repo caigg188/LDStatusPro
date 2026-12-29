@@ -3,6 +3,7 @@
     ref="menuRef"
     class="corner-menu"
     :class="{ 'is-open': isOpen, 'is-visible': showMenu }"
+    :style="{ '--avoid-lift': avoidance + 'px' }"
     @keydown.esc.stop.prevent="closeMenuWithFocus"
     @focusout="handleFocusOut"
   >
@@ -15,7 +16,6 @@
       aria-label="快捷菜单"
     >
       <span class="fab-label">功能按钮</span>
-      <span class="fab-glow" aria-hidden="true"></span>
       <svg class="fab-icon" :class="{ 'is-open': isOpen }" viewBox="0 0 24 24" aria-hidden="true">
         <path
           d="M12 4v6M12 14v6M4 12h6M14 12h6"
@@ -192,6 +192,7 @@
 import { ref, watch, onMounted, onUnmounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { Megaphone } from '@lucide/vue'
+import { BP } from '@/config/breakpoints'
 
 const props = defineProps({
   modelValue: {
@@ -211,6 +212,9 @@ const showMenu = ref(false)
 const isOpen = ref(false)
 const isEnabled = ref(props.modelValue)
 const showBackToTop = ref(false)
+const avoidance = ref(0)
+let positionFrame
+let layoutObserver
 
 const radius = 116
 const positions = [
@@ -272,8 +276,50 @@ function updateBackToTopVisibility() {
   showBackToTop.value = window.scrollY > 280
 }
 
+// 只探测浮球所在的窄条，避免在无限滚动列表中逐项读取卡片尺寸。
+function positionMenu() {
+  positionFrame = undefined
+  const menu = menuRef.value
+  const trigger = triggerRef.value
+  if (!menu || !trigger || isOpen.value) return
+  const style = getComputedStyle(menu)
+  if (window.innerWidth >= BP.xxxl || style.position !== 'fixed' || !menu.parentElement?.querySelector('.app-footer')) {
+    avoidance.value = 0
+    return
+  }
+
+  const { left, width } = trigger.getBoundingClientRect()
+  const height = trigger.offsetHeight
+  const bottom = window.innerHeight - parseFloat(style.bottom)
+  const gap = 8
+  let edge = bottom
+  // 从默认位置向上寻找空位，不让上一次避让改变下一次的测量基准。
+  for (let step = 0; step < 6 && edge > height + gap; step++) {
+    let next = edge
+    for (const y of [edge - height, edge - height / 2, edge - 1]) {
+      for (const el of document.elementsFromPoint(left + width / 2, y)) {
+        const control = el.closest('button, input, select, textarea, [role="tablist"], [data-avoid-fab], .b-btn, .pager')
+        if (control?.closest('.main-content')) {
+          next = Math.min(next, control.getBoundingClientRect().top - gap)
+          break
+        }
+      }
+    }
+    if (next >= edge || next < height + gap) break
+    edge = next
+  }
+  avoidance.value = Math.ceil(bottom - edge)
+}
+
+function schedulePosition() {
+  if (positionFrame === undefined && !isOpen.value && (avoidance.value > 0 || window.innerWidth < BP.xxxl)) {
+    positionFrame = requestAnimationFrame(positionMenu)
+  }
+}
+
 function handleScroll() {
   updateBackToTopVisibility()
+  schedulePosition()
 }
 
 function scrollToTop() {
@@ -296,17 +342,30 @@ function handleDocClick(event) {
 onMounted(() => {
   revealTimer = setTimeout(() => {
     showMenu.value = true
+    schedulePosition()
   }, 450)
   updateBackToTopVisibility()
+  const content = document.querySelector('.main-content')
+  if (content && typeof ResizeObserver !== 'undefined') {
+    layoutObserver = new ResizeObserver(schedulePosition)
+    layoutObserver.observe(content)
+    layoutObserver.observe(document.body)
+  }
+  window.addEventListener('resize', schedulePosition)
   document.addEventListener('click', handleDocClick)
   window.addEventListener('scroll', handleScroll, { passive: true })
 })
 
 onUnmounted(() => {
   clearTimeout(revealTimer)
+  layoutObserver?.disconnect()
+  if (positionFrame !== undefined) cancelAnimationFrame(positionFrame)
+  window.removeEventListener('resize', schedulePosition)
   document.removeEventListener('click', handleDocClick)
   window.removeEventListener('scroll', handleScroll)
 })
+
+watch(isOpen, open => { if (!open) schedulePosition() })
 
 watch(
   () => props.modelValue,
@@ -319,7 +378,7 @@ watch(
   () => route.fullPath,
   () => {
     isOpen.value = false
-    updateBackToTopVisibility()
+    handleScroll()
   }
 )
 </script>
@@ -329,6 +388,7 @@ watch(
   position: fixed;
   right: 20px;
   bottom: var(--corner-offset, 80px);
+  translate: 0 calc(-1 * var(--avoid-lift));
   width: 190px;
   height: 190px;
   z-index: 120;
@@ -344,21 +404,10 @@ watch(
   --corner-backtop-border: var(--glass-border-light);
   --corner-backtop-shadow: 0 10px 22px var(--glass-shadow), inset 0 1px 0 var(--glass-shine);
   --corner-backtop-hover-shadow: 0 14px 28px var(--palette-rgba-15-23-42-0p16), inset 0 1px 0 var(--palette-rgba-255-255-255-0p35);
-  --corner-fab-bg: linear-gradient(
-    145deg,
-    color-mix(in srgb, var(--color-primary) 75%, var(--palette-hex-ffffff)) 0%,
-    color-mix(in srgb, var(--color-primary) 85%, var(--palette-hex-7e6e5f)) 100%
-  );
-  --corner-fab-shadow: var(--shadow-primary), 0 12px 26px var(--palette-rgba-159-143-125-0p28);
-  --corner-fab-border: var(--palette-rgba-255-255-255-0p55);
-  --corner-fab-hover-shadow: 0 10px 24px var(--palette-rgba-159-143-125-0p35), 0 0 0 6px var(--palette-rgba-181-168-152-0p08);
-  --corner-fab-open-shadow: 0 12px 26px var(--palette-rgba-159-143-125-0p35), 0 0 0 8px var(--palette-rgba-181-168-152-0p12);
-  --corner-fab-sparkle:
-    radial-gradient(circle at 30% 30%, var(--palette-rgba-255-255-255-0p45) 0 2px, transparent 3px),
-    radial-gradient(circle at 70% 40%, var(--palette-rgba-255-255-255-0p35) 0 1.5px, transparent 3px),
-    radial-gradient(circle at 45% 70%, var(--palette-rgba-255-255-255-0p3) 0 1.8px, transparent 3px);
-  --corner-fab-dash: var(--palette-rgba-255-255-255-0p35);
-  --corner-fab-glow: radial-gradient(circle, var(--palette-rgba-255-255-255-0p4), transparent 60%);
+  --corner-fab-bg: var(--action-primary);
+  --corner-fab-icon: var(--action-primary-text);
+  --corner-fab-border: var(--glass-border-light);
+  --corner-fab-shadow: 0 3px 10px var(--glass-shadow);
   --corner-doodle-bg: linear-gradient(135deg, var(--palette-rgba-181-168-152-0p2), var(--palette-rgba-255-255-255-0p9));
   --corner-doodle-active-bg: var(--color-primary-light);
   --corner-support-color: var(--palette-hex-ef7a7a);
@@ -373,7 +422,7 @@ watch(
   --corner-merchant-hover-shadow: 0 12px 24px var(--palette-rgba-196-138-34-0p24), inset 0 1px 0 var(--palette-rgba-255-255-255-0p45);
   opacity: 0;
   transform: translateY(18px) scale(0.96);
-  transition: opacity 0.3s ease, transform 0.3s ease;
+  transition: opacity 0.3s ease, transform 0.3s ease, translate 120ms ease-out;
 }
 
 :global(html.dark .corner-menu) {
@@ -388,17 +437,10 @@ watch(
   --corner-backtop-border: var(--palette-rgba-255-232-205-0p12);
   --corner-backtop-shadow: 0 12px 24px var(--palette-rgba-0-0-0-0p3), inset 0 1px 0 var(--palette-rgba-255-240-214-0p08);
   --corner-backtop-hover-shadow: 0 16px 30px var(--palette-rgba-0-0-0-0p34), inset 0 1px 0 var(--palette-rgba-255-240-214-0p1);
-  --corner-fab-bg: linear-gradient(145deg, var(--palette-hex-e0b55f) 0%, var(--palette-hex-8d641b) 52%, var(--palette-hex-5c3c0f) 100%);
-  --corner-fab-shadow: 0 14px 30px var(--palette-rgba-0-0-0-0p34), 0 0 0 1px var(--palette-rgba-255-240-214-0p1) inset;
-  --corner-fab-border: var(--palette-rgba-255-240-214-0p18);
-  --corner-fab-hover-shadow: 0 16px 30px var(--palette-rgba-0-0-0-0p38), 0 0 0 6px var(--palette-rgba-244-201-109-0p12);
-  --corner-fab-open-shadow: 0 18px 34px var(--palette-rgba-0-0-0-0p42), 0 0 0 8px var(--palette-rgba-244-201-109-0p16);
-  --corner-fab-sparkle:
-    radial-gradient(circle at 30% 30%, var(--palette-rgba-255-244-224-0p4) 0 2px, transparent 3px),
-    radial-gradient(circle at 70% 40%, var(--palette-rgba-255-232-205-0p28) 0 1.5px, transparent 3px),
-    radial-gradient(circle at 45% 70%, var(--palette-rgba-255-216-150-0p26) 0 1.8px, transparent 3px);
-  --corner-fab-dash: var(--palette-rgba-255-240-214-0p26);
-  --corner-fab-glow: radial-gradient(circle, var(--palette-rgba-255-221-145-0p28), transparent 60%);
+  --corner-fab-bg: var(--palette-hex-372f28);
+  --corner-fab-icon: var(--palette-hex-f0c978);
+  --corner-fab-border: color-mix(in srgb, var(--corner-fab-icon) 50%, var(--corner-fab-bg));
+  --corner-fab-shadow: 0 3px 12px var(--palette-rgba-0-0-0-0p3), inset 0 1px 0 var(--palette-rgba-255-240-214-0p08);
   --corner-doodle-bg: linear-gradient(135deg, var(--palette-rgba-197-184-168-0p22), var(--palette-rgba-58-48-40-0p96));
   --corner-doodle-active-bg: var(--palette-rgba-74-64-55-0p96);
   --corner-support-color: var(--palette-hex-ff9aa6);
@@ -411,6 +453,12 @@ watch(
   --corner-merchant-bg: linear-gradient(135deg, var(--palette-rgba-216-163-60-0p24), var(--palette-rgba-78-56-22-0p96));
   --corner-merchant-hover-color: var(--palette-hex-ffe7b6);
   --corner-merchant-hover-shadow: 0 14px 26px var(--palette-rgba-104-66-10-0p28), inset 0 1px 0 var(--palette-rgba-255-240-214-0p1);
+}
+
+.corner-menu.is-open {
+  /* 展开时为上方扇形菜单留出半径、按钮高度和边距。 */
+  --menu-height: 176px;
+  translate: 0 min(0px, max(calc(-1 * var(--avoid-lift)), calc(var(--menu-height) + var(--corner-offset, 80px) - 100dvh)));
 }
 
 .corner-menu.is-visible {
@@ -439,6 +487,7 @@ watch(
 
 .corner-menu.is-open .corner-action {
   pointer-events: auto;
+  background-color: var(--surface-card);
 }
 
 .corner-action:hover {
@@ -451,7 +500,7 @@ watch(
 }
 
 .corner-action.is-active {
-  color: var(--color-primary);
+  color: var(--text-link);
   border-color: var(--color-primary);
   background: var(--corner-doodle-active-bg);
 }
@@ -526,17 +575,16 @@ watch(
   position: absolute;
   right: 0;
   bottom: 0;
-  width: var(--transaction-menu-size, 52px);
-  height: var(--transaction-menu-size, 52px);
+  width: var(--corner-size, 52px);
+  height: var(--corner-size, 52px);
   border-radius: 50%;
   background: var(--corner-fab-bg);
-  color: var(--palette-hex-ffffff);
+  color: var(--corner-fab-icon);
   display: flex;
   align-items: center;
   justify-content: center;
   box-shadow: var(--corner-fab-shadow);
   border: 1px solid var(--corner-fab-border);
-  overflow: hidden;
   transition: transform 0.25s ease, box-shadow 0.25s ease;
   pointer-events: auto;
   touch-action: manipulation;
@@ -609,52 +657,32 @@ watch(
   pointer-events: none;
 }
 
-.corner-fab:hover .fab-label,
-.corner-fab:focus-visible .fab-label {
+@media (hover: hover) {
+  .corner-menu:not(.is-open) .corner-fab:hover .fab-label {
+    opacity: 1;
+    transform: translateY(-50%) translateX(0);
+  }
+}
+
+.corner-menu:not(.is-open) .corner-fab:focus-visible .fab-label {
   opacity: 1;
   transform: translateY(-50%) translateX(0);
 }
 
-.corner-fab::before,
-.corner-fab::after {
-  content: '';
-  position: absolute;
-  inset: 6px;
-  border-radius: 50%;
-  pointer-events: none;
-}
-
-.corner-fab::before {
-  background: var(--corner-fab-sparkle);
-  opacity: 0.8;
-}
-
-.corner-fab::after {
-  inset: 8px;
-  border: 1px dashed var(--corner-fab-dash);
-  opacity: 0.7;
-}
-
 .corner-fab:hover {
   transform: translateY(-1px);
-  box-shadow: var(--corner-fab-hover-shadow);
+  border-color: var(--corner-fab-icon);
 }
 
 .corner-menu.is-open .corner-fab {
   transform: translateY(-1px) scale(1.02);
-  box-shadow: var(--corner-fab-open-shadow);
+  background: var(--action-primary);
+  color: var(--action-primary-text);
+  border-color: var(--corner-fab-border);
 }
 
 .corner-fab:active {
   transform: scale(0.96);
-}
-
-.fab-glow {
-  position: absolute;
-  inset: -20%;
-  background: var(--corner-fab-glow);
-  opacity: 0.8;
-  animation: fab-pulse 3.2s ease-in-out infinite;
 }
 
 .fab-icon {
@@ -669,15 +697,12 @@ watch(
   transform: rotate(45deg) scale(0.9);
 }
 
-@keyframes fab-pulse {
-  0%,
-  100% {
-    transform: scale(1);
-    opacity: 0.7;
-  }
-  50% {
-    transform: scale(1.1);
-    opacity: 0.95;
+@media (max-width: 767px) {
+  /* 回顶排在扇形左端，横屏也不需要再向上占一行。 */
+  .corner-menu.is-open .backtop-button {
+    bottom: 0;
+    right: 0;
+    transform: translateX(-180px);
   }
 }
 
@@ -695,8 +720,8 @@ watch(
   }
 
   .corner-fab {
-    width: var(--transaction-menu-size, 48px);
-    height: var(--transaction-menu-size, 48px);
+    width: var(--corner-size, 48px);
+    height: var(--corner-size, 48px);
   }
 
   .backtop-button {
@@ -704,14 +729,6 @@ watch(
     bottom: 62px;
     width: 44px;
     height: 44px;
-  }
-
-  .backtop-button.is-shifted {
-    transform: translateY(-128px);
-  }
-
-  .backtop-button.is-shifted:hover {
-    transform: translateY(-130px);
   }
 
   .action-label {
@@ -735,8 +752,5 @@ watch(
     transition: none;
   }
 
-  .fab-glow {
-    animation: none;
-  }
 }
 </style>

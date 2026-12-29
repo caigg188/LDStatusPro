@@ -458,8 +458,8 @@ onUnmounted(() => {
   align-items: center;
   padding: 4px 10px;
   border-radius: 999px;
-  background: var(--color-primary-bg);
-  color: var(--color-primary);
+  background: var(--action-secondary-hover);
+  color: var(--text-link);
   font-size: 12px;
 }
 
@@ -509,8 +509,8 @@ onUnmounted(() => {
   padding: 8px 12px;
   border: none;
   border-radius: 10px;
-  background: var(--color-primary);
-  color: var(--palette-hex-ffffff);
+  background: var(--action-primary);
+  color: var(--action-primary-text);
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
@@ -579,6 +579,7 @@ onUnmounted(() => {
 
 @media (max-width: 639px) {
   .products-grid {
+    --product-title-height: 0px;
     grid-template-columns: 1fr;
   }
 

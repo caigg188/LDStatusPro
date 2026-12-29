@@ -141,8 +141,8 @@ onMounted(() => loadCoupons(1))
 .wallet-page { min-height: calc(100vh - 72px); padding: var(--page-gutter) var(--page-gutter) var(--page-end); }
 .wallet-shell { width: min(100%, var(--page-max)); margin: 0 auto; }
 .page-header { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--section-gap); margin-bottom: var(--section-gap); }
-.eyebrow { margin: 0 0 6px; color: var(--text-tertiary); font-size: 12px; font-weight: 700; letter-spacing: .14em; }
-h1 { margin: 0; font-size: var(--text-display); line-height: 1.2; }.subtitle { margin: var(--space-2) 0 0; color: var(--text-secondary); }
+.eyebrow { margin: 0 0 var(--space-1); color: var(--text-tertiary); font-size: 12px; font-weight: 700; letter-spacing: .14em; }
+h1 { margin: 0; font-size: var(--text-display); font-weight: 700; line-height: 1.2; }.subtitle { margin: var(--space-2) 0 0; color: var(--text-secondary); }
 .manage-link { min-height: 44px; display: inline-flex; align-items: center; padding: 0 18px; border: 1px solid var(--border-medium); border-radius: 13px; background: var(--glass-bg); color: var(--text-primary); font-size: 14px; white-space: nowrap; }
 .status-tabs { width: fit-content; display: flex; gap: 4px; padding: var(--space-1); margin-bottom: var(--space-4); border: 1px solid var(--border-light); border-radius: 16px; background: var(--glass-bg-medium); }
 .status-tabs button { min-width: 92px; min-height: 44px; padding: 0 18px; border-radius: 12px; color: var(--text-secondary); font-weight: 600; transition: background .2s ease, color .2s ease, box-shadow .2s ease; }

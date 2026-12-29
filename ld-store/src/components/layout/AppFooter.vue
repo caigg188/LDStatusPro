@@ -93,7 +93,6 @@ function isActive(path) {
   justify-content: center;
   margin-bottom: var(--space-1);
   color: var(--text-tertiary);
-  opacity: 0.6;
   transition: color var(--motion-duration-fast) var(--motion-ease-standard), background-color var(--motion-duration-fast) var(--motion-ease-standard), border-color var(--motion-duration-fast) var(--motion-ease-standard), box-shadow var(--motion-duration-fast) var(--motion-ease-standard), opacity var(--motion-duration-fast) var(--motion-ease-standard), transform var(--motion-duration-fast) var(--motion-ease-standard);
 }
 
@@ -104,13 +103,13 @@ function isActive(path) {
 }
 
 .nav-item.active .nav-icon {
-  color: var(--color-primary);
+  color: var(--text-link);
   opacity: 1;
   transform: scale(1.1);
 }
 
 .nav-item.active .nav-label {
-  color: var(--color-primary);
+  color: var(--text-link);
   font-weight: 600;
 }
 
