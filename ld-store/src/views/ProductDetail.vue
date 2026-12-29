@@ -1972,6 +1972,8 @@ async function handleOpenStore() {
 }
 
 .page-container {
+  /* 让详情内容整体绘制在固定涂鸦层上方，卡片间隙保留底纹。 */
+  isolation: isolate;
   max-width: 900px;
   padding-bottom: var(--page-end);
 }
@@ -2070,12 +2072,12 @@ async function handleOpenStore() {
 }
 
 .nav-type.cdk {
-  background: var(--color-info-bg);
+  background: linear-gradient(var(--color-info-bg) 0 0), var(--bg-primary);
   color: var(--color-info);
 }
 
 .nav-type.store {
-  background: var(--color-success-bg);
+  background: linear-gradient(var(--color-success-bg) 0 0), var(--bg-primary);
   color: var(--color-success);
 }
 
@@ -3030,7 +3032,8 @@ async function handleOpenStore() {
   border: 1px solid var(--palette-rgba-207-167-111-0p22);
   background:
     radial-gradient(circle at top right, var(--palette-rgba-207-167-111-0p16), transparent 34%),
-    linear-gradient(135deg, var(--palette-rgba-255-247-237-0p96), var(--palette-rgba-250-245-235-0p92));
+    linear-gradient(135deg, var(--palette-rgba-255-247-237-0p96), var(--palette-rgba-250-245-235-0p92)),
+    var(--bg-primary);
   box-shadow: var(--shadow-sm);
 }
 
@@ -3695,8 +3698,7 @@ async function handleOpenStore() {
   bottom: 0;
   padding: var(--space-3) var(--page-gutter);
   padding-bottom: calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
-  background: var(--glass-bg-heavy);
-  backdrop-filter: blur(10px);
+  background: var(--bg-card);
   border-top: 1px solid var(--border-light);
   z-index: 100;
   margin: var(--space-4) calc(-1 * var(--page-gutter)) 0;
