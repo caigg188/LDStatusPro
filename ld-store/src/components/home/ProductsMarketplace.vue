@@ -619,7 +619,23 @@ onUnmounted(() => {
 .catalog-filters { justify-content: flex-end; gap: 12px; flex: 1 1 360px; flex-wrap: wrap; }
 .sort-btn { min-height: 36px; padding: var(--space-1) var(--space-3); font-size: 12px; color: var(--text-tertiary); background: transparent; border: 0; border-radius: 12px; cursor: pointer; white-space: nowrap; transition: color .2s ease, background-color .2s ease; }
 .sort-btn:hover { color: var(--text-secondary); background: var(--bg-tertiary); }
-.sort-btn.active { color: var(--color-primary); background: transparent; font-weight: 600; box-shadow: inset 0 -2px currentColor; }
+.sort-btn.active {
+  position: relative;
+  color: color-mix(in srgb, var(--text-link) 64%, var(--color-primary));
+  background: transparent;
+  font-weight: 600;
+}
+.sort-btn.active::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 var(--space-1);
+  width: var(--space-3);
+  height: 2px;
+  margin-inline: auto;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
+  pointer-events: none;
+}
 .price-filter { gap: 8px; flex-wrap: wrap; }
 .price-filter-input { width: 112px; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-card); color: var(--text-primary); font-size: 12px; }
 .price-filter-input:focus { outline: 0; border-color: var(--color-primary); box-shadow: 0 0 0 3px var(--palette-rgba-34-197-94-p12); }
