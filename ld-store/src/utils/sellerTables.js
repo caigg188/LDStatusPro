@@ -4,6 +4,29 @@ export function normalizeSellerPage(value, totalPages = Number.POSITIVE_INFINITY
   return Number.isFinite(totalPages) ? Math.min(page, Math.max(1, totalPages)) : page
 }
 
+export const ORDER_TIME_RANGES = ['1m', '6m', '1y', 'all']
+
+export function normalizeOrderTimeRange(value, fallback = '1m') {
+  const key = String(value || '').trim()
+  return ORDER_TIME_RANGES.includes(key) ? key : fallback
+}
+
+export function isExactProductOrderNoSearch(value) {
+  return /^LS\d{20}$/i.test(String(value || '').trim())
+}
+
+export function getOrderSearchPlaceholder(role = 'seller') {
+  if (role === 'buy') return '搜索订单号、标题、对方用户名/昵称/ID'
+  if (role === 'seller') return '搜索订单号、商品名、买家用户名/昵称/ID'
+  return '搜索订单号、商品名、卖家用户名/昵称/ID'
+}
+
+export function getOrderSearchHint(role = 'seller') {
+  const target = role === 'seller' ? '买家' : role === 'buyer' ? '卖家' : '对方'
+  const subject = role === 'buy' ? '标题' : '商品名'
+  return `支持订单号（完整或部分）、${subject}、${target}用户名（可带 @）、昵称或数字 ID；完整商品订单号自动查全部时间，其他关键词可将时间范围切到「全部时间」。`
+}
+
 export function buildSellerOrderQuery({
   page = 1,
   pageSize = 20,
@@ -20,7 +43,7 @@ export function buildSellerOrderQuery({
     page: normalizeSellerPage(page),
     pageSize: Math.max(1, Number.parseInt(pageSize, 10) || 20),
     search: String(search || '').trim(),
-    timeRange: String(timeRange || '1m')
+    timeRange: normalizeOrderTimeRange(timeRange)
   }
   if (serviceSource) {
     options.role = 'provider'

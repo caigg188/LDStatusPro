@@ -9,13 +9,14 @@
         <form class="seller-order-search" role="search" @submit.prevent="applyFilters">
           <Search :size="16" aria-hidden="true" />
           <label class="seller-sr-only" for="seller-order-search">搜索订单</label>
-          <input id="seller-order-search" v-model.trim="orderSearch" type="search" placeholder="搜索订单号、商品名" />
+          <input id="seller-order-search" v-model.trim="orderSearch" type="search" :placeholder="orderSearchPlaceholder" :title="orderSearchHint" />
           <button type="submit" :disabled="loading">搜索</button>
         </form>
         <template #summary>
           <span class="seller-filter-chip">{{ currentRole === 'seller' ? '商品订单' : '求购服务' }}</span>
           <span v-if="currentRole !== 'buy' && onlyDealOrders" class="seller-filter-chip">仅看已成交</span>
           <span v-if="currentRole !== 'buy' && activeCategoryName" class="seller-filter-chip">{{ activeCategoryName }}</span>
+          <button v-if="orderSearch && timeRange !== 'all'" type="button" class="seller-filter-time-hint" :title="`当前仅在${activeTimeRangeLabel}内搜索，点击扩大到全部时间`" @click="widenSearchTimeRange">当前限{{ activeTimeRangeLabel }}，点按查全部</button>
           <button v-if="hasDirectFilters || orderSearch || (currentRole !== 'buy' && statusFilter)" type="button" class="seller-filter-clear" @click="clearSellerOrderFilters">清除筛选</button>
           <span v-if="sellerTabPending" class="seller-order-total is-switching" role="status">正在切换…</span>
           <span v-else class="seller-order-total">{{ orderPagination.total }} 笔订单</span>
@@ -123,7 +124,8 @@
             v-model.trim="orderSearch"
             class="filter-input"
             type="text"
-            placeholder="搜索订单号、商品名"
+            :placeholder="orderSearchPlaceholder"
+            :title="orderSearchHint"
             @keyup.enter="applyFilters"
           />
           <button class="filter-search-btn" aria-label="搜索订单" :disabled="loading || loadingMore" @click="applyFilters">
@@ -368,7 +370,11 @@ import {
   buildSellerOrderQuery,
   buildSellerOrderTabQuery,
   isSellerOrderTabQueryMatch,
+  isExactProductOrderNoSearch,
+  getOrderSearchHint,
+  getOrderSearchPlaceholder,
   normalizeSellerPage,
+  normalizeOrderTimeRange,
   resolveSellerStatusTone
 } from '@/utils/sellerTables'
 import { formatDateTime as formatDate, normalizeTimestampMs } from '@/utils/format'
@@ -416,7 +422,8 @@ const onlyDealOrders = ref(false)
 const timeRangeOptions = [
   { value: '1m', label: '最近1个月' },
   { value: '6m', label: '最近半年' },
-  { value: '1y', label: '最近一年' }
+  { value: '1y', label: '最近一年' },
+  { value: 'all', label: '全部时间' }
 ]
 const deliverFormOrderId = ref(null)
 const deliverContent = ref('')
@@ -465,6 +472,11 @@ const {
 const hasDirectFilters = computed(() =>
   currentRole.value !== 'buy' && (activeCategoryId.value > 0 || onlyDealOrders.value)
 )
+const orderSearchPlaceholder = computed(() => getOrderSearchPlaceholder(currentRole.value))
+const orderSearchHint = computed(() => getOrderSearchHint(currentRole.value))
+const activeTimeRangeLabel = computed(() =>
+  timeRangeOptions.find((item) => item.value === timeRange.value)?.label || '最近1个月'
+)
 
 function parsePositiveInt(value) {
   const parsed = Number.parseInt(value, 10)
@@ -483,9 +495,7 @@ function syncRouteState() {
     : ''
   onlyDealOrders.value = currentRole.value === 'buy' ? false : parseRouteBoolean(route.query.dealOnly)
   statusFilter.value = currentRole.value === 'buy' ? '' : normalizeOrderStatusFilter(route.query.status)
-  timeRange.value = ['1m', '6m', '1y'].includes(String(route.query.timeRange || '').trim())
-    ? String(route.query.timeRange).trim()
-    : '1m'
+  timeRange.value = normalizeOrderTimeRange(route.query.timeRange)
   orderSearch.value = String(route.query.search || '').trim()
   page.value = props.sellerMode ? normalizeSellerPage(route.query.page) : page.value
 }
@@ -730,6 +740,8 @@ function sameQuery(a, b) {
 async function applyFilters() {
   let nextQuery = { ...route.query }
   const search = orderSearch.value.trim()
+  // Order numbers are unique; an exact LS + 20 digits query should not miss older orders by default.
+  if (search && isExactProductOrderNoSearch(search)) timeRange.value = 'all'
   if (search) nextQuery.search = search
   else delete nextQuery.search
   if (timeRange.value && timeRange.value !== '1m') nextQuery.timeRange = timeRange.value
@@ -746,6 +758,12 @@ async function applyFilters() {
   }
   // 由 route watcher 统一重载（过滤条件已随 query 进入 URL，返回/刷新均可保留）
   await router.replace({ query: nextQuery }).catch(() => {})
+}
+
+async function widenSearchTimeRange() {
+  if (timeRange.value === 'all') return
+  timeRange.value = 'all'
+  await applyFilters()
 }
 
 async function clearSearch() {
@@ -2268,6 +2286,9 @@ onUnmounted(() => {
 .seller-order-search input { min-height: var(--touch-target); min-width: 0; flex: 1; border: 0; outline: 0; color: var(--seller-ink); background: transparent; font-size: 14px; }
 .seller-order-search button { min-width: 52px; min-height: var(--touch-target); border-radius: 8px; color: var(--palette-hex-ffffff); background: var(--seller-navy); font-size: 12px; font-weight: 700; }
 .seller-filter-chip { min-height: 30px; display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; color: var(--seller-muted); background: var(--seller-jade-soft); font-size: 12px; }
+.seller-filter-time-hint { min-height: 30px; padding: 4px 10px; border: 1px solid var(--seller-border); border-radius: 999px; color: var(--seller-jade); background: var(--seller-surface); font-size: 12px; font-weight: 600; cursor: pointer; }
+.seller-filter-time-hint:hover { border-color: var(--seller-jade); }
+.seller-filter-time-hint:focus-visible { outline: 2px solid var(--seller-jade); outline-offset: 2px; }
 .seller-filter-clear { min-height: 30px; padding: 4px 10px; color: var(--seller-jade); font-size: 12px; font-weight: 700; }
 .seller-order-total { margin-left: auto; color: var(--seller-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 .seller-order-total.is-switching { color: var(--seller-jade); font-weight: 700; }
